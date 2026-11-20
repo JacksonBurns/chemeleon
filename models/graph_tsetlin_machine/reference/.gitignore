@@ -1,0 +1,4 @@
+# Upstream clones for reference only (cair/GraphTsetlinMachine, cair/pyTsetlinMachine).
+# Ignore everything in this dir except this .gitignore itself.
+*
+!.gitignore
