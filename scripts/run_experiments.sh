@@ -48,3 +48,9 @@ python evaluate_moleculeace.py output/moleculeace
 python create_benchmark_csv.py
 python train_models_polaris.py output/polaris_training
 python evaluate_polaris.py output/polaris_evaluation
+
+cd ../graph_tsetlin_machine
+# Requires the 'graph-tm' conda env (pycuda + nvcc JIT; see reference/SETUP_REPORT.md)
+mkdir -p output
+BENCHMARK_SET=moleculeace python evaluate.py output/moleculeace
+BENCHMARK_SET=polaris python evaluate.py output/polaris
