@@ -167,7 +167,7 @@ def test_gpu_regression_mean_beats_baseline():
     assert mae < base
 
 
-@ pytest.mark.gpu
+@pytest.mark.gpu
 @pytest.mark.skipif(not _gpu(), reason="no CUDA device/pycuda")
 def test_gpu_regression_bins_shapes():
     # bins head: shape + monotone-CDF plumbing (no quality claim; quality
@@ -182,3 +182,117 @@ def test_gpu_regression_bins_shapes():
     assert pred.shape == (20,)
     assert np.all(np.isfinite(pred))
     assert y.min() - 1 <= pred.min() and pred.max() <= y.max() + 1
+
+
+# ------------------------------------------------------- CPU: RTM semantics
+
+def test_rtm_threshold_grid_construction():
+    """G6: tau_0 = 0, grid strictly increasing, spacing T/K, tau_K-1 < T."""
+    taus = gts.build_threshold_grid(1000, 16)
+    assert taus.shape == (16,) and taus.dtype == np.int32
+    assert taus[0] == 0
+    assert np.all(np.diff(taus) > 0)
+    assert taus[-1] < 1000
+    np.testing.assert_allclose(np.diff(taus), 1000 / 16.0, atol=1)
+    with pytest.raises(AssertionError):
+        gts.build_threshold_grid(1000, 0)
+    # K=1 degenerates to the single-output plain target
+    assert list(gts.build_threshold_grid(500, 1)) == [0]
+
+
+def test_rtm_hinge_targets():
+    """G6: target_ij == max(y_i - tau_j, 0), monotone decreasing in j."""
+    taus = gts.build_threshold_grid(100, 5)          # [0, 20, 40, 60, 80]
+    ys = np.array([0, 15, 50, 100])
+    Y = gts.build_hinge_targets(ys, taus)
+    assert Y.shape == (4, 5)
+    for i, yv in enumerate(ys):
+        for j, tau in enumerate(taus):
+            assert Y[i, j] == max(int(yv) - int(tau), 0), (i, j)
+    assert np.all(np.diff(Y, axis=1) <= 0)  # decreasing in tau
+
+
+def test_rtm_clip_bounds_and_composite():
+    """G6: per-output clip = T - tau_j (= target bound (y-tau_j)^+ <= T-tau_j);
+    the composite of perfect hinge scores equals g(y) = mean_j (y-tau_j)^+
+    and rtm_inverse recovers the label; over-votes saturate at g(T)."""
+    T, K = 1000, 16
+    taus = gts.build_threshold_grid(T, K)
+    clips = T - taus
+    assert clips[0] == T and clips[-1] == T - taus[-1] > 0
+    y_scaled = 640
+    perfect = np.maximum(y_scaled - taus, 0).astype(np.float64)[None, :]
+    comp = gts.rtm_composite(perfect, taus, clips)
+    g_expected = np.mean(np.maximum(y_scaled - taus, 0))
+    assert abs(float(comp[0]) - g_expected) < 1e-9
+    inv = gts.rtm_inverse(comp, T, taus)
+    assert abs(float(inv[0]) - y_scaled) < 2.0, inv
+    # over-votes clip at T - tau_j: composite saturates at g(T); inverse caps
+    over = (clips.astype(np.float64) + 5000.0)[None, :]
+    comp = gts.rtm_composite(over, taus, clips)
+    assert abs(float(comp[0]) - gts.rtm_g_curve(T, taus)[1][-1]) < 1e-9
+    assert abs(float(gts.rtm_inverse(comp, T, taus)[0]) - T) < 1.0
+    # under-votes clip at 0 -> composite 0 -> inverse y = 0
+    comp = gts.rtm_composite(np.full((1, K), -500.0), taus, clips)
+    assert float(comp[0]) == 0.0
+    assert float(gts.rtm_inverse(comp, T, taus)[0]) == 0.0
+    # monotone: g is strictly increasing in y
+    ys, g = gts.rtm_g_curve(T, taus)
+    assert np.all(np.diff(g) > 0)
+
+
+def test_rtm_param_plumbing_and_kernel_strings():
+    """G6: n_thresholds/reg_mode='rtm' plumbing + kernel wiring."""
+    tm = GraphTM(task="regression", reg_mode="rtm", n_thresholds=7,
+                 n_clauses=500, T=350)
+    assert tm.reg_mode == "rtm" and tm.n_thresholds == 7
+    assert "regression_evaluate" in gts.code_evaluate
+    assert "clauses_per_bank" in gts.code_evaluate
+    assert "reg_clip" in gts.code_evaluate
+    # clause bank + target indexing: bank = clause/cpb, target y[i*K + bank]
+    assert "clause/clauses_per_bank" in gts.code_evaluate
+    assert "y[example*CLASSES + bank]" in gts.code_evaluate
+    # prepare_regression initializes weights = 1 for EVERY output
+    assert "for (unsigned long long class_id = 0; class_id < CLASSES; ++class_id)" \
+        in gts.code_prepare
+    with pytest.raises(AssertionError):
+        GraphTM(task="regression", reg_mode="hinge")
+
+
+def test_rtm_scale_y():
+    y = np.array([1.0, 2.5, 10.0])
+    s = gts._scale_y(y, 1.0, 10.0, 1000)
+    assert list(s) == [0, round(1.5 / 9 * 1000), 1000]
+    assert list(gts._scale_y(y, 5.0, 5.0, 1000)) == [0, 0, 0]
+
+
+@pytest.mark.gpu
+@pytest.mark.skipif(not _gpu(), reason="no CUDA device/pycuda")
+def test_gpu_regression_rtm_head_learns():
+    """RTM threshold head on a CHNO-chain MolWt pool: predictions must span
+    a wide fraction of the label range (no mean-collapse) and beat the
+    constant-mean predictor on the test split."""
+    pool = []
+    for c in range(1, 12):
+        for n in range(0, 5):
+            for o in range(0, 5):
+                smi = "C" * c + "N" * n + "O" * o
+                m = Chem.MolFromSmiles(smi)
+                if m is not None and m.GetNumAtoms() == c + n + o:
+                    pool.append(Chem.MolToSmiles(m))
+    pool = sorted(set(pool))
+    rng = np.random.default_rng(3)
+    rng.shuffle(pool)
+    tr, te = np.array(pool[:180]), np.array(pool[180:240])
+    ytr = np.array([Descriptors.MolWt(Chem.MolFromSmiles(s)) for s in tr])
+    yte = np.array([Descriptors.MolWt(Chem.MolFromSmiles(s)) for s in te])
+    tm = GraphTM(n_clauses=500, T=1000, s=1.0, depth=2, epochs=25,
+                 max_included_literals=8, task="regression", reg_mode="rtm",
+                 n_thresholds=16, seed=42)
+    tm.fit(tr, ytr, vocab=mg.build_symbol_vocab(list(tr)))
+    pred = tm.predict(te)
+    mae = float(np.abs(pred - yte).mean())
+    base = float(np.abs(ytr.mean() - yte).mean())
+    span = float(np.ptp(pred)) / float(np.ptp(yte))
+    assert span > 0.4, f"predictions collapsed: pred range {np.ptp(pred):.1f}"
+    assert mae < base, f"mae {mae:.1f} vs baseline {base:.1f}"

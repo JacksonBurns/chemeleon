@@ -93,6 +93,43 @@ _Z_PREFIX = "Z"
 _DEG_PREFIX = "DEG"
 _H_PREFIX = "H"
 
+# "Rich" per-atom categorical symbols (opt-in features="rich"): the basic
+# Z/DEG/H alphabet cannot express fragment chemistry (aromatic rings,
+# hybridization, formal charge, ring size) that dominates lipophilicity /
+# solubility targets. These are one-hot per feature, like the basic ones.
+_RICH_FEATURE_SETS = {
+    "HYB": ["HYB_UNSPECIFIED", "HYB_S", "HYB_SP", "HYB_SP2", "HYB_SP3",
+            "HYB_SP3D", "HYB_SP3D2"],
+    "AROM": ["AROM", "NONAROM"],
+    "CHARGE": ["Q2N", "Q1N", "Q0", "Q1P", "Q2P"],
+    "RING": ["R0", "R3", "R4", "R5", "R6", "R7", "R8", "R9P"],
+}
+RICH_SYMBOLS = [s for v in _RICH_FEATURE_SETS.values() for s in v]
+
+_HYB_NAMES = {
+    Chem.HybridizationType.S: "HYB_S",
+    Chem.HybridizationType.SP: "HYB_SP",
+    Chem.HybridizationType.SP2: "HYB_SP2",
+    Chem.HybridizationType.SP3: "HYB_SP3",
+    Chem.HybridizationType.SP3D: "HYB_SP3D",
+    Chem.HybridizationType.SP3D2: "HYB_SP3D2",
+    Chem.HybridizationType.UNSPECIFIED: "HYB_UNSPECIFIED",
+}
+
+
+def rich_atom_symbols(atom: Chem.Atom, ri) -> list[str]:
+    """Extra one-hot symbols for one atom: hybridization, aromaticity,
+    formal charge (clamped to +-2), smallest-ring-size (R0 = acyclic)."""
+    syms = [_HYB_NAMES.get(atom.GetHybridization(), "HYB_UNSPECIFIED"),
+            "AROM" if atom.GetIsAromatic() else "NONAROM"]
+    q = max(-2, min(2, atom.GetFormalCharge()))
+    syms.append(f"Q{abs(q)}{'N' if q < 0 else 'P'}" if q else "Q0")
+    rs = 0
+    if atom.IsInRing():
+        rs = min(9, ri.MinAtomRingSize(atom.GetIdx()))
+    syms.append("R9P" if rs >= 9 else f"R{rs}")
+    return syms
+
 
 def _z_symbol(z: int, vocab_set: set[str] | None = None) -> str:
     """Atomic-number symbol, mapped to UNK_Z_SYMBOL if outside the vocab."""
@@ -102,28 +139,44 @@ def _z_symbol(z: int, vocab_set: set[str] | None = None) -> str:
     return sym
 
 
-def atom_node_symbols(atom: Chem.Atom, vocab_set: set[str] | None = None) -> list[str]:
-    """The three one-hot categorical symbols for one RDKit atom.
+def atom_node_symbols(atom: Chem.Atom, vocab_set: set[str] | None = None,
+                      rich_ri=None, rich_idx: int | None = None) -> list[str]:
+    """The one-hot categorical symbols for one RDKit atom.
 
     One-hot semantics: for each feature (atomic number, degree, total Hs) the
     atom carries EXACTLY ONE symbol of that feature's category - the category
     it belongs to. GraphTM hypervectors OR symbol bit-sets together, so a node
     property set of {Z8, DEG2, H0} is a disjunction of matched literals, i.e.
     the categorical encoding is naturally one-hot per feature.
+
+    With ``rich_ri`` (a molecule's RingInfo) + ``rich_idx``, appends the four
+    extra one-hot features of ``features="rich"`` (hybridization, aromaticity,
+    formal charge, smallest ring size).
     """
     z = atom.GetAtomicNum()
     deg = atom.GetDegree()
     nH = atom.GetTotalNumHs()
-    return [
+    syms = [
         _z_symbol(z, vocab_set),
         f"{_DEG_PREFIX}{min(deg, MAX_DEGREE)}",
         f"{_H_PREFIX}{min(nH, MAX_NUM_HS)}",
     ]
+    if rich_ri is not None:
+        syms += rich_atom_symbols(atom, rich_ri)
+    return syms
 
 
-def mol_to_node_symbols(mol: Chem.Mol, vocab_set: set[str] | None = None) -> list[list[str]]:
-    """Per-atom symbol lists for a molecule (node order == RDKit atom order)."""
-    return [atom_node_symbols(atom, vocab_set) for atom in mol.GetAtoms()]
+def mol_to_node_symbols(mol: Chem.Mol, vocab_set: set[str] | None = None,
+                        features: str = "basic") -> list[list[str]]:
+    """Per-atom symbol lists for a molecule (node order == RDKit atom order).
+
+    ``features``: ``'basic'`` = Z/DEG/H (default, backward compatible);
+    ``'rich'`` adds HYB/AROM/Q/RING one-hot symbols (fragment chemistry for
+    lipophilicity-class targets).
+    """
+    ri = mol.GetRingInfo() if features == "rich" else None
+    return [atom_node_symbols(atom, vocab_set, ri, atom.GetIdx())
+            for atom in mol.GetAtoms()]
 
 
 def mol_to_edges(mol: Chem.Mol) -> list[tuple[int, int, str]]:
@@ -147,6 +200,7 @@ def build_symbol_vocab(
     smiles: Sequence[str],
     min_atomic_number: int = 1,
     max_atomic_number: int = 118,
+    features: str = "basic",
 ) -> list[str]:
     """Collect the symbol alphabet over a dataset of SMILES.
 
@@ -155,6 +209,8 @@ def build_symbol_vocab(
     categories are the full fixed alphabets (DEG0..DEG6, H0..H4). Edge types
     are NOT node symbols; GraphTM registers them separately (edge_type_id), so
     they are excluded from this vocab (see :data:`EDGE_TYPE_SYMBOLS`).
+    ``features="rich"`` appends the HYB/AROM/Q/RING alphabet (see
+    :data:`RICH_SYMBOLS`).
     """
     zs: set[int] = set()
     for smi in smiles:
@@ -169,6 +225,8 @@ def build_symbol_vocab(
     symbols.append(UNK_Z_SYMBOL)
     symbols += [f"{_DEG_PREFIX}{d}" for d in range(MAX_DEGREE + 1)]
     symbols += [f"{_H_PREFIX}{h}" for h in range(MAX_NUM_HS + 1)]
+    if features == "rich":
+        symbols += list(RICH_SYMBOLS)
     return symbols
 
 
@@ -203,6 +261,7 @@ class PlainGraph:
 def molecules_to_plain_graphs(
     smiles: Iterable[str],
     vocab: Sequence[str] | None = None,
+    features: str = "basic",
 ) -> list[PlainGraph]:
     """Path 2: generic plain-python graphs (nodes with symbol sets, directed
     edges (src, dst, etype), symbol vocab). Unparseable SMILES are skipped."""
@@ -215,7 +274,7 @@ def molecules_to_plain_graphs(
         mol = Chem.MolFromSmiles(smi)
         if mol is None:
             continue
-        nodes = mol_to_node_symbols(mol, vocab_set)
+        nodes = mol_to_node_symbols(mol, vocab_set, features=features)
         graphs.append(PlainGraph(node_symbols=nodes, edges=mol_to_edges(mol), vocab=vocab, name=smi))
     return graphs
 

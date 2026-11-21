@@ -28,6 +28,7 @@ PARAM_KEYS = (
     "clauses", "T", "s", "depth", "epochs", "hypervector_size",
     "hypervector_bits", "one_hot", "message_size", "message_bits",
     "max_included_literals", "task", "reg_mode", "n_bins", "s_norm",
+    "n_thresholds",
 )
 
 

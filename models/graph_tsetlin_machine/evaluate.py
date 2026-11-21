@@ -151,11 +151,19 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--reg-mode",
-        choices=("mean", "median", "bins"),
-        default=os.getenv("TM_REG_MODE", "mean"),
-        help="Regression head: 'mean' = RTM clamped vote-sum (linear inverse "
-        "scale); 'median' = quantile-of-vote-multiset mapped through the "
-        "training label distribution (calibrated).",
+        choices=("rtm", "mean", "median", "bins"),
+        default=os.getenv("TM_REG_MODE", "rtm"),
+        help="Regression head: 'rtm' = faithful RegressionTsetlinMachine "
+        "threshold decomposition (hinge targets (y-tau_j)^+, per-threshold "
+        "clause banks, clipped vote-sum readout, quantile calibration); "
+        "'mean' = legacy RTM clamped vote-sum (linear inverse scale); "
+        "'median' = quantile-of-vote-multiset mapped through the training "
+        "label distribution (calibrated); 'bins' = K-quantile-bin "
+        "multi-output classification CDF readout.",
+    )
+    parser.add_argument(
+        "--n-thresholds", type=int, default=int(os.getenv("TM_NTHRESH", 16)),
+        help="reg_mode='rtm': number of hinge thresholds / clause banks.",
     )
     parser.add_argument(
         "--n-bins", type=int, default=int(os.getenv("TM_NBINS", 10)),
@@ -166,6 +174,26 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Permute training labels (seeded) before fitting: shuffled-label "
         "control. A real gain must beat this (user rule).",
+    )
+    parser.add_argument(
+        "--mean-baseline",
+        action="store_true",
+        help="Fit nothing: predict the constant mean of the TRAIN labels for "
+        "every test row (scoring through the polaris benchmark gives the "
+        "mean-predictor baseline MAE on the hidden test split; no leakage).",
+    )
+    parser.add_argument(
+        "--features", choices=("basic", "rich"),
+        default=os.getenv("TM_FEATURES", "rich"),
+        help="Atom node alphabet: 'basic' = Z/DEG/H; 'rich' adds one-hot "
+        "HYB/AROM/Q/RING symbols (fragment chemistry: hybridization, "
+        "aromaticity, formal charge, ring size) - much more expressive "
+        "clauses for lipophilicity-class targets.",
+    )
+    parser.add_argument(
+        "--ensemble", type=int, default=int(os.getenv("TM_ENSEMBLE", 1)),
+        help="Regression: average the (shrunk-calibrated) predictions of this "
+        "many independently-seeded GraphTM fits. Seeds: 42, 1042, ... (m-1).",
     )
     parser.add_argument(
         "--quicktest",
@@ -200,6 +228,8 @@ def make_tm(args: argparse.Namespace, task: str, seed: int):
             task=task,
             reg_mode=args.reg_mode,
             n_bins=args.n_bins,
+            n_thresholds=args.n_thresholds,
+            features=args.features,
             seed=seed,
             verbose=True,
         )
@@ -225,6 +255,7 @@ def _parseable_mask(smiles: np.ndarray) -> np.ndarray:
 
 
 _last_tm = [None]  # most recent fitted model (single impl), for median calibration
+_last_models = [None]  # regression ensemble: list of fitted GraphTM models
 
 
 def train_and_score(args, train_smiles, y_train, test_smiles, seed, task="classification"):
@@ -235,7 +266,9 @@ def train_and_score(args, train_smiles, y_train, test_smiles, seed, task="classi
     (n_test_kept, n_outputs) array of clause-vote sums covering exactly
     test_smiles[test_keep_mask] (row alignment preserved).
 
-    task='regression' is only valid with --impl single.
+    task='regression' is only valid with --impl single. For regression with
+    --ensemble m > 1, fits m independently-seeded models (seeds seed,
+    seed+1000, ...) and stores them in _last_models for prediction averaging.
     """
     keep_tr = _parseable_mask(train_smiles)
     train_smiles = np.asarray(train_smiles)[keep_tr]
@@ -245,11 +278,19 @@ def train_and_score(args, train_smiles, y_train, test_smiles, seed, task="classi
 
     t0 = time.time()
     if args.impl == "single":
-        tm = make_tm(args, task, seed)
-        vocab = build_symbol_vocab(train_smiles)
-        tm.fit(train_smiles, y_train, vocab=vocab)
-        scores = tm.score(test_smiles)
-        _last_tm[0] = tm
+        m = max(1, int(getattr(args, "ensemble", 1))) if task == "regression" else 1
+        models = []
+        vocab = build_symbol_vocab(train_smiles, features=getattr(args, "features", "basic"))
+        scores = None
+        for k in range(m):
+            tm = make_tm(args, task, seed + 1000 * k)
+            tm.fit(train_smiles, y_train, vocab=vocab)
+            sc = tm.score(test_smiles)
+            models.append(tm)
+            if scores is None:
+                scores = sc
+        _last_tm[0] = models[-1]
+        _last_models[0] = models
     else:
         vocab = build_symbol_vocab(train_smiles)
         train_graphs = molecules_to_graphs(
@@ -294,6 +335,9 @@ def params_dict(args) -> dict:
         "max_included_literals": args.max_included_literals,
         "reg_mode": args.reg_mode,
         "n_bins": args.n_bins,
+        "n_thresholds": args.n_thresholds,
+        "features": args.features,
+        "ensemble": args.ensemble,
     }
 
 
@@ -389,6 +433,52 @@ max_included_literals={args.max_included_literals}
                   flush=True)
             if args.shuffle_labels:
                 y_train = np.random.RandomState(random_seed).permutation(y_train)
+
+            if args.mean_baseline and not is_cls:
+                # constant mean-of-TRAIN-labels predictor: the mean-predictor
+                # baseline gate (no fitting, no test-label access)
+                keep_tr = _parseable_mask(train_smiles)
+                mean_pred = float(np.mean(np.asarray(y_train)[keep_tr]))
+                y_tr_clean = np.asarray(y_train)[keep_tr]
+                metrics = {}
+                if y_test is not None:
+                    y_te = np.asarray(y_test, dtype=float)[_parseable_mask(test_smiles)]
+                    metrics = dict(
+                        mae=float(np.abs(mean_pred - y_te).mean()),
+                        rmse=float(np.sqrt(np.mean((mean_pred - y_te) ** 2))),
+                        mae_mean_baseline=0.0,
+                    )
+                    med_pred = float(np.median(y_tr_clean))
+                    metrics["mae_median_constant"] = float(np.abs(med_pred - y_te).mean())
+                    performance = metrics["mae"]
+                    results = pd.Series(metrics, name="score").to_frame()
+                    results.index.name = "metric"
+                else:
+                    predictions = np.full(len(test_smiles), mean_pred)
+                    results = benchmark.evaluate(predictions).results
+                    performance = float(
+                        results.query(f"Metric == '{benchmark.main_metric.label}'")["Score"].values[0]
+                    )
+                    for _, row in results.iterrows():
+                        metrics[str(row["Metric"])] = float(row["Score"])
+                    # median-of-train constant (MAE-optimal constant predictor)
+                    med_pred = float(np.median(y_tr_clean))
+                    mres = benchmark.evaluate(np.full(len(test_smiles), med_pred)).results
+                    metrics["mae_median_constant"] = float(
+                        mres.query(f"Metric == '{benchmark.main_metric.label}'")["Score"].values[0]
+                    )
+                wline(f"\n### `{benchmark_name}`\n\n_MEAN BASELINE (constant {mean_pred:.4f})_\n\n{results.to_markdown()}\n")
+                performance_dict.setdefault(benchmark_name, {})[str(random_seed)] = float(performance)
+                result_ledger.record(
+                    source="regfix_baseline",
+                    benchmark=benchmark_name,
+                    seed=random_seed,
+                    params={**params_dict(args), "task": task, "mean_baseline": True},
+                    metrics={**metrics, "wall_s": 0.0, "n_train": int(len(y_tr_clean))},
+                    extra={"benchmark_set": BENCHMARK_SET, "impl": args.impl},
+                )
+                continue
+
             scores, secs, keep_te = train_and_score(
                 args, train_smiles, y_train, test_smiles, random_seed, task
             )
@@ -440,8 +530,10 @@ max_included_literals={args.max_included_literals}
                 # regression: single impl predicts in label space via score->value
                 keep_tr = _parseable_mask(train_smiles)
                 y_tr_clean = np.asarray(y_train)[keep_tr]
-                if getattr(args, "reg_mode", "mean") in ("median", "bins") and _last_tm[0] is not None:
-                    predictions = np.asarray(_last_tm[0].predict_value(test_smiles[keep_te]))
+                if getattr(args, "reg_mode", "rtm") in ("rtm", "median", "bins") and _last_models[0] is not None:
+                    preds = [np.asarray(tm.predict_value(test_smiles[keep_te]))
+                             for tm in _last_models[0]]
+                    predictions = np.mean(preds, axis=0)
                     mean_pred = float(np.mean(y_tr_clean))
                 else:
                     tm_pred = np.clip(scores[:, 0], 0, args.T)
@@ -453,6 +545,8 @@ max_included_literals={args.max_included_literals}
                     metrics["mae"] = float(np.abs(predictions - y_te).mean())
                     metrics["rmse"] = float(np.sqrt(np.mean((predictions - y_te) ** 2)))
                     metrics["mae_mean_baseline"] = float(np.abs(mean_pred - y_te).mean())
+                    from scipy.stats import spearmanr
+                    metrics["spearman"] = float(spearmanr(predictions, y_te).statistic)
                     performance = metrics["mae"]
                     results = pd.Series(metrics, name="score").to_frame()
                     results.index.name = "metric"

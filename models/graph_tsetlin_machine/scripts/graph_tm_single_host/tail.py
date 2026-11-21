@@ -30,6 +30,7 @@ class GraphsLite:
             self.edge_type_id = init_with.edge_type_id
             self.node_type_id = init_with.node_type_id
             self.symbol_id = init_with.symbol_id
+            self.vocab = init_with.vocab
             self.hypervector_size = init_with.hypervector_size
             self.hypervector_bits = init_with.hypervector_bits
             self.hypervectors = init_with.hypervectors
@@ -38,6 +39,7 @@ class GraphsLite:
             self.edge_type_id = {}
             self.node_type_id = {"Plain": 0}
             self.symbol_id = {name: i for i, name in enumerate(vocab)}
+            self.vocab = list(vocab)
             self.hypervector_size = hypervector_size
             self.hypervector_bits = hypervector_bits
             if one_hot_encoding:
@@ -125,10 +127,17 @@ class GraphsLite:
         return self.number_of_graphs
 
 
-def _as_plain(graphs):
-    """Normalise items to (node_symbols, edges, vocab) triples."""
+def _as_plain(graphs, vocab=None, features="basic"):
+    """Normalise items to (node_symbols, edges, vocab) triples.
+
+    When ``vocab`` is given (the TRAIN vocab), SMILES are encoded with it so
+    atomic numbers outside the train alphabet map to ``ZUNK`` instead of
+    crashing the hypervector encoder at predict time. ``features`` is passed
+    to the adapter ('basic' Z/DEG/H, 'rich' adds HYB/AROM/Q/RING).
+    """
     import molecule_graph as mg
     from rdkit import Chem
+    vocab_list = list(vocab) if vocab is not None else None
     out = []
     for gobj in graphs:
         if isinstance(gobj, str):
@@ -136,7 +145,8 @@ def _as_plain(graphs):
             if mol is None:
                 out.append(None)
                 continue
-            pg = mg.molecules_to_plain_graphs([gobj])[0]
+            pg = mg.molecules_to_plain_graphs([gobj], vocab=vocab_list,
+                                              features=features)[0]
             out.append((pg.node_symbols, pg.edges, pg.vocab))
         elif isinstance(gobj, dict):
             nodes = [n["symbols"] for n in gobj["nodes"]]
@@ -152,13 +162,15 @@ def _as_plain(graphs):
 
 
 def _coerce_graphs(graphs, vocab=None, hypervector_size=128, hypervector_bits=2,
-                   one_hot_encoding=False, init_with=None, seed=0):
+                   one_hot_encoding=False, init_with=None, seed=0, features="basic"):
     """Normalise graph input to a native-layout ``GraphsLite`` object.
 
     Accepts: SMILES strings, graph dicts (``molecules_to_graph_json`` layout),
     :class:`molecule_graph.PlainGraph`, ``(node_symbols, edges)`` pairs,
     GraphsLite, or an existing reference ``Graphs`` (passed through).
     ``init_with`` shares symbol ids + hypervectors (train/test consistency).
+    ``features`` selects the node alphabet: 'basic' (Z/DEG/H) or 'rich'
+    (+HYB/AROM/Q/RING); SMILES inputs encode accordingly.
     """
     if graphs is None:
         raise ValueError("graphs is None")
@@ -175,7 +187,9 @@ def _coerce_graphs(graphs, vocab=None, hypervector_size=128, hypervector_bits=2,
             hasattr(init_with, "hypervectors") and hasattr(init_with, "signature")):
         raise ValueError("init_with must be a Graphs object built by this function")
 
-    triples = _as_plain(graphs)
+    triples = _as_plain(graphs, vocab=vocab if vocab is not None
+                        else (init_with.vocab if init_with is not None else None),
+                        features=features)
     kept = [t for t in triples if t is not None]  # unparseable SMILES skipped
     if len(kept) != len(triples):
         # keep alignment predictable: encode only parseable graphs
@@ -189,6 +203,68 @@ def _coerce_graphs(graphs, vocab=None, hypervector_size=128, hypervector_bits=2,
                       hypervector_bits=hypervector_bits,
                       one_hot_encoding=one_hot_encoding,
                       seed=seed, init_with=init_with)
+
+
+# ============================================================================
+# RTM threshold decomposition (pure CPU, testable): RegressionTsetlinMachine
+# semantics port. Output j predicts the hinge (y - tau_j)^+ over a K-point
+# threshold grid tau_j spanning the scaled label range [0, T]; its clause
+# bank is clauses [j*Cpb, (j+1)*Cpb); its vote-sum is clipped to
+# [0, T - tau_j]; readout = mean_j (clip_j + tau_j), inverse-scaled to label
+# space (optionally quantile-calibrated against training votes).
+# ============================================================================
+
+def build_threshold_grid(T, n_thresholds):
+    """Equally spaced RTM thresholds tau_0..tau_{K-1} in scaled label units.
+
+    tau_0 = 0 (hence output 0 = the plain label, clip T) and spacing
+    T*(K-1)/K** ... canonical grid: tau_j = round(j*T/K) so the targets
+    (y - tau_j)^+ cover the full range with resolution T/K.
+    """
+    T = int(T)
+    K = int(n_thresholds)
+    assert T >= 1 and K >= 1
+    taus = np.round(np.arange(K) * (T / float(K))).astype(np.int32)
+    assert taus[0] == 0 and taus[-1] < T
+    return taus
+
+
+def build_hinge_targets(y_scaled, taus):
+    """encoded_Y[i, j] = max(y_scaled[i] - taus[j], 0) (the (y - tau_j)^+)."""
+    y_scaled = np.asarray(y_scaled, dtype=np.int64)
+    taus = np.asarray(taus, dtype=np.int64)
+    return np.maximum(y_scaled[:, None] - taus[None, :], 0).astype(np.int32)
+
+
+def rtm_composite(scores, taus, clips):
+    """RTM readout (scaled units): per sample, mean_j clip(score_j, 0, c_j).
+
+    For a perfect fit this equals g(y) = mean_j (y - tau_j)^+, a strictly
+    increasing function of y on [0, T] (rtm_inverse maps it back)."""
+    scores = np.asarray(scores, dtype=np.float64)
+    clips = np.asarray(clips, dtype=np.float64)
+    return np.minimum(np.maximum(scores, 0.0), clips).mean(axis=1)
+
+
+def rtm_g_curve(T, taus):
+    """g(y) = mean_j (y - tau_j)^+ over a dense y-grid (monotone increasing)."""
+    ys = np.linspace(0.0, float(T), 4097)
+    g = np.maximum(ys[:, None] - np.asarray(taus, dtype=np.float64)[None, :],
+                   0.0).mean(axis=1)
+    return ys, g
+
+
+def rtm_inverse(composite, T, taus):
+    """Invert the hinge-mean map: y_scaled = g^{-1}(mean_j clip(score_j))."""
+    ys, g = rtm_g_curve(T, taus)
+    return np.interp(np.asarray(composite, dtype=np.float64), g, ys)
+
+
+def _scale_y(yf, min_y, max_y, T):
+    if max_y == min_y:
+        return np.zeros(len(yf), dtype=np.int32)
+    return np.round((np.asarray(yf, dtype=np.float64) - min_y)
+                    / (max_y - min_y) * T).astype(np.int32)
 
 
 # ============================================================================
@@ -206,12 +282,17 @@ class GraphTM:
             entries (one per message-passing layer, layer 1 = surface).
         s_norm: normalisation factor for the per-literal Type I feedback
             probability (``1/(s*s_norm)``); default 1.0 = plain Type I.
-        reg_mode: regression head variant. ``'mean'`` = RTM clamped vote-sum
-            linear inverse map; ``'median'`` = rank-calibrated vote sum
-            (empirical quantile matching on training votes); ``'bins'`` = K
-            quantile-bin multi-output classification (one GraphTM fit,
-            MultiOutput encoding), predictions = expected value (mean) of the
-            estimated label CDF (interpolated 0.5-quantile = median head).
+        reg_mode: regression head variant. ``'rtm'`` = faithful
+            RegressionTsetlinMachine threshold decomposition (K hinge
+            outputs j with target (y - tau_j)^+, per-threshold clause banks,
+            signed bounded weights, per-output clipped vote-sum readout,
+            quantile calibration); ``'mean'`` = legacy single-bank RTM
+            clamped vote-sum linear inverse map; ``'median'`` = rank-
+            calibrated vote sum (empirical quantile matching on training
+            votes); ``'bins'`` = K quantile-bin multi-output classification
+            (one GraphTM fit, MultiOutput encoding), predictions = expected
+            value (mean) of the estimated label CDF (interpolated
+            0.5-quantile = median head).
         depth: message-passing layers (>= 1).
         epochs: default number of training epochs per ``fit`` call.
         hypervector_size / hypervector_bits: k-of-n symbol hypervectors.
@@ -232,7 +313,9 @@ class GraphTM:
                  epochs=25, hypervector_size=128, hypervector_bits=2, bits=8,
                  one_hot=False, message_size=256, message_bits=2,
                  max_included_literals=8, task="classification",
-                 reg_mode="mean", quantile=0.5, n_bins=10, seed=42,
+                 reg_mode="rtm", quantile=0.5, n_bins=10, n_thresholds=16,
+                 rtm_calibrate=True, features="basic",
+                 seed=42,
                  q=1.0, boost_true_positive_feedback=1, double_hashing=False,
                  grid=None, block=(128, 1, 1), verbose=False):
         assert int(n_clauses) >= 1, "n_clauses >= 1"
@@ -256,10 +339,15 @@ class GraphTM:
         self.max_included_literals = (int(max_included_literals)
                                       if max_included_literals is not None else None)
         self.task = task
-        assert reg_mode in ("mean", "median", "bins"), f"bad reg_mode {reg_mode!r}"
+        assert reg_mode in ("rtm", "mean", "median", "bins"), f"bad reg_mode {reg_mode!r}"
         self.reg_mode = reg_mode
         self.quantile = float(quantile)
         self.n_bins = int(n_bins)
+        self.n_thresholds = int(n_thresholds)
+        assert self.n_thresholds >= 1, "n_thresholds >= 1"
+        self.rtm_calibrate = bool(rtm_calibrate)
+        assert features in ("basic", "rich"), f"bad features {features!r}"
+        self.features = features
         self.seed = int(seed)
         self.q = float(q)
         self.boost_true_positive_feedback = int(boost_true_positive_feedback)
@@ -277,6 +365,9 @@ class GraphTM:
         self.clause_weights = np.array([])
         self.min_y = None
         self.max_y = None
+        self._reg_clips = np.array([], dtype=np.int32)
+        self._rtm_taus = None
+        self._rtm_cpb = 0
         self._timings = {"fit_s": 0.0, "predict_s": 0.0}
         self._rng = None
 
@@ -412,8 +503,10 @@ class GraphTM:
         self.exchange_messages.prepare("iPPiiPPP")
         self.encode_messages = mod_evaluate.get_function("encode_messages")
         self.encode_messages.prepare("iPP")
+        self.regression_evaluate = mod_evaluate.get_function("regression_evaluate")
+        self.regression_evaluate.prepare("PPiPi")
         self.regression_select_updates = mod_evaluate.get_function("regression_select_updates")
-        self.regression_select_updates.prepare("PPPPiP")
+        self.regression_select_updates.prepare("PPPPiPPPPi")
         self.prepare_regression = mod_prepare.get_function("prepare_regression")
         self.prepare_regression.prepare("PPP")
 
@@ -437,22 +530,31 @@ class GraphTM:
             for _ in range(self.depth - 1)
         ]
         self.clause_weights_gpu = cuda.mem_alloc(self.number_of_outputs * n * 4)
-        # regression: class_sum buffer = [1 vote int | clause-chunk target ints]
+        # regression: class_sum buffer = [n_outputs vote ints | clause-chunk extras]
         extra = (self.number_of_clauses // 32 + 1) if self.task == "regression" else 0
         self.class_sum_gpu = cuda.mem_alloc((self.number_of_outputs + extra) * 4)
         self.clause_node_gpu = cuda.mem_alloc(n * 4)
         self.number_of_include_actions = cuda.mem_alloc(n * 4)
         self.hypervectors_gpu = cuda.mem_alloc(self.hypervectors.nbytes)
         cuda.memcpy_htod(self.hypervectors_gpu, self.hypervectors)
+        if self.task == "regression":
+            # per-output vote clip bounds (RTM: T - tau_j; legacy mean: T)
+            self.reg_clip_gpu = cuda.mem_alloc(self.number_of_outputs * 4)
+            self._rtm_cpb = (self.number_of_clauses // self.number_of_outputs
+                             if self.reg_mode == "rtm" else self.number_of_clauses)
 
     def _init_fit(self, graphs, encoded_Y, incremental):
         import pycuda.driver as cuda
+        reg_head = (self.task == "regression" and self.reg_mode in ("rtm", "mean", "median"))
         if not self.initialized:
             self._init(graphs)
-            if self.task == "regression" and self.reg_mode != "bins":
+            if reg_head:
                 self.prepare_regression(self._get_rng().state, self.ta_state_gpu,
                                         self.clause_weights_gpu,
                                         grid=self.grid, block=self.block)
+                cuda.memcpy_htod(self.reg_clip_gpu, self._reg_clips)
+                cuda.memcpy_htod(self.class_sum_gpu,
+                                 np.zeros(self.number_of_outputs, dtype=np.int32))
             else:
                 self.prepare(self._get_rng().state, self.ta_state_gpu,
                              self.clause_weights_gpu, self.class_sum_gpu,
@@ -462,12 +564,13 @@ class GraphTM:
                                               grid=self.grid, block=self.block)
             cuda.Context.synchronize()
         elif incremental is False:
-            prep = (self.prepare_regression
-                    if (self.task == "regression" and self.reg_mode != "bins")
-                    else self.prepare)
-            if self.task == "regression":
+            prep = self.prepare_regression if reg_head else self.prepare
+            if reg_head:
                 prep(self._get_rng().state, self.ta_state_gpu,
                      self.clause_weights_gpu, grid=self.grid, block=self.block)
+                cuda.memcpy_htod(self.reg_clip_gpu, self._reg_clips)
+                cuda.memcpy_htod(self.class_sum_gpu,
+                                 np.zeros(self.number_of_outputs, dtype=np.int32))
             else:
                 prep(self._get_rng().state, self.ta_state_gpu,
                      self.clause_weights_gpu, self.class_sum_gpu,
@@ -517,15 +620,20 @@ class GraphTM:
             self.graphs_signature_test = graphs.signature
             self.encoded_X_test_gpu = cuda.mem_alloc(graphs.X.nbytes)
             cuda.memcpy_htod(self.encoded_X_test_gpu, graphs.X)
-            nchunk = graphs.max_number_of_graph_node_chunks
+            # kernels index these buffers with the COMPILE-TIME stride
+            # NODE_CHUNKS = (train max nodes - 1)//32 + 1; size for the
+            # larger of train/test node counts to stay in bounds.
+            max_nodes = max(int(self.max_number_of_graph_nodes),
+                            int(graphs.max_number_of_graph_nodes))
+            nchunk = (max_nodes - 1) // 32 + 1
             self.current_clause_node_output_test_gpu = cuda.mem_alloc(
                 int(self.number_of_clauses * nchunk) * 4)
             self.next_clause_node_output_test_gpu = cuda.mem_alloc(
                 int(self.number_of_clauses * nchunk) * 4)
             self.clause_X_int_test_gpu = cuda.mem_alloc(
-                int(graphs.max_number_of_graph_nodes * self.number_of_message_literals) * 4)
+                int(max_nodes * self.number_of_message_literals) * 4)
             self.clause_X_test_gpu = [
-                cuda.mem_alloc(int(graphs.max_number_of_graph_nodes *
+                cuda.mem_alloc(int(max_nodes *
                                    self.number_of_message_chunks) * 4)
                 for _ in range(self.depth - 1)
             ]
@@ -584,9 +692,18 @@ class GraphTM:
             current_clause_node_output = next_clause_node_output
             next_clause_node_output = tmp
 
-        self.evaluate.prepared_call(
-            self.grid, self.block, current_clause_node_output,
-            self.clause_weights_gpu, number_of_graph_nodes, self.class_sum_gpu)
+        if self._reg_forward:
+            # RTM threshold banks: sum clause votes into the clause's OWN
+            # bank output (reference `evaluate` routes every clause to every
+            # output, which would replicate each vote K times).
+            self.regression_evaluate.prepared_call(
+                self.grid, self.block, current_clause_node_output,
+                self.clause_weights_gpu, number_of_graph_nodes,
+                self.class_sum_gpu, np.int32(self._rtm_cpb))
+        else:
+            self.evaluate.prepared_call(
+                self.grid, self.block, current_clause_node_output,
+                self.clause_weights_gpu, number_of_graph_nodes, self.class_sum_gpu)
         cuda.Context.synchronize()
         return current_clause_node_output
 
@@ -624,7 +741,11 @@ class GraphTM:
                         self.grid, self.block, rng.state,
                         self.clause_weights_gpu, self.class_sum_gpu,
                         self.encoded_Y_gpu, np.int32(e),
-                        self.class_clause_update_gpu)
+                        self.clause_node_gpu,
+                        self.class_clause_update_gpu,
+                        self.reg_clip_gpu,
+                        self.number_of_include_actions,
+                        np.int32(self._rtm_cpb))
                 else:
                     self.select_clause_updates.prepared_call(
                         self.grid, self.block, rng.state, self.clause_weights_gpu,
@@ -679,7 +800,8 @@ class GraphTM:
         g = _coerce_graphs(graphs, vocab=vocab,
                            hypervector_size=self.hypervector_size,
                            hypervector_bits=self.hypervector_bits,
-                           one_hot_encoding=self.one_hot, seed=self.seed)
+                           one_hot_encoding=self.one_hot, seed=self.seed,
+                           features=self.features)
         self._train_graphs = g
         y = np.asarray(y).ravel()
         if y.shape[0] != g.number_of_graphs:
@@ -698,6 +820,7 @@ class GraphTM:
             self.number_of_outputs = int(np.max(Y) + 1)
             self.min_y = None
             self.max_y = None
+            self._reg_forward = False
             encoded_Y = np.empty((Y.shape[0], self.number_of_outputs), dtype=np.int32)
             for i in range(self.number_of_outputs):
                 encoded_Y[:, i] = np.where(Y == i, self.T, -self.T)
@@ -719,14 +842,26 @@ class GraphTM:
                 Y_bin = (yf[:, None] >= self._bin_edges[None, :]).astype(np.int32)
                 self.number_of_outputs = self.n_bins
                 encoded_Y = np.where(Y_bin == 1, self.T, -self.T).astype(np.int32)
+                self._reg_forward = False
+            elif self.reg_mode == "rtm":
+                # Faithful RTM threshold decomposition: output j target
+                # (y_scaled - tau_j)^+, clip bound T - tau_j, clause bank j.
+                K = self.n_thresholds
+                y_scaled = _scale_y(yf, self.min_y, self.max_y, self.T)
+                self._rtm_taus = build_threshold_grid(self.T, K)
+                self._reg_clips = (self.T - self._rtm_taus).astype(np.int32)
+                self.number_of_outputs = K
+                self._rtm_cpb = max(1, self.number_of_clauses // K)
+                encoded_Y = build_hinge_targets(y_scaled, self._rtm_taus)
+                self._reg_forward = True
             else:
                 self.number_of_outputs = 1
-                if self.max_y == self.min_y:
-                    Ym = np.zeros(Y.shape[0], dtype=np.int32)
-                else:
-                    Ym = np.round((yf - self.min_y) / (self.max_y - self.min_y)
-                                  * self.T).astype(np.int32)
-                encoded_Y = Ym.reshape(-1, 1).astype(np.int32)
+                self._rtm_taus = np.zeros(1, dtype=np.int32)
+                self._reg_clips = np.array([self.T], dtype=np.int32)
+                self._rtm_cpb = self.number_of_clauses
+                y_scaled = _scale_y(yf, self.min_y, self.max_y, self.T)
+                encoded_Y = y_scaled.reshape(-1, 1).astype(np.int32)
+                self._reg_forward = True
 
         self.graphs_signature_train = np.array([])
         self.graphs_signature_test = np.array([])
@@ -737,19 +872,34 @@ class GraphTM:
         t0 = time.time()
         self._fit(g, encoded_Y, epochs, incremental)
         self._timings["fit_s"] += time.time() - t0
-        if self.task == "regression" and self.reg_mode == "median":
+        if self.task == "regression" and self.reg_mode in ("median", "rtm"):
             # Fit-time calibration set for the quantile mapping: the model's
-            # vote sums on the TRAINING graphs paired with training y
+            # composite votes on the TRAINING graphs paired with training y
             # (empirical CDF / rank matching -> predict the training-label
             # quantile at the vote's rank; "median" of the y-bin at that rank).
             self._train_y = yf.copy()
-            self._train_medvotes = self._median_votes(g)
+            self._train_medvotes = (self._rtm_composite(self._score(g))
+                                    if self.reg_mode == "rtm"
+                                    else self._median_votes(g))
+            if self.reg_mode == "rtm":
+                self._train_comp = self._train_medvotes
+                # Shrinkage: rank-calibrated predictions span the full label
+                # distribution, which is MAE-optimal ONLY if the vote ranks
+                # are perfect. With train-set rank correlation rho (spearman
+                # of composite vs y, TRAIN labels only), the MAE-optimal map
+                # shrinks toward the training median: y_hat = med + a*(f-med),
+                # a ~ rho (joint-Gaussian optimum; a=1 -> 1.41x baseline
+                # amplification at rho=1... a=rho yields ~sqrt(1-rho^2) x base).
+                from scipy.stats import spearmanr
+                rho = spearmanr(self._train_comp, self._train_y).statistic
+                self._rtm_shrink = float(np.clip(rho, 0.0, 1.0))
+                self._y_med = float(np.median(self._train_y))
         return self
 
     def score(self, graphs):
         """Per-class clause-vote sums, shape (n_graphs, n_outputs)."""
         _require_cuda()
-        g = _coerce_graphs(graphs, init_with=self._train_graphs)
+        g = _coerce_graphs(graphs, init_with=self._train_graphs, features=self.features)
         t0 = time.time()
         out = self._score(g)
         self._timings["predict_s"] += time.time() - t0
@@ -758,15 +908,9 @@ class GraphTM:
     def predict(self, graphs):
         """Classification: argmax class label. Regression: inverse-scaled value."""
         _require_cuda()
-        s = self.score(graphs)
         if self.task == "classification":
-            return np.argmax(s, axis=1)
-        if self.reg_mode == "bins":
-            return self._bins_to_value(s)
-        if self.reg_mode == "median":
-            g = _coerce_graphs(graphs, init_with=self._train_graphs)
-            return self._calibrate_median(self._median_votes(g))
-        return self._vote_to_value(s[:, 0])
+            return np.argmax(self.score(graphs), axis=1)
+        return self.predict_value(graphs)
 
     def predict_value(self, graphs):
         """Regression: predicted continuous values (identity for classifier)."""
@@ -775,11 +919,12 @@ class GraphTM:
             return self.score(graphs)
         if self.reg_mode == "bins":
             return self._bins_to_value(self.score(graphs))
-        g = _coerce_graphs(graphs, init_with=self._train_graphs)
+        if self.reg_mode == "rtm":
+            return self._rtm_to_value(self.score(graphs))
         if self.reg_mode == "median":
-            v = self._median_votes(g)
-            return self._calibrate_median(v)
-        return self._vote_to_value(self._score(g)[:, 0])
+            g = _coerce_graphs(graphs, init_with=self._train_graphs, features=self.features)
+            return self._calibrate_median(self._median_votes(g))
+        return self._vote_to_value(self._score(_coerce_graphs(graphs, init_with=self._train_graphs, features=self.features))[:, 0])
 
     def _bins_to_value(self, scores):
         """Multi-output bin margins -> expected label value (mean) via the
@@ -836,11 +981,36 @@ class GraphTM:
         votes = np.minimum(np.asarray(votes, dtype=np.float64), float(self.T))
         return self.min_y + votes * (self.max_y - self.min_y) / float(self.T)
 
+    def _rtm_composite(self, scores):
+        """RTM readout in SCALED units: mean_j (clip(score_j, 0, T-tau_j) + tau_j).
+
+        A perfect score_j = (y - tau_j)^+ gives mean_j y for every j; the
+        clip keeps each output within its reachable range (low-y samples get
+        low scores across all thresholds, high-y large scores at low
+        thresholds — no vote floor)."""
+        return rtm_composite(scores, self._rtm_taus, self._reg_clips)
+
+    def _rtm_to_value(self, scores):
+        """Composite -> label space. If fit-time training composites are
+        available, quantile-calibrate (empirical rank matching), which
+        corrects the systematic vote-sum bias of TM sampling; otherwise the
+        exact monotone inverse of g(y) = mean_j (y - tau_j)^+ plus a linear
+        scale back to label units."""
+        comp = self._rtm_composite(scores)
+        if (self.rtm_calibrate and getattr(self, "_train_comp", None) is not None
+                and len(self._train_comp) >= 8):
+            f = self._calibrate_median(comp)
+            a = getattr(self, "_rtm_shrink", 1.0)
+            med = getattr(self, "_y_med", float(np.median(self._train_y)))
+            return med + a * (f - med)
+        y_scaled = rtm_inverse(comp, self.T, self._rtm_taus)
+        return self.min_y + y_scaled * (self.max_y - self.min_y) / float(self.T)
+
     def transform(self, graphs):
         """Clause outputs (n_graphs, n_clauses) binary + class sums."""
         _require_cuda()
         import pycuda.driver as cuda
-        g = _coerce_graphs(graphs, init_with=self._train_graphs)
+        g = _coerce_graphs(graphs, init_with=self._train_graphs, features=self.features)
         self._score_init(g)
         test_bufs = (self.current_clause_node_output_test_gpu,
                      self.next_clause_node_output_test_gpu,
@@ -932,13 +1102,19 @@ class GraphTM:
             "min_y": self.min_y, "max_y": self.max_y,
             "bin_edges": getattr(self, "_bin_edges", None),
             "bin_mids": getattr(self, "_bin_mids", None),
+            "rtm_taus": getattr(self, "_rtm_taus", None),
+            "reg_clips": getattr(self, "_reg_clips", None),
+            "train_y": getattr(self, "_train_y", None),
+            "train_comp": getattr(self, "_train_comp", None),
             "negative_clauses": self.negative_clauses,
             "max_number_of_graph_nodes": self.max_number_of_graph_nodes,
             "params": {k: getattr(self, k) for k in (
                 "number_of_clauses", "T", "s", "s_norm", "depth", "epochs",
                 "hypervector_size", "hypervector_bits", "bits", "one_hot",
                 "message_size", "message_bits", "max_included_literals",
-                "task", "reg_mode", "quantile", "n_bins", "seed", "q", "boost_true_positive_feedback",
+                "task", "reg_mode", "quantile", "n_bins", "n_thresholds",
+                "rtm_calibrate", "features",
+                "seed", "q", "boost_true_positive_feedback",
                 "double_hashing", "grid", "block", "verbose")},
         }
         with open(fname, "wb") as f:
@@ -966,6 +1142,17 @@ class GraphTM:
         self._bin_mids = state.get("bin_mids")
         if self._bin_edges is not None:
             self.n_bins = len(self._bin_edges)
+        self._rtm_taus = state.get("rtm_taus")
+        self._reg_clips = state.get("reg_clips")
+        self._train_y = state.get("train_y")
+        self._train_comp = state.get("train_comp")
+        self.features = state["params"].get("features", "basic")
+        self._reg_forward = (self.task == "regression"
+                             and self.reg_mode in ("rtm", "mean", "median"))
+        if self.task == "regression":
+            self.number_of_outputs = (self.n_bins if self.reg_mode == "bins"
+                                      else (self.n_thresholds
+                                           if self.reg_mode == "rtm" else 1))
         self.negative_clauses = state["negative_clauses"]
         self.max_number_of_graph_nodes = state["max_number_of_graph_nodes"]
         self.number_of_features = self.number_of_literals // 2

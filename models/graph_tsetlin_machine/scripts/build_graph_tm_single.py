@@ -17,12 +17,13 @@ for k in ("code_header", "code_update", "code_evaluate", "code_prepare",
           "code_transform", "code_clauses"):
     assert k in ns, k
 
-evm = open(os.path.join(HERE, "regression_kernels_evaluate.cuh")).read()
+evm = open(os.path.join(HERE, "regression_kernels_rtm.cuh")).read()
 prp = open(os.path.join(HERE, "regression_kernels_prepare.cuh")).read()
 
 # Inject the regression kernels at the end of the extern "C" block of
-# code_evaluate (regression_select_updates) and code_prepare
-# (prepare_regression). The block ends with the final '    }' before '"""'.
+# code_evaluate (regression_evaluate, regression_select_updates) and
+# code_prepare (prepare_regression). The block ends with the final
+# '    }' before '"""'.
 def inject(block_src, fragment):
     idx = block_src.rstrip().rfind("\n    }")
     assert idx != -1, "extern C block end not found"
@@ -33,8 +34,10 @@ code_prepare = inject(ns["code_prepare"], prp)
 
 # sanity: our kernels must be inside the extern "C" braces
 for name, src, fn in (("evaluate", code_evaluate, "regression_select_updates"),
+                      ("evaluate", code_evaluate, "regression_evaluate"),
                       ("prepare", code_prepare, "prepare_regression")):
     i = src.find(f"__global__ void {fn}")
+    assert i != -1, (name, fn)
     j = src.find("\n    }", i)
     assert src.count("{", 0, i) > src.count("}", 0, i), name
 

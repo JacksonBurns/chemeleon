@@ -265,3 +265,30 @@ def test_native_graphs_init_with_shares_hypervectors():
     # in g_train aspirin is graph 0 (rows 0:13); in g_test it is graph 1 (rows 3:16).
     assert (g_test.X[3:16] == g_train.X[0:13]).all()
     assert (g_test.X[0:3] == g_train.X[13:16]).all()
+
+
+def test_rich_features_one_hot_and_vocab():
+    """features='rich' adds exactly 4 extra one-hot symbols per atom
+    (HYB/AROM/Q/RING) and the vocab lists RICH_SYMBOLS."""
+    mol = Chem.MolFromSmiles(ASPIRIN)
+    basic = mol_to_node_symbols(mol)
+    rich = mol_to_node_symbols(mol, features="rich")
+    for b, r in zip(basic, rich):
+        assert len(r) == len(b) + 4
+        # each rich feature appears exactly once (one-hot)
+        assert sum(1 for s in r if s.startswith("HYB")) == 1
+        assert sum(1 for s in r if s in ("AROM", "NONAROM")) == 1
+        assert sum(1 for s in r if s.startswith("Q")) == 1
+        assert sum(1 for s in r if s.startswith("R")) == 1
+        assert r[:3] == b  # basic symbols unchanged
+    # aromatic carbons -> AROM + R6 + HYB_SP2; carboxylate O's charge
+    arom = [a.GetIdx() for a in mol.GetAtoms() if a.GetIsAromatic()]
+    sy = rich[arom[0]]
+    assert "AROM" in sy and "R6" in sy and "HYB_SP2" in sy
+    v = build_symbol_vocab([ASPIRIN, CAFFEINE, ETHANOL], features="rich")
+    assert all(s in v for s in sy)
+    for s in ("HYB_SP2", "AROM", "NONAROM", "Q0", "R6", "R0"):
+        assert s in v
+    # basic vocab has NO rich symbols
+    vb = build_symbol_vocab([ASPIRIN])
+    assert "HYB_SP2" not in vb and "AROM" not in vb
