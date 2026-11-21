@@ -47,41 +47,53 @@ def main() -> int:
     ok1 = True
     for b, runs in sorted(by_bench.items()):
         agg_seeds = agg["results"].get(b, {})
+        main_key = None
         for r in runs:
             key = str(r["seed"])
             if key not in agg_seeds:
                 print(f"MISMATCH {b} seed={r['seed']}: absent from aggregate")
                 ok1 = False
                 continue
-            # the aggregate stores the main metric; find which per-seed
-            # metric equals it
             target = float(agg_seeds[key])
             m = r["metrics"]
-            cands = [v for v in m.values()
-                     if isinstance(v, (int, float)) and abs(float(v) - target) < 1e-9]
-            if not cands:
+            # the aggregate stores the benchmark's MAIN metric: the per-seed
+            # metric whose value equals it (NaN-aware: polaris main metric
+            # differs per benchmark, roc_auc/pr_auc/mae/spearmanr)
+            if np.isnan(target):
+                match = [k for k, v in m.items()
+                         if isinstance(v, (int, float)) and np.isnan(float(v))]
+            else:
+                match = [k for k, v in m.items()
+                         if isinstance(v, (int, float))
+                         and abs(float(v) - target) < 1e-9]
+            if not match:
                 print(f"MISMATCH {b} seed={r['seed']}: aggregate {target} "
-                      f"not in per-seed metrics {sorted(k for k in m)}")
+                      f"not in per-seed metrics {sorted(m)}")
                 ok1 = False
-        vals = []
-        for r in runs:
-            key = str(r["seed"])
-            if key in agg_seeds:
-                vals.append(float(agg_seeds[key]))
-        mean = float(np.mean(vals))
-        print(f"{b:45s} n_seeds={len(vals)} mean={mean:.4f} std={np.std(vals):.4f}")
-        # recompute from per-seed JSON main-metric key
-        main_key = [k for k in runs[0]["metrics"]
-                    if k in ("roc_auc", "pr_auc", "mae", "mean_absolute_error")]
-        if main_key:
-            pk = main_key[0]
-            vals2 = [float(r["metrics"][pk]) for r in runs if pk in r["metrics"]]
-            if len(vals2) == len(vals) and abs(np.mean(vals2) - mean) > 1e-9:
-                print(f"  RECOMPUTE MISMATCH via {pk}: {np.mean(vals2)} vs {mean}")
+                continue
+            if main_key is None:
+                main_key = match[0]
+        vals = [float(agg_seeds[str(r["seed"])]) for r in runs
+                if str(r["seed"]) in agg_seeds]
+        finite = [v for v in vals if np.isfinite(v)]
+        mean = float(np.mean(finite))
+        print(f"{b:45s} main={main_key} n_seeds={len(vals)} "
+              f"n_finite={len(finite)} mean={mean:.4f} std={np.std(finite):.4f}")
+        if main_key is not None:
+            vals2 = [float(r["metrics"][main_key]) for r in runs
+                     if main_key in r["metrics"]]
+            finite2 = [v for v in vals2 if np.isfinite(v)]
+            if len(finite2) == len(finite) and abs(np.mean(finite2) - mean) > 1e-9:
+                print(f"  RECOMPUTE MISMATCH via {main_key}: "
+                      f"{np.mean(finite2)} vs {mean}")
+                ok1 = False
+            elif len(finite2) != len(finite):
+                print(f"  RECOMPUTE MISMATCH via {main_key}: finite-count "
+                      f"{len(finite2)} != {len(finite)}")
                 ok1 = False
             else:
-                print(f"  recomputed mean from per-seed JSON ({pk}): "
-                      f"{np.mean(vals2):.6f} == aggregate {mean:.6f}")
+                print(f"  recomputed mean from per-seed JSON ({main_key}): "
+                      f"{np.mean(finite2):.6f} == aggregate {mean:.6f}")
 
     # 2) ledger coverage
     rows = [r for r in result_ledger.load_all()
