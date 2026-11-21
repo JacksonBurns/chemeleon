@@ -1,0 +1,38 @@
+{
+  "benchmark": "polaris/adme-fang-solu-1",
+  "seed": 42,
+  "task": "regression",
+  "mode": "shuffled",
+  "sweep_tag": "polaris_tuned_shuffled42",
+  "benchmark_set": "polaris",
+  "params": {
+    "clauses": 1000,
+    "T": 200,
+    "s": 1.0,
+    "s_norm": 5.0,
+    "depth": 3,
+    "epochs": 15,
+    "hypervector_size": 256,
+    "hypervector_bits": 2,
+    "one_hot": false,
+    "message_size": 256,
+    "message_bits": 2,
+    "max_included_literals": 16,
+    "reg_mode": "rtm",
+    "n_bins": 10,
+    "n_thresholds": 10,
+    "features": "rich,xtra2",
+    "ensemble": 1
+  },
+  "metrics": {
+    "r2": -0.15703443527309613,
+    "spearmanr": 0.19527134655206557,
+    "pearsonr": 0.19157766241692933,
+    "mean_absolute_error": 0.4633248101023726,
+    "mean_squared_error": 0.6273193565756152,
+    "explained_var": 0.012523389877528768,
+    "mae_mean_baseline": null,
+    "wall_s": 13.97,
+    "n_train": 1578
+  }
+}

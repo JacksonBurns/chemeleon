@@ -413,6 +413,18 @@ def dump_yaml(path: Path, best_by_proxy, fam_best, marginals, base, n_trials):
             "Per-family bests are applied to every benchmark of that task "
             "family in the tuned full sweep (mapping documented in "
             "hpopt_best.yaml + sweep README).",
+            "Negative family transfer (observed in the tuned full sweep): the "
+            "polaris-cls best (selected on dili/bbb-martins/herg, ROC-AUC "
+            "main) LOSES to the untuned 1000-clause config on the PR-AUC-main "
+            "pkis2 random-split benchmarks (ret 0.457->0.299, kit "
+            "0.381->0.359). Proxy AUC gains do not transfer to PR-AUC on "
+            "heavy-tailed random splits; consider a per-main-metric family "
+            "split (cls-roc vs cls-pr) in a future hpopt.",
+            "Non-finite main metrics (spearmanr NaN from constant collapse: "
+            "adme-fang-rppb-1 all seeds, tdcommons/vdss-lombardo seeds "
+            "709/9001) are omitted from analysis results_dict files "
+            "(ast.literal_eval cannot encode NaN); see make_analysis_md WARN "
+            "lines.",
         ],
     }
     def _plain(o):

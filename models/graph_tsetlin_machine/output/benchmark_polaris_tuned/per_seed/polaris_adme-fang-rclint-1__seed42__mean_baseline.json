@@ -1,0 +1,38 @@
+{
+  "benchmark": "polaris/adme-fang-rclint-1",
+  "seed": 42,
+  "task": "regression",
+  "mode": "mean_baseline",
+  "sweep_tag": "polaris_tuned_meanbase",
+  "benchmark_set": "polaris",
+  "params": {
+    "clauses": 1000,
+    "T": 1000,
+    "s": 1.0,
+    "s_norm": 1.0,
+    "depth": 2,
+    "epochs": 25,
+    "hypervector_size": 128,
+    "hypervector_bits": 2,
+    "one_hot": false,
+    "message_size": 256,
+    "message_bits": 2,
+    "max_included_literals": 8,
+    "reg_mode": "rtm",
+    "n_bins": 10,
+    "n_thresholds": 16,
+    "features": "rich",
+    "ensemble": 1
+  },
+  "metrics": {
+    "pearsonr": NaN,
+    "explained_var": 0.0,
+    "r2": -0.00020958040322671678,
+    "mean_absolute_error": 0.6351669215514104,
+    "spearmanr": NaN,
+    "mean_squared_error": 0.5646616332501764,
+    "mae_median_constant": NaN,
+    "wall_s": 0.0,
+    "n_train": 2218
+  }
+}

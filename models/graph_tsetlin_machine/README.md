@@ -174,3 +174,44 @@ mean-of-train constant on MAE on 11/12 MoleculeACE tasks, but its RMSE
 (0.99-1.39) is above published RF-Morgan (0.39-0.80) on all 12 — the graph
 head carries real signal (Spearman 0.3-0.7 on most tasks) yet is not
 competitive with fingerprint RF on the activity panels.
+
+## Tuned full sweep (2026-11-21, hpopt per-family bests, canonical 28+30 lists)
+
+`bash scripts/run_tuned_sweep.sh` (hpopt families → `output/tuned_params{,_moleculeace}.yaml`):
+polaris 28×5 = **140/140 cells** (57.7 min), moleculeace 30×5 = **150/150**
+(56.8 min), controls 85+150 constant-baseline + 28+150 shuffled cells — **zero
+crashes/failures**, `verify_sweep.py` PASS on both sets. Tables:
+`output/benchmark_polaris_tuned/results.md`,
+`output/benchmark_moleculeace_tuned/results.md` (untuned dirs kept untouched
+for before/after). Analysis-notebook files:
+`analysis/polaris_results/GraphTM.md` + `analysis/moleculeace_results/GraphTM.md`
+(5 results_dict blocks each; parse-verified by `scripts/verify_analysis_md.py`).
+
+Headlines (mean ± std over 5 seeds; tuned vs untuned global config):
+
+| benchmark (family) | tuned | untuned | RF-Morgan | CheMeleon |
+|---|---|---|---|---|
+| dili (polaris-cls, ROC-AUC) | **0.793 ± 0.026** | 0.732 ± 0.074 | 0.875 | 0.901 |
+| herg (polaris-cls, ROC-AUC) | **0.715 ± 0.060** | 0.591 ± 0.053 | 0.789 | 0.867 |
+| ames (polaris-cls, ROC-AUC) | **0.679 ± 0.030** | 0.596 ± 0.055 | 0.840 | 0.847 |
+| pgp-broccatelli (polaris-cls, ROC-AUC) | **0.818 ± 0.027** | 0.751 ± 0.054 | 0.915 | 0.927 |
+| bbb-martins (polaris-cls, ROC-AUC) | 0.777 ± 0.019 | 0.783 ± 0.024 | 0.867 | 0.886 |
+| pkis2-ret-wt-cls (PR-AUC) | 0.299 ± 0.090 | **0.457 ± 0.094** | 0.685 | 0.585 |
+| lipophilicity (polaris-reg, MAE) | **0.947 ± 0.005** (const 0.992) | 0.949 | 0.717 (RMSE) | 0.456 (RMSE) |
+| adme-fang-solu-1 (reg, MAE) | **0.455 ± 0.003** (const 0.539) | 0.457 | — | — |
+| ld50-zhu (reg, MAE) | **0.733 ± 0.011** (const 0.812) | 0.742 | 0.629 | 0.527 |
+| CHEMBL4005_Ki (molace, MAE) | **0.728 ± 0.009** (const 0.873) | 0.801 | 0.650 (RMSE) | 0.680 (RMSE) |
+| CHEMBL231_Ki (molace, MAE) | **0.984 ± 0.033** (const 1.108) | 1.094 | 0.771 (RMSE) | 0.655 (RMSE) |
+
+Tuned beats untuned on 14/25 shared polaris + 10/12 shared moleculeace
+benchmarks (main-metric direction; `scripts/compare_sweeps.py` tables appended
+to both results.md). Control gate: tuned eval beats the shuffled-label control
+on 30/30 MoleculeACE and 25/27 polaris benchmarks (exceptions: caco2-wang,
+clearance-microsome-az). Honest regressions: the polaris-cls family config
+(rich,xtra1, 200 clauses, depth 3, T 200, s 2, mil 16, hv 256, 40 epochs) was
+selected on tdcommons proxies with ROC-AUC; on the PR-AUC-main pkis2 random
+splits it is *worse* than the untuned 1000-clause config (ret 0.457→0.299,
+kit 0.381→0.359) — family transfer to PR-AUC tasks is negative, documented in
+`hpopt_best.yaml`. RMSE on MoleculeACE (0.60-1.31) remains above published
+RF-Morgan (0.39-0.80) on all 30; MAE beats the constant baseline on 30/30.
+

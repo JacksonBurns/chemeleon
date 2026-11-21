@@ -1,0 +1,37 @@
+{
+  "benchmark": "polaris/pkis2-ret-wt-cls-v2",
+  "seed": 42,
+  "task": "classification",
+  "mode": "shuffled",
+  "sweep_tag": "polaris_tuned_shuffled42",
+  "benchmark_set": "polaris",
+  "params": {
+    "clauses": 200,
+    "T": 200,
+    "s": 2.0,
+    "s_norm": 0.2,
+    "depth": 3,
+    "epochs": 40,
+    "hypervector_size": 256,
+    "hypervector_bits": 2,
+    "one_hot": false,
+    "message_size": 256,
+    "message_bits": 2,
+    "max_included_literals": 16,
+    "reg_mode": "rtm",
+    "n_bins": 10,
+    "n_thresholds": 16,
+    "features": "rich,xtra1",
+    "ensemble": 1
+  },
+  "metrics": {
+    "pr_auc": 0.17321760680214737,
+    "roc_auc": 0.5403172504957039,
+    "cohen_kappa": 0.0,
+    "f1": 0.0,
+    "accuracy": 0.839622641509434,
+    "mcc": 0.0,
+    "wall_s": 14.38,
+    "n_train": 534
+  }
+}
