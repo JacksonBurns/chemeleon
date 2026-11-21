@@ -384,10 +384,24 @@ class GraphTM:
         return _rng_for(self.seed)
 
     def _resolve_grid(self):
+        # Kernel threads touch curand state[index] unconditionally; the state
+        # pool (pycuda.curandom) has SM_count * 1024 slots. A wider grid
+        # reads/writes past that allocation -> intermittent illegal memory
+        # access (see CAPACITY_REPORT.md). Clamp grid*block to the pool.
+        sms = _cuda_probe.Device(0).get_attribute(
+            _cuda_probe.device_attribute.MULTIPROCESSOR_COUNT)
+        max_blocks = (sms * 1024) // int(self.block[0])
         if self.grid is not None:
-            return tuple(self.grid)
-        sm = _cuda_probe.Device(0).count()
-        return (16 * sm, 1, 1)
+            grid = tuple(self.grid)
+            if grid[0] > max_blocks:
+                warnings.warn(
+                    f"grid {grid} exceeds curand state pool "
+                    f"({sms} SM x 1024 slots / block {self.block[0]} = "
+                    f"{max_blocks} blocks); clamping to prevent OOB RNG-state "
+                    "access.", stacklevel=2)
+                grid = (max_blocks,) + grid[1:]
+            return grid
+        return (min(16 * sms, max_blocks), 1, 1)
 
     def _init(self, graphs):
         """Compute dimensions, compile kernels, allocate GPU memory."""
@@ -443,6 +457,9 @@ class GraphTM:
 
     def _init_gpu_kernels(self):
         from pycuda.compiler import SourceModule
+        # curand state pool slots (see _resolve_grid): kernels guard
+        # state[index] with NSTATE so an over-wide grid cannot read past it.
+        self._nstate = int(self._get_rng().state_slots)
         parameters = """
 #define CLASSES %d
 #define CLAUSES %d
@@ -457,6 +474,7 @@ class GraphTM:
 #define MESSAGE_SIZE %d
 #define MESSAGE_BITS %d
 #define S_NORM %f
+#define NSTATE %d
 """ % (
             self.number_of_outputs,
             self.number_of_clauses,
@@ -471,6 +489,7 @@ class GraphTM:
             self.message_size,
             self.message_bits,
             self.s_norm,
+            self._nstate,
         )
         grid = self._resolve_grid()
         self.grid = grid

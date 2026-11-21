@@ -94,7 +94,12 @@ def _make_curand_state(seed):
         rs = np.random.RandomState(seed & 0x7FFFFFFF)
         return _to_gpu(rs.randint(-(2**31), 2**31 - 1, size=n).astype(np.int32))
 
-    return curandom.XORWOWRandomNumberGenerator(seed_getter=seed_getter)
+    rng = curandom.XORWOWRandomNumberGenerator(seed_getter=seed_getter)
+    # Number of curandState slots in the pool (block_count x
+    # generators_per_block = SM_count x 1024). Kernels must never launch
+    # more threads than this: state[index] is indexed unconditionally.
+    rng.state_slots = int(rng.block_count * rng.generators_per_block)
+    return rng
 
 
 
@@ -273,6 +278,12 @@ code_update = """
             int index = blockIdx.x * blockDim.x + threadIdx.x;
             int stride = blockDim.x * gridDim.x;
 
+            if (index >= NSTATE) {
+                // Grid wider than the curand state pool: no RNG state for
+                // this thread. Host clamps the grid so this never fires.
+                return;
+            }
+
             curandState localState = state[index];
 
             // Calculate clause output first
@@ -302,9 +313,15 @@ code_update = """
             int index = blockIdx.x * blockDim.x + threadIdx.x;
             int stride = blockDim.x * gridDim.x;
 
+            if (index >= NSTATE) {
+                // Grid wider than the curand state pool: no RNG state for
+                // this thread. Host clamps the grid so this never fires.
+                return;
+            }
+
             curandState localState = state[index];
 
-            X = &X[graph_index * LA_CHUNKS];
+            X = &X[(unsigned long long)graph_index * LA_CHUNKS];
 
             // Calculate clause output first
             for (unsigned long long clause = index; clause < CLAUSES; clause += stride) {
@@ -343,6 +360,12 @@ code_prepare = """
             int index = blockIdx.x * blockDim.x + threadIdx.x;
             int stride = blockDim.x * gridDim.x;
 
+            if (index >= NSTATE) {
+                // Grid wider than the curand state pool: no RNG state for
+                // this thread. Host clamps the grid so this never fires.
+                return;
+            }
+
             curandState localState = state[index];
 
             for (unsigned long long clause = index; clause < CLAUSES; clause += stride) {
@@ -374,6 +397,12 @@ code_prepare = """
         {
             int index = blockIdx.x * blockDim.x + threadIdx.x;
             int stride = blockDim.x * gridDim.x;
+
+            if (index >= NSTATE) {
+                // Grid wider than the curand state pool: no RNG state for
+                // this thread. Host clamps the grid so this never fires.
+                return;
+            }
 
             curandState localState = state[index];
 
@@ -479,6 +508,12 @@ code_evaluate = """
             int index = blockIdx.x * blockDim.x + threadIdx.x;
             int stride = blockDim.x * gridDim.x;
 
+            if (index >= NSTATE) {
+                // Grid wider than the curand state pool: no RNG state for
+                // this thread. Host clamps the grid so this never fires.
+                return;
+            }
+
             curandState localState = state[index];
 
             int clause_true_node[MAX_NODES];
@@ -491,8 +526,10 @@ code_evaluate = """
                     int node_pos = node % INT_SIZE;
 
                     if (global_clause_node_output[clause*NODE_CHUNKS + node_chunk] & (1 << node_pos)) {
-                        clause_true_node[clause_true_node_len] = node;
-                        clause_true_node_len++;
+                        if (clause_true_node_len < MAX_NODES) {
+                            clause_true_node[clause_true_node_len] = node;
+                            clause_true_node_len++;
+                        }
                     }
                 }
 
@@ -518,6 +555,12 @@ code_evaluate = """
         {
             int index = blockIdx.x * blockDim.x + threadIdx.x;
             int stride = blockDim.x * gridDim.x;
+
+            if (index >= NSTATE) {
+                // Grid wider than the curand state pool: no RNG state for
+                // this thread. Host clamps the grid so this never fires.
+                return;
+            }
 
             curandState localState = state[index];
 
@@ -581,13 +624,13 @@ code_evaluate = """
                 node_filter = 0xffffffff;
             }
 
-            unsigned int *X = &global_X[graph_index * LA_CHUNKS];
+            unsigned int *X = &global_X[(unsigned long long)graph_index * LA_CHUNKS];
 
             for (int clause_node_chunk = index; clause_node_chunk < (CLAUSES)*(NODE_CHUNKS); clause_node_chunk += stride) {
                 int clause = clause_node_chunk % CLAUSES;
                 int node_chunk = clause_node_chunk / CLAUSES;
 
-                unsigned int *ta_state = &global_ta_state[clause*LA_CHUNKS*STATE_BITS];
+                unsigned int *ta_state = &global_ta_state[(unsigned long long)clause*LA_CHUNKS*STATE_BITS];
 
                 if (node_chunk == 0) {
                    number_of_include_actions[clause] = count_number_of_include_actions(ta_state);
@@ -649,7 +692,7 @@ code_evaluate = """
                 int clause = clause_node_chunk / NODE_CHUNKS;
                 int node_chunk = clause_node_chunk % NODE_CHUNKS;
 
-                unsigned int *ta_state = &global_ta_state[clause*MESSAGE_CHUNKS*STATE_BITS];
+                unsigned int *ta_state = &global_ta_state[(unsigned long long)clause*MESSAGE_CHUNKS*STATE_BITS];
 
                 if (node_chunk == 0) {
                    number_of_include_actions[clause] += count_number_of_include_actions_message(ta_state);
@@ -863,6 +906,12 @@ code_evaluate = """
             int index = blockIdx.x * blockDim.x + threadIdx.x;
             int stride = blockDim.x * gridDim.x;
 
+            if (index >= NSTATE) {
+                // Grid wider than the curand state pool: no RNG state for
+                // this thread. Host clamps the grid so this never fires.
+                return;
+            }
+
             curandState localState = state[index];
 
             for (int clause = index; clause < CLAUSES; clause += stride) {
@@ -998,7 +1047,7 @@ __global__ void get_ta_states(unsigned int *ta_state, unsigned int chunks, unsig
     int stride = blockDim.x * gridDim.x;
 
     for (int clause = index; clause < CLAUSES; clause += stride) {
-        unsigned int *local_ta_state = &ta_state[clause * chunks * STATE_BITS];
+        unsigned int *local_ta_state = &ta_state[(unsigned long long)clause * chunks * STATE_BITS];
 
         for (int literal = 0; literal < literals; ++literal) {
             unsigned int state = 0;
@@ -1008,7 +1057,7 @@ __global__ void get_ta_states(unsigned int *ta_state, unsigned int chunks, unsig
             for (int bit = 0; bit < STATE_BITS; ++bit)
                 if (local_ta_state[chunk_nr * STATE_BITS + bit] & (1 << chunk_pos)) state |= (1 << bit);
 
-            out[clause * literals + literal] = state;
+            out[(unsigned long long)clause * literals + literal] = state;
         }
     }
 
@@ -1041,12 +1090,12 @@ __global__ void get_hyperliterals(unsigned int *ta_state, unsigned int chunks, u
     int stride = blockDim.x * gridDim.x;
 
     for (int clause = index; clause < CLAUSES; clause += stride) {
-        unsigned int *local_ta_state = &ta_state[clause * chunks * STATE_BITS];
+        unsigned int *local_ta_state = &ta_state[(unsigned long long)clause * chunks * STATE_BITS];
 
         for (int literal = 0; literal < literals; ++literal) {
             int chunk_nr = literal / INT_SIZE;
             int chunk_pos = literal % INT_SIZE;
-            out[clause * literals + literal] = (local_ta_state[chunk_nr * STATE_BITS + STATE_BITS - 1] & (1 << chunk_pos)) > 0;
+            out[(unsigned long long)clause * literals + literal] = (local_ta_state[chunk_nr * STATE_BITS + STATE_BITS - 1] & (1 << chunk_pos)) > 0;
         }
     }
 
@@ -1441,10 +1490,24 @@ class GraphTM:
         return _rng_for(self.seed)
 
     def _resolve_grid(self):
+        # Kernel threads touch curand state[index] unconditionally; the state
+        # pool (pycuda.curandom) has SM_count * 1024 slots. A wider grid
+        # reads/writes past that allocation -> intermittent illegal memory
+        # access (see CAPACITY_REPORT.md). Clamp grid*block to the pool.
+        sms = _cuda_probe.Device(0).get_attribute(
+            _cuda_probe.device_attribute.MULTIPROCESSOR_COUNT)
+        max_blocks = (sms * 1024) // int(self.block[0])
         if self.grid is not None:
-            return tuple(self.grid)
-        sm = _cuda_probe.Device(0).count()
-        return (16 * sm, 1, 1)
+            grid = tuple(self.grid)
+            if grid[0] > max_blocks:
+                warnings.warn(
+                    f"grid {grid} exceeds curand state pool "
+                    f"({sms} SM x 1024 slots / block {self.block[0]} = "
+                    f"{max_blocks} blocks); clamping to prevent OOB RNG-state "
+                    "access.", stacklevel=2)
+                grid = (max_blocks,) + grid[1:]
+            return grid
+        return (min(16 * sms, max_blocks), 1, 1)
 
     def _init(self, graphs):
         """Compute dimensions, compile kernels, allocate GPU memory."""
@@ -1500,6 +1563,9 @@ class GraphTM:
 
     def _init_gpu_kernels(self):
         from pycuda.compiler import SourceModule
+        # curand state pool slots (see _resolve_grid): kernels guard
+        # state[index] with NSTATE so an over-wide grid cannot read past it.
+        self._nstate = int(self._get_rng().state_slots)
         parameters = """
 #define CLASSES %d
 #define CLAUSES %d
@@ -1514,6 +1580,7 @@ class GraphTM:
 #define MESSAGE_SIZE %d
 #define MESSAGE_BITS %d
 #define S_NORM %f
+#define NSTATE %d
 """ % (
             self.number_of_outputs,
             self.number_of_clauses,
@@ -1528,6 +1595,7 @@ class GraphTM:
             self.message_size,
             self.message_bits,
             self.s_norm,
+            self._nstate,
         )
         grid = self._resolve_grid()
         self.grid = grid

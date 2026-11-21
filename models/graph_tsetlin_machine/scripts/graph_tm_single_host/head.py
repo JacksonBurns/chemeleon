@@ -94,5 +94,10 @@ def _make_curand_state(seed):
         rs = np.random.RandomState(seed & 0x7FFFFFFF)
         return _to_gpu(rs.randint(-(2**31), 2**31 - 1, size=n).astype(np.int32))
 
-    return curandom.XORWOWRandomNumberGenerator(seed_getter=seed_getter)
+    rng = curandom.XORWOWRandomNumberGenerator(seed_getter=seed_getter)
+    # Number of curandState slots in the pool (block_count x
+    # generators_per_block = SM_count x 1024). Kernels must never launch
+    # more threads than this: state[index] is indexed unconditionally.
+    rng.state_slots = int(rng.block_count * rng.generators_per_block)
+    return rng
 
