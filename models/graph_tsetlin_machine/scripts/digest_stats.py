@@ -37,17 +37,15 @@ HERE = Path(__file__).resolve().parents[1]     # models/graph_tsetlin_machine
 LOWER_BETTER = {"mean_squared_error", "mean_absolute_error"}
 
 
-def polaris_winner_sets() -> tuple[dict, pd.DataFrame]:
+def polaris_winner_sets(agg_dir: Path) -> tuple[dict, pd.DataFrame]:
     df = pd.read_csv(AN / "hsd" / "source_data.csv")
     # metric label per benchmark: match the aggregate main-metric value
     # against the per-seed metric dict (verify_sweep method - offline, no
     # po.load_benchmark). MSE/MAE scaled min-max per benchmark so higher =
     # better, exactly as hsd.ipynb cells 7/11.
-    agg = json.loads((HERE / "output" / "benchmark_polaris_large" /
-                      "results_polaris_single.json").read_text())
+    agg = json.loads((agg_dir / "results_polaris_single.json").read_text())
     mlab_by_b = {}
-    for f in sorted((HERE / "output" / "benchmark_polaris_large" /
-                     "per_seed").glob("*.json")):
+    for f in sorted((agg_dir / "per_seed").glob("*.json")):
         d = json.loads(f.read_text())
         if d.get("mode", "eval") != "eval":
             continue
@@ -154,8 +152,10 @@ def wtl(wins: dict, me: str, others: list[str], n_total: int | None = None) -> N
 
 
 def main() -> int:
+    agg_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else (
+        HERE / "output" / "benchmark_polaris_large")
     print("== Polaris Tukey winner-set W/T/L ==")
-    wins, df = polaris_winner_sets()
+    wins, df = polaris_winner_sets(agg_dir)
     wtls = ["CheMeleon", "RF_Morgan", "Chemprop", "RF", "minimol", "MolCLR"]
     print("| vs | W | T | L |")
     print("|---|---|---|---|")
@@ -195,14 +195,14 @@ def main() -> int:
 
     print("\n== Nemenyi ranks (from notebooks) ==")
     from scipy.stats import norm
-    for name, path in (("polaris", AN / "hsd" / "nemenyi_ranks.csv"),
-                       ("moleculeace", AN / "cliffs" / "nemenyi_ranks.csv")):
+    _pw = len(wins)
+    _mw = len(mwins)
+    for name, path, n_bench in (("polaris", AN / "hsd" / "nemenyi_ranks.csv", _pw),
+                                ("moleculeace", AN / "cliffs" / "nemenyi_ranks.csv", _mw)):
         r = pd.read_csv(path)
         r = r.sort_values("avg rank")
         g = r[r["model"] == "GraphTM"].iloc[0]
         k = len(r)
-        n_bench = (len(polaris_winner_sets()[0]) if name == "polaris"
-                   else len(mace_winner_sets()[0]))
         cd = norm.ppf(1 - 0.025) * np.sqrt(k * (k + 1) / (6.0 * n_bench))
         n_sig = int(((g["avg rank"] - r["avg rank"]).abs() > cd).sum() - 1)
         n_sig_worse = int(((r["avg rank"] - g["avg rank"]) > cd).sum())
