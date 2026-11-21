@@ -87,6 +87,9 @@ def main() -> int:
     lines: list[str] = []
     lines.append("# Graph Tsetlin Machine Results (single impl)")
     lines.append("timestamp: " + __import__("datetime").datetime.now().isoformat())
+    if len(sys.argv) > 4:  # provenance line (sweep origin, config, commit)
+        for pl in sys.argv[4].split("\n"):
+            lines.append(pl)
 
     for seed in seeds:
         lines.append(f"## Random Seed {seed}\n")

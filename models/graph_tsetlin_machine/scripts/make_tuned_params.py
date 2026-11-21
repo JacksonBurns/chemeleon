@@ -46,7 +46,7 @@ def clean(cfg: dict, reg: bool) -> dict:
 
 def main() -> int:
     doc = {
-        "provenance": ("per-task-family hpopt bests from hpopt_best.yaml "
+        "provenance": (f"per-task-family hpopt bests from {BEST_PATH.name} "
                        "(internal 80/20 val on proxies); family assignment: "
                        "polaris cls -> polaris-cls, polaris reg -> "
                        "polaris-reg, moleculeace -> moleculeace-reg; "
@@ -62,8 +62,10 @@ def main() -> int:
         "reg": clean(FAM["moleculeace-reg"], reg=True),
         "cls": clean(FAM["moleculeace-reg"], reg=True),  # molace is all-reg
     }
-    out = HERE / "output" / "tuned_params.yaml"
-    out_m = HERE / "output" / "tuned_params_moleculeace.yaml"
+    out = (Path(sys.argv[2]) if len(sys.argv) > 2
+           else HERE / "output" / "tuned_params.yaml")
+    out_m = (Path(sys.argv[3]) if len(sys.argv) > 3
+             else HERE / "output" / "tuned_params_moleculeace.yaml")
     out.write_text(yaml.dump(doc, sort_keys=False))
     out_m.write_text(yaml.dump(doc_molace, sort_keys=False))
     print(f"wrote {out}\n  cls params: {doc['cls']}\n  reg params: {doc['reg']}")
