@@ -200,6 +200,13 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Only run the first 3 classification benchmarks with seed 42.",
     )
+    parser.add_argument(
+        "--sweep-tag",
+        type=str,
+        default=None,
+        help="Suffix for the ledger source (evaluate_single:<tag>) so "
+        "per-run subprocess sweeps stay attributable to their sweep.",
+    )
     return parser.parse_args()
 
 
@@ -341,15 +348,45 @@ def params_dict(args) -> dict:
     }
 
 
+def write_per_seed_json(output_dir: Path, args, benchmark_name: str, seed: int,
+                        task: str, metrics: dict) -> None:
+    """In single-(benchmark,seed) subprocess mode, dump the full metric dict
+    to <output_dir>/per_seed/<benchmark>__seed<seed>.json so the sweep dir
+    carries per-seed JSONs, not just the main-metric aggregate."""
+    if not (args.benchmarks and len(args.benchmarks) == 1):
+        return
+    ps = output_dir / "per_seed"
+    ps.mkdir(parents=True, exist_ok=True)
+    slug = benchmark_name.replace("/", "_")
+    mode = ("shuffled" if args.shuffle_labels
+            else "mean_baseline" if args.mean_baseline else "eval")
+    row = {"benchmark": benchmark_name, "seed": seed, "task": task,
+           "mode": mode, "sweep_tag": args.sweep_tag,
+           "benchmark_set": BENCHMARK_SET, "params": params_dict(args),
+           "metrics": metrics}
+    with open(ps / f"{slug}__seed{seed}.json", "w") as f:
+        json.dump(row, f, indent=2)
+
+
 def main() -> None:
     args = parse_args()
     output_dir = Path(args.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
-    output_file = open(output_dir / "train_results.md", "w")
+    single_cell = bool(args.benchmarks) and len(args.benchmarks) == 1
+    # control/baseline single-cell sweeps write to their own md + json files
+    # so they never clobber the main eval results of the same directory.
+    mode = ("shuffled" if args.shuffle_labels
+            else "mean_baseline" if args.mean_baseline else "eval")
+    md_name = ("train_results.md" if mode == "eval"
+               else f"train_results_{mode}.md")
+    _md: dict = {"f": None}
+    md_mode = "a" if single_cell else "w"
+    _md["f"] = open(output_dir / md_name, md_mode)
 
     def wline(*a):
-        print(*a, file=output_file, flush=True)
+        print(*a, file=_md["f"], flush=True)
         print(*a, flush=True)
+
 
     wline(
         f"""# Graph Tsetlin Machine Results ({args.impl} impl)
@@ -469,8 +506,12 @@ max_included_literals={args.max_included_literals}
                     )
                 wline(f"\n### `{benchmark_name}`\n\n_MEAN BASELINE (constant {mean_pred:.4f})_\n\n{results.to_markdown()}\n")
                 performance_dict.setdefault(benchmark_name, {})[str(random_seed)] = float(performance)
+                write_per_seed_json(
+                    output_dir, args, benchmark_name, random_seed, task,
+                    {**metrics, "wall_s": 0.0, "n_train": int(len(y_tr_clean))},
+                )
                 result_ledger.record(
-                    source="regfix_baseline",
+                    source=("regfix_baseline" + (f":{args.sweep_tag}" if args.sweep_tag else "")),
                     benchmark=benchmark_name,
                     seed=random_seed,
                     params={**params_dict(args), "task": task, "mean_baseline": True},
@@ -575,25 +616,51 @@ Fit time: {secs:.1f}s ({len(train_smiles)} graphs x {args.epochs} epochs) task={
 """
             )
             performance_dict.setdefault(benchmark_name, {})[str(random_seed)] = float(performance)
+            write_per_seed_json(
+                output_dir, args, benchmark_name, random_seed, task,
+                {**metrics, "wall_s": round(secs, 2),
+                 "n_train": int(len(np.asarray(train_smiles)[_parseable_mask(train_smiles)]))},
+            )
             result_ledger.record(
-                source=f"evaluate_{args.impl}",
+                source=f"evaluate_{args.impl}"
+                + (f":{args.sweep_tag}" if args.sweep_tag else ""),
                 benchmark=benchmark_name,
                 seed=random_seed,
                 params={**params_dict(args), "task": task},
                 metrics={**metrics, "wall_s": round(secs, 2),
                          "n_train": int(len(np.asarray(train_smiles)[_parseable_mask(train_smiles)]))},
-                extra={"benchmark_set": BENCHMARK_SET, "impl": args.impl},
+                extra={"benchmark_set": BENCHMARK_SET, "impl": args.impl,
+                       "mode": mode},
             )
 
-    out_json = output_dir / f"results_{BENCHMARK_SET}_{args.impl}.json"
-    with open(out_json, "w") as f:
-        json.dump(
+    suffix = "" if mode == "eval" else f"_{mode}"
+    out_json = output_dir / f"results_{BENCHMARK_SET}_{args.impl}{suffix}.json"
+    # Per-run JSON for subprocess-driven sweeps (one benchmark, one seed):
+    # merge into the aggregate results file rather than clobbering it.
+    if args.benchmarks and len(args.benchmarks) == 1:
+        merged: dict = {}
+        if out_json.exists():
+            try:
+                merged = json.loads(out_json.read_text())
+            except json.JSONDecodeError:
+                merged = {}
+        merged.update(
             {"benchmark_set": BENCHMARK_SET, "impl": args.impl,
-             "params": params_dict(args), "results": performance_dict},
-            f, indent=2,
+             "params": params_dict(args)}
         )
+        res = merged.setdefault("results", {})
+        res.setdefault(benchmarks[0], {}).update(
+            performance_dict.get(benchmarks[0], {})
+        )
+    else:
+        merged = {
+            "benchmark_set": BENCHMARK_SET, "impl": args.impl,
+            "params": params_dict(args), "results": performance_dict,
+        }
+    with open(out_json, "w") as f:
+        json.dump(merged, f, indent=2)
     wline(f"\nmetrics JSON written to {out_json}")
-    output_file.close()
+    _md["f"].close()
 
 
 if __name__ == "__main__":
