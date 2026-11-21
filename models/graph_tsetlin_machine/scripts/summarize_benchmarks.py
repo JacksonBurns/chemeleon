@@ -123,6 +123,29 @@ def get(vals: dict[str, list[float]], key: str, digits=3) -> str:
     return fmt(vals.get(key, []), digits) if vals else "-"
 
 
+def canon(metric: str) -> str:
+    return BASELINE_NAME_MAP.get(metric, metric)
+
+
+def collect_metric(runs: list[dict], key: str) -> list:
+    """Values of canonical metric `key` across runs (polaris reports
+    mean_absolute_error/spearmanr, moleculeace reports mae/spearman)."""
+    out = []
+    for r in runs:
+        m = r["metrics"]
+        v = m.get(key)
+        if v is None:
+            for k, c in BASELINE_NAME_MAP.items():
+                if c == key and k in m:
+                    v = m[k]
+                    break
+        # polaris reports MSE; derive RMSE
+        if v is None and key == "rmse" and m.get("mean_squared_error") is not None:
+            v = float(m["mean_squared_error"]) ** 0.5
+        out.append(v if isinstance(v, (int, float)) else None)
+    return out
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("sweep_dir")
@@ -203,10 +226,9 @@ def main() -> int:
             runs = eval_runs[b]
             n_train = runs[0].get("metrics", {}).get("n_train", "-")
             n_seeds = len({r["seed"] for r in runs})
-            m = {k: [r["metrics"].get(k) for r in runs] for k in metric_cols}
+            m = {k: collect_metric(runs, k) for k in metric_cols}
             if task == "classification":
-                shuf = fmt([r["metrics"].get("roc_auc")
-                            for r in shuf_runs.get(b, [])])
+                shuf = fmt(collect_metric(shuf_runs.get(b, []), "roc_auc"))
                 L.append(
                     f"| `{b}` | {n_train} | {n_seeds} | {fmt(m['roc_auc'])} | "
                     f"{fmt(m['pr_auc'])} | {shuf} | "
@@ -214,11 +236,13 @@ def main() -> int:
                     f"{get(baselines['RF-Mordred'].get(b, {}), 'roc_auc')} | "
                     f"{get(baselines['CheMeleon'].get(b, {}), 'roc_auc')} |")
             else:
-                shuf = fmt([r["metrics"].get("mae") for r in shuf_runs.get(b, [])])
+                shuf = fmt(collect_metric(shuf_runs.get(b, []), "mae"))
+                base_rows = base_runs.get(b, [])
                 mean_const = fmt(
-                    [r["metrics"].get("mae") for r in base_runs.get(b, [])]
-                    or [r["metrics"].get("mae_mean_baseline") for r in runs])
-                med_const = fmt([r["metrics"].get("mae_median_constant") for r in runs])
+                    collect_metric(base_rows, "mae")
+                    or collect_metric(runs, "mae_mean_baseline"))
+                med_const = fmt(collect_metric(base_rows, "mae_median_constant")
+                                or collect_metric(runs, "mae_median_constant"))
                 L.append(
                     f"| `{b}` | {n_train} | {n_seeds} | {fmt(m['mae'])} | "
                     f"{fmt(m['rmse'])} | {fmt(m['spearman'])} | {mean_const} | "
