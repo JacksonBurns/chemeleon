@@ -6,18 +6,23 @@ Style-matched to models/rf_fingerprint/evaluate.py: BENCHMARK_SET env var
 
 Molecules are encoded as hypervectorized directed labeled multigraphs via
 ``molecule_graph.py`` (atoms = nodes with one-hot Z/degree/H symbols, bonds =
-typed directed edges) and trained with the CUDA
-``MultiClassGraphTsetlinMachine`` from cair/GraphTsetlinMachine
-(arXiv:2507.14874). Requires the ``graph-tm`` conda env (pycuda + nvcc;
-see reference/SETUP_REPORT.md).
+typed directed edges) and trained on CUDA (arXiv:2507.14874). Requires the
+``graph-tm`` conda env (pycuda + nvcc; see reference/SETUP_REPORT.md).
 
-REGRESSION benchmarks are SKIPPED: the GraphTM reference implementation has no
-regression class (roadmap item only). A regression port (Regression Tsetlin
-Machine vote-sum -> GraphTM deep clauses) is future work on this branch.
+Two implementations, selected with ``--impl``:
+
+* ``single``   - ``graph_tm_single.py``: self-contained CUDA GraphTM
+  (embedded kernels, no GraphTsetlinMachine package dependency for the TM
+  core) WITH a regression head (RegressionTsetlinMachine-style vote-sum,
+  mean mapping adapted from pyTsetlinMachine). Supports both task types.
+* ``reference`` - the installed cair/GraphTsetlinMachine
+  ``MultiClassGraphTsetlinMachine``; classification only (its upstream has
+  no regression class), regression benchmarks are skipped.
 
 Hyperparameters: paper-scale settings are huge (10k-80k clauses); we start at
 a molecule-sized default (500 clauses, depth 2) and expose all of them as CLI
-flags for sweeps.
+flags for sweeps. Keep --clauses <= 1000: intermittent illegal-memory-access
+at ~2000 clauses x 2000 graphs (SETUP_REPORT.md 4.7).
 """
 
 import argparse
@@ -35,12 +40,13 @@ import polaris as po
 from polaris.utils.types import TargetType
 
 from molecule_graph import build_symbol_vocab, molecules_to_graphs
+import result_ledger
 
 warnings.filterwarnings("ignore", category=DeprecationWarning)
 warnings.filterwarnings("ignore", category=FutureWarning)
 
 BENCHMARK_SET = os.getenv("BENCHMARK_SET", "polaris")
-print(f"Running benchmark set {BENCHMARK_SET}")
+print(f"Running benchmark set {BENCHMARK_SET}", flush=True)
 
 POLARIS_BENCHMARKS = (
     "polaris/pkis2-ret-wt-cls-v2",
@@ -94,6 +100,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--clauses", type=int, default=int(os.getenv("TM_CLAUSES", 500)))
     parser.add_argument("--T", type=int, default=int(os.getenv("TM_T", 1000)))
     parser.add_argument("--s", type=float, default=float(os.getenv("TM_S", 1.0)))
+    parser.add_argument("--s-norm", type=float, default=float(os.getenv("TM_S_NORM", 1.0)))
     parser.add_argument("--depth", type=int, default=int(os.getenv("TM_DEPTH", 2)))
     parser.add_argument("--epochs", type=int, default=int(os.getenv("TM_EPOCHS", 25)))
     parser.add_argument("--hypervector-size", type=int, default=128)
@@ -113,10 +120,52 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--message-bits", type=int, default=2)
     parser.add_argument("--max-included-literals", type=int, default=8)
     parser.add_argument(
+        "--impl",
+        choices=("single", "reference"),
+        default=os.getenv("TM_IMPL", "single"),
+        help="'single' = self-contained graph_tm_single.py (classification + "
+        "regression); 'reference' = installed cair GraphTsetlinMachine "
+        "(classification only).",
+    )
+    parser.add_argument(
         "--seeds",
         type=int,
         nargs="+",
         default=[42, 117, 709, 1701, 9001],
+        help="Seeds for the polaris set (random polaris splits benefit from "
+        "several seeds).",
+    )
+    parser.add_argument(
+        "--moleculeace-seeds",
+        type=int,
+        nargs="+",
+        default=[42],
+        help="Seeds for moleculeace (fixed official split: one seed is enough).",
+    )
+    parser.add_argument(
+        "--benchmarks",
+        type=str,
+        nargs="+",
+        default=None,
+        help="Restrict to these benchmark names (pilot runs).",
+    )
+    parser.add_argument(
+        "--reg-mode",
+        choices=("mean", "median", "bins"),
+        default=os.getenv("TM_REG_MODE", "mean"),
+        help="Regression head: 'mean' = RTM clamped vote-sum (linear inverse "
+        "scale); 'median' = quantile-of-vote-multiset mapped through the "
+        "training label distribution (calibrated).",
+    )
+    parser.add_argument(
+        "--n-bins", type=int, default=int(os.getenv("TM_NBINS", 10)),
+        help="reg_mode='bins': number of quantile bins (multi-output head).",
+    )
+    parser.add_argument(
+        "--shuffle-labels",
+        action="store_true",
+        help="Permute training labels (seeded) before fitting: shuffled-label "
+        "control. A real gain must beat this (user rule).",
     )
     parser.add_argument(
         "--quicktest",
@@ -126,9 +175,37 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def make_tm(args: argparse.Namespace):
+def make_tm(args: argparse.Namespace, task: str, seed: int):
+    """Instantiate the selected implementation.
+
+    ``task`` is 'classification' or 'regression' (reference impl ignores it:
+    classification only, guarded by the caller).
+    """
+    if args.impl == "single":
+        from graph_tm_single import GraphTM
+
+        return GraphTM(
+            n_clauses=args.clauses,
+            T=args.T,
+            s=args.s,
+            s_norm=args.s_norm,
+            depth=args.depth,
+            epochs=args.epochs,
+            hypervector_size=args.hypervector_size,
+            hypervector_bits=args.hypervector_bits,
+            one_hot=args.one_hot,
+            message_size=args.message_size,
+            message_bits=args.message_bits,
+            max_included_literals=args.max_included_literals,
+            task=task,
+            reg_mode=args.reg_mode,
+            n_bins=args.n_bins,
+            seed=seed,
+            verbose=True,
+        )
     from GraphTsetlinMachine.tm import MultiClassGraphTsetlinMachine
 
+    np.random.seed(seed)  # symbol hypervectors drawn from global numpy RNG
     return MultiClassGraphTsetlinMachine(
         number_of_clauses=args.clauses,
         T=args.T,
@@ -147,36 +224,47 @@ def _parseable_mask(smiles: np.ndarray) -> np.ndarray:
     return np.array([Chem.MolFromSmiles(s) is not None for s in smiles])
 
 
-def train_and_score(args, train_smiles, y_train, test_smiles, num_classes, seed):
+_last_tm = [None]  # most recent fitted model (single impl), for median calibration
+
+
+def train_and_score(args, train_smiles, y_train, test_smiles, seed, task="classification"):
     """Build graphs (train vocab shared with test via init_with) and fit.
 
     Unparseable training rows are dropped (SMILES/graphs/labels filtered
-    together). Returns (test_scores, wall_seconds, test_keep_mask);
-    test_scores is an (n_test_kept, num_classes) array of clause-vote sums
-    covering exactly test_smiles[test_keep_mask] (row alignment preserved).
+    together). Returns (scores, wall_seconds, test_keep_mask); scores is an
+    (n_test_kept, n_outputs) array of clause-vote sums covering exactly
+    test_smiles[test_keep_mask] (row alignment preserved).
+
+    task='regression' is only valid with --impl single.
     """
-    np.random.seed(seed)
     keep_tr = _parseable_mask(train_smiles)
     train_smiles = np.asarray(train_smiles)[keep_tr]
     y_train = np.asarray(y_train)[keep_tr]
     keep_te = _parseable_mask(test_smiles)
     test_smiles = np.asarray(test_smiles)[keep_te]
 
-    vocab = build_symbol_vocab(train_smiles)
-    train_graphs = molecules_to_graphs(
-        train_smiles,
-        vocab=vocab,
-        hypervector_size=args.hypervector_size,
-        hypervector_bits=args.hypervector_bits,
-        one_hot_encoding=args.one_hot,
-    )
     t0 = time.time()
-    tm = make_tm(args)
-    # MultiClassGraphTsetlinMachine.fit takes 1-D integer labels (tm.py:1001:
-    # number_of_outputs = max(Y)+1, one-hot+T encoding done internally).
-    tm.fit(train_graphs, y_train.astype(np.int32), epochs=args.epochs, incremental=False)
-    test_graphs = molecules_to_graphs(test_smiles, init_with=train_graphs)
-    scores = tm.score(test_graphs)
+    if args.impl == "single":
+        tm = make_tm(args, task, seed)
+        vocab = build_symbol_vocab(train_smiles)
+        tm.fit(train_smiles, y_train, vocab=vocab)
+        scores = tm.score(test_smiles)
+        _last_tm[0] = tm
+    else:
+        vocab = build_symbol_vocab(train_smiles)
+        train_graphs = molecules_to_graphs(
+            train_smiles,
+            vocab=vocab,
+            hypervector_size=args.hypervector_size,
+            hypervector_bits=args.hypervector_bits,
+            one_hot_encoding=args.one_hot,
+        )
+        tm = make_tm(args, task, seed)
+        # MultiClassGraphTsetlinMachine.fit takes 1-D integer labels
+        # (tm.py:944: number_of_outputs = max(Y)+1, one-hot+T encoding inside).
+        tm.fit(train_graphs, y_train.astype(np.int32), epochs=args.epochs, incremental=False)
+        test_graphs = molecules_to_graphs(test_smiles, init_with=train_graphs)
+        scores = tm.score(test_graphs)
     return scores, time.time() - t0, keep_te
 
 
@@ -190,15 +278,39 @@ def as_binary_probs(scores: np.ndarray) -> np.ndarray:
     return 1.0 / (1.0 + np.exp(-margin / 8.0))
 
 
-if __name__ == "__main__":
+def params_dict(args) -> dict:
+    return {
+        "clauses": args.clauses,
+        "T": args.T,
+        "s": args.s,
+        "s_norm": args.s_norm,
+        "depth": args.depth,
+        "epochs": args.epochs,
+        "hypervector_size": args.hypervector_size,
+        "hypervector_bits": args.hypervector_bits,
+        "one_hot": args.one_hot,
+        "message_size": args.message_size,
+        "message_bits": args.message_bits,
+        "max_included_literals": args.max_included_literals,
+        "reg_mode": args.reg_mode,
+        "n_bins": args.n_bins,
+    }
+
+
+def main() -> None:
     args = parse_args()
     output_dir = Path(args.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     output_file = open(output_dir / "train_results.md", "w")
-    output_file.write(
-        f"""# Graph Tsetlin Machine Results
+
+    def wline(*a):
+        print(*a, file=output_file, flush=True)
+        print(*a, flush=True)
+
+    wline(
+        f"""# Graph Tsetlin Machine Results ({args.impl} impl)
 timestamp: {datetime.datetime.now()}
-clauses={args.clauses} T={args.T} s={args.s} depth={args.depth}
+impl={args.impl} clauses={args.clauses} T={args.T} s={args.s} s_norm={args.s_norm} depth={args.depth}
 epochs={args.epochs} hypervector_size={args.hypervector_size}
 hypervector_bits={args.hypervector_bits} one_hot={args.one_hot}
 message_size={args.message_size} message_bits={args.message_bits}
@@ -206,13 +318,18 @@ max_included_literals={args.max_included_literals}
 """
     )
     performance_dict = {}
-    benchmarks = POLARIS_BENCHMARKS if BENCHMARK_SET == "polaris" else MOLECULEACE_BENCHMARKS
-    seeds = [42] if args.quicktest else args.seeds
+    benchmarks = list(POLARIS_BENCHMARKS if BENCHMARK_SET == "polaris" else MOLECULEACE_BENCHMARKS)
+    if args.benchmarks:
+        benchmarks = [b for b in benchmarks if b in args.benchmarks] + [
+            b for b in args.benchmarks if b not in benchmarks
+        ]
+    seeds = args.seeds if BENCHMARK_SET == "polaris" else args.moleculeace_seeds
     if args.quicktest:
         benchmarks = [b for b in benchmarks][:3]
+        seeds = [42]
 
     for random_seed in seeds:
-        output_file.write(f"## Random Seed {random_seed}\n")
+        wline(f"## Random Seed {random_seed}\n")
         for benchmark_name in benchmarks:
             if BENCHMARK_SET == "polaris":
                 benchmark = po.load_benchmark(benchmark_name)
@@ -224,6 +341,10 @@ max_included_literals={args.max_included_literals}
                 targets = train_df[target_cols[0]]
                 train_smiles = train_df[smiles_col].to_numpy()
                 test_smiles = test_df[smiles_col].to_numpy()
+                # polaris hides the test labels; scoring goes through
+                # benchmark.evaluate() below (y_test = None -> manual metrics skip)
+                y_test = (test_df[target_cols[0]].to_numpy()
+                          if target_cols[0] in test_df.columns else None)
             else:
                 df = pd.read_csv(
                     f"https://raw.githubusercontent.com/molML/MoleculeACE/7e6de0bd2968c56589c580f2a397f01c531ede26/MoleculeACE/Data/benchmark_data/{benchmark_name}.csv"
@@ -233,101 +354,153 @@ max_included_literals={args.max_included_literals}
                 targets = train_df["y"]
                 train_smiles = train_df["smiles"].to_numpy()
                 test_smiles = test_df["smiles"].to_numpy()
+                y_test = test_df["y"].to_numpy()
 
-            if task_type != TargetType.CLASSIFICATION:
-                output_file.write(
+            is_cls = task_type == TargetType.CLASSIFICATION
+            task = "classification" if is_cls else "regression"
+
+            if not is_cls and args.impl == "reference":
+                wline(
                     f"\n### `{benchmark_name}`\n\n_SKIPPED: regression target; "
-                    "GraphTM reference has no regression class (future work)._ \n"
+                    "the reference GraphTM has no regression class (use --impl single)._ \n"
                 )
                 continue
 
-            y_train = targets.to_numpy()
-            if np.isnan(y_train.astype(float)).any():
-                output_file.write(
+            y_raw = targets.to_numpy()
+            if np.isnan(y_raw.astype(float)).any():
+                wline(
                     f"\n### `{benchmark_name}`\n\n_SKIPPED: NaN labels in train target._ \n"
                 )
                 continue
-            y_train = y_train.astype(int).ravel()
-            num_classes = int(y_train.max()) + 1
-            if num_classes != 2:
-                output_file.write(
-                    f"\n### `{benchmark_name}`\n\n_SKIPPED: {num_classes} classes "
-                    "(driver assumes binary)._ \n"
-                )
-                continue
 
-            print(f"[{benchmark_name}] train={len(train_smiles)} test={len(test_smiles)}")
+            if is_cls:
+                y_train = y_raw.astype(int).ravel()
+                num_classes = int(y_train.max()) + 1
+                if num_classes != 2:
+                    wline(
+                        f"\n### `{benchmark_name}`\n\n_SKIPPED: {num_classes} classes "
+                        "(driver assumes binary)._ \n"
+                    )
+                    continue
+            else:
+                y_train = y_raw.astype(float).ravel()
+
+            print(f"[{benchmark_name}] {task} train={len(train_smiles)} test={len(test_smiles)}",
+                  flush=True)
+            if args.shuffle_labels:
+                y_train = np.random.RandomState(random_seed).permutation(y_train)
             scores, secs, keep_te = train_and_score(
-                args, train_smiles, y_train, test_smiles, num_classes, random_seed
+                args, train_smiles, y_train, test_smiles, random_seed, task
             )
-            pos_probs = as_binary_probs(scores)
-            if not keep_te.all():
-                # unparseable test rows get a neutral 0.5 so the prediction
-                # vector keeps polaris's expected length/order
-                predictions = np.full(len(test_smiles), 0.5)
-                predictions[keep_te] = pos_probs
-                print(f"[{benchmark_name}] note: {int((~keep_te).sum())} unparseable test SMILES -> 0.5")
+
+            metrics = {}
+            if is_cls:
+                pos_probs = as_binary_probs(scores)
+                if not keep_te.all():
+                    # unparseable test rows get a neutral 0.5 so the prediction
+                    # vector keeps polaris's expected length/order
+                    predictions = np.full(len(test_smiles), 0.5)
+                    predictions[keep_te] = pos_probs
+                    wline(f"[{benchmark_name}] note: {int((~keep_te).sum())} "
+                          "unparseable test SMILES -> 0.5")
+                else:
+                    predictions = pos_probs
+
+                if BENCHMARK_SET == "polaris":
+                    results = benchmark.evaluate(predictions > 0.5, predictions).results
+                    performance = float(
+                        results.query(f"Metric == '{benchmark.main_metric.label}'")["Score"].values[0]
+                    )
+                    metrics[benchmark.main_metric.label] = performance
+                    for _, row in results.iterrows():
+                        metrics[str(row["Metric"])] = float(row["Score"])
+                    wline(f"\n### `{benchmark_name}` polaris table\n\n{results.to_markdown()}\n")
+                else:
+                    from sklearn.metrics import average_precision_score, roc_auc_score
+
+                    y_test_bin = test_df["y"].to_numpy().astype(int)
+                    metrics = dict(
+                        pr_auc=float(average_precision_score(y_test_bin, predictions)),
+                        auc=float(roc_auc_score(y_test_bin, predictions)),
+                    )
+                    if (test_df["cliff_mol"] == 1).any():
+                        m = (test_df["cliff_mol"] == 1).to_numpy()
+                        metrics["cliff_pr_auc"] = float(
+                            average_precision_score(y_test_bin[m], predictions[m])
+                        )
+                    if (test_df["cliff_mol"] == 0).any():
+                        m = (test_df["cliff_mol"] == 0).to_numpy()
+                        metrics["noncliff_pr_auc"] = float(
+                            average_precision_score(y_test_bin[m], predictions[m])
+                        )
+                    performance = metrics["pr_auc"]
+                results = pd.Series(metrics, name="score").to_frame()
+                results.index.name = "metric"
             else:
-                predictions = pos_probs
+                # regression: single impl predicts in label space via score->value
+                keep_tr = _parseable_mask(train_smiles)
+                y_tr_clean = np.asarray(y_train)[keep_tr]
+                if getattr(args, "reg_mode", "mean") in ("median", "bins") and _last_tm[0] is not None:
+                    predictions = np.asarray(_last_tm[0].predict_value(test_smiles[keep_te]))
+                    mean_pred = float(np.mean(y_tr_clean))
+                else:
+                    tm_pred = np.clip(scores[:, 0], 0, args.T)
+                    lo, hi = float(y_tr_clean.min()), float(y_tr_clean.max())
+                    predictions = lo + tm_pred * (hi - lo) / float(args.T)
+                    mean_pred = float(np.mean(y_tr_clean))
+                if y_test is not None:  # moleculeace-style local labels
+                    y_te = np.asarray(y_test, dtype=float)[keep_te]
+                    metrics["mae"] = float(np.abs(predictions - y_te).mean())
+                    metrics["rmse"] = float(np.sqrt(np.mean((predictions - y_te) ** 2)))
+                    metrics["mae_mean_baseline"] = float(np.abs(mean_pred - y_te).mean())
+                    performance = metrics["mae"]
+                    results = pd.Series(metrics, name="score").to_frame()
+                    results.index.name = "metric"
+                else:
+                    # polaris hidden test set: score through benchmark.evaluate
+                    if not keep_te.all():
+                        full = np.full(len(test_smiles), mean_pred)
+                        full[keep_te] = predictions
+                        predictions = full
+                    results = benchmark.evaluate(predictions).results
+                    performance = float(
+                        results.query(f"Metric == '{benchmark.main_metric.label}'")["Score"].values[0]
+                    )
+                    for _, row in results.iterrows():
+                        metrics[str(row["Metric"])] = float(row["Score"])
+                    metrics["mae_mean_baseline"] = None
 
-            if BENCHMARK_SET == "polaris":
-                results = benchmark.evaluate(predictions > 0.5, predictions).results
-                performance = results.query(
-                    f"Metric == '{benchmark.main_metric.label}'"
-                )["Score"].values[0]
-            else:
-                from sklearn.metrics import average_precision_score, roc_auc_score
-
-                results = pd.DataFrame.from_records(
-                    [
-                        dict(
-                            metric="overall test AP",
-                            value=average_precision_score(test_df["y"], predictions),
-                        ),
-                        dict(
-                            metric="cliff test AP",
-                            value=average_precision_score(
-                                test_df[test_df["cliff_mol"] == 1]["y"],
-                                predictions[test_df["cliff_mol"].to_numpy() == 1],
-                            )
-                            if (test_df["cliff_mol"] == 1).any()
-                            else np.nan,
-                        ),
-                        dict(
-                            metric="noncliff test AP",
-                            value=average_precision_score(
-                                test_df[test_df["cliff_mol"] == 0]["y"],
-                                predictions[test_df["cliff_mol"].to_numpy() == 0],
-                            )
-                            if (test_df["cliff_mol"] == 0).any()
-                            else np.nan,
-                        ),
-                        dict(metric="test AUROC", value=roc_auc_score(test_df["y"], predictions)),
-                    ],
-                    index="metric",
-                )
-                performance = results.at["overall test AP", "value"]
-
-            print(f"[{benchmark_name}] done in {secs:.1f}s")
-            output_file.write(
+            wline(
                 f"""
 ### `{benchmark_name}`
 
-Fit time: {secs:.1f}s ({len(train_smiles)} graphs x {args.epochs} epochs)
+Fit time: {secs:.1f}s ({len(train_smiles)} graphs x {args.epochs} epochs) task={task}
 
 {results.to_markdown()}
 
 """
             )
             performance_dict.setdefault(benchmark_name, {})[str(random_seed)] = float(performance)
+            result_ledger.record(
+                source=f"evaluate_{args.impl}",
+                benchmark=benchmark_name,
+                seed=random_seed,
+                params={**params_dict(args), "task": task},
+                metrics={**metrics, "wall_s": round(secs, 2),
+                         "n_train": int(len(np.asarray(train_smiles)[_parseable_mask(train_smiles)]))},
+                extra={"benchmark_set": BENCHMARK_SET, "impl": args.impl},
+            )
 
-        output_file.write(
-            f"""
-### Summary
-
-```
-results_dict = {json.dumps(performance_dict, indent=4)}
-```
-"""
+    out_json = output_dir / f"results_{BENCHMARK_SET}_{args.impl}.json"
+    with open(out_json, "w") as f:
+        json.dump(
+            {"benchmark_set": BENCHMARK_SET, "impl": args.impl,
+             "params": params_dict(args), "results": performance_dict},
+            f, indent=2,
         )
+    wline(f"\nmetrics JSON written to {out_json}")
     output_file.close()
+
+
+if __name__ == "__main__":
+    main()
