@@ -1,0 +1,123 @@
+{
+  "benchmark_set": "polaris",
+  "impl": "single",
+  "params": {
+    "clauses": 1000,
+    "T": 1000,
+    "s": 1.0,
+    "s_norm": 1.0,
+    "depth": 2,
+    "epochs": 25,
+    "hypervector_size": 128,
+    "hypervector_bits": 2,
+    "one_hot": false,
+    "message_size": 256,
+    "message_bits": 2,
+    "max_included_literals": 8,
+    "reg_mode": "rtm",
+    "n_bins": 10,
+    "n_thresholds": 16,
+    "features": "rich",
+    "ensemble": 1
+  },
+  "results": {
+    "polaris/adme-fang-hclint-1": {
+      "42": NaN,
+      "117": NaN,
+      "709": NaN,
+      "1701": NaN,
+      "9001": NaN
+    },
+    "polaris/adme-fang-hppb-1": {
+      "42": NaN,
+      "117": NaN,
+      "709": NaN,
+      "1701": NaN,
+      "9001": NaN
+    },
+    "polaris/adme-fang-perm-1": {
+      "42": NaN,
+      "117": NaN,
+      "709": NaN,
+      "1701": NaN,
+      "9001": NaN
+    },
+    "polaris/adme-fang-rclint-1": {
+      "42": NaN,
+      "117": NaN,
+      "709": NaN,
+      "1701": NaN,
+      "9001": NaN
+    },
+    "polaris/adme-fang-rppb-1": {
+      "42": NaN,
+      "117": NaN,
+      "709": NaN,
+      "1701": NaN,
+      "9001": NaN
+    },
+    "polaris/adme-fang-solu-1": {
+      "42": NaN,
+      "117": NaN,
+      "709": NaN,
+      "1701": NaN,
+      "9001": NaN
+    },
+    "tdcommons/caco2-wang": {
+      "42": 0.565484193146963,
+      "117": 0.565484193146963,
+      "709": 0.565484193146963,
+      "1701": 0.565484193146963,
+      "9001": 0.565484193146963
+    },
+    "tdcommons/clearance-hepatocyte-az": {
+      "42": NaN,
+      "117": NaN,
+      "709": NaN,
+      "1701": NaN,
+      "9001": NaN
+    },
+    "tdcommons/clearance-microsome-az": {
+      "42": NaN,
+      "117": NaN,
+      "709": NaN,
+      "1701": NaN,
+      "9001": NaN
+    },
+    "tdcommons/half-life-obach": {
+      "42": NaN,
+      "117": NaN,
+      "709": NaN,
+      "1701": NaN,
+      "9001": NaN
+    },
+    "tdcommons/ld50-zhu": {
+      "42": 0.8118720275914014,
+      "117": 0.8118720275914014,
+      "709": 0.8118720275914014,
+      "1701": 0.8118720275914014,
+      "9001": 0.8118720275914014
+    },
+    "tdcommons/lipophilicity-astrazeneca": {
+      "42": 0.9922771329365081,
+      "117": 0.9922771329365081,
+      "709": 0.9922771329365081,
+      "1701": 0.9922771329365081,
+      "9001": 0.9922771329365081
+    },
+    "tdcommons/ppbr-az": {
+      "42": 11.860473639856021,
+      "117": 11.860473639856021,
+      "709": 11.860473639856021,
+      "1701": 11.860473639856021,
+      "9001": 11.860473639856021
+    },
+    "tdcommons/vdss-lombardo": {
+      "42": NaN,
+      "117": NaN,
+      "709": NaN,
+      "1701": NaN,
+      "9001": NaN
+    }
+  }
+}

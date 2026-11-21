@@ -273,7 +273,8 @@ def main() -> int:
         L.append("- none")
 
     L.append(f"\nRaw per-run JSONs: `{d}/per_seed/`; ledger "
-             f"`output/ledger/runs.jsonl` (source evaluate_{args.impl}:<{setname}_eval>).\n")
+             f"`output/ledger/runs.jsonl` (sources evaluate_{args.impl}:{setname}_eval, "
+             f"regfix_baseline:{setname}_meanbase, evaluate_{args.impl}:{setname}_shuffled*).\n")
     out = d / "results.md"
     out.write_text("\n".join(L))
     print(f"wrote {out} ({len(benchmarks)} benchmarks, seeds {seeds})")
