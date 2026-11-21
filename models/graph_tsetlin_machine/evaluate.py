@@ -50,7 +50,10 @@ print(f"Running benchmark set {BENCHMARK_SET}", flush=True)
 
 POLARIS_BENCHMARKS = (
     "polaris/pkis2-ret-wt-cls-v2",
+    "polaris/pkis2-ret-wt-reg-v2",
     "polaris/pkis2-kit-wt-cls-v2",
+    "polaris/pkis2-kit-wt-reg-v2",
+    "polaris/pkis2-egfr-wt-reg-v2",
     "polaris/adme-fang-solu-1",
     "polaris/adme-fang-rppb-1",
     "polaris/adme-fang-hppb-1",
@@ -77,17 +80,35 @@ POLARIS_BENCHMARKS = (
 )
 MOLECULEACE_BENCHMARKS = (
     "CHEMBL1862_Ki",
+    "CHEMBL1871_Ki",
+    "CHEMBL2034_Ki",
+    "CHEMBL2047_EC50",
+    "CHEMBL204_Ki",
+    "CHEMBL2147_Ki",
+    "CHEMBL214_Ki",
+    "CHEMBL218_EC50",
+    "CHEMBL219_Ki",
+    "CHEMBL228_Ki",
     "CHEMBL231_Ki",
     "CHEMBL233_Ki",
     "CHEMBL234_Ki",
     "CHEMBL235_EC50",
+    "CHEMBL236_Ki",
+    "CHEMBL237_EC50",
     "CHEMBL237_Ki",
     "CHEMBL238_Ki",
     "CHEMBL239_EC50",
     "CHEMBL244_Ki",
     "CHEMBL262_Ki",
+    "CHEMBL264_Ki",
     "CHEMBL2835_Ki",
+    "CHEMBL287_Ki",
+    "CHEMBL2971_Ki",
+    "CHEMBL3979_EC50",
     "CHEMBL4005_Ki",
+    "CHEMBL4203_Ki",
+    "CHEMBL4616_EC50",
+    "CHEMBL4792_Ki",
 )
 
 
@@ -183,12 +204,13 @@ def parse_args() -> argparse.Namespace:
         "mean-predictor baseline MAE on the hidden test split; no leakage).",
     )
     parser.add_argument(
-        "--features", choices=("basic", "rich"),
-        default=os.getenv("TM_FEATURES", "rich"),
-        help="Atom node alphabet: 'basic' = Z/DEG/H; 'rich' adds one-hot "
-        "HYB/AROM/Q/RING symbols (fragment chemistry: hybridization, "
-        "aromaticity, formal charge, ring size) - much more expressive "
-        "clauses for lipophilicity-class targets.",
+        "--features", default=os.getenv("TM_FEATURES", "rich"),
+        help="Atom/bond feature preset spec (comma-separated): 'basic' = "
+        "Z/DEG/H; 'rich' adds one-hot HYB/AROM/Q/RING; 'xtra1' adds RAD/VAL/"
+        "ISO/CHI; 'xtra2' adds EN/PERIOD/GROUP buckets; 'ringsz' adds "
+        "ring-size membership; 'bondx' composes bond-conjugation/in-ring/"
+        "aromatic/stereo into the edge-type label. Validated by "
+        "molecule_graph.resolve_features.",
     )
     parser.add_argument(
         "--ensemble", type=int, default=int(os.getenv("TM_ENSEMBLE", 1)),
@@ -589,6 +611,15 @@ max_included_literals={args.max_included_literals}
                     metrics["mae_mean_baseline"] = float(np.abs(mean_pred - y_te).mean())
                     from scipy.stats import spearmanr
                     metrics["spearman"] = float(spearmanr(predictions, y_te).statistic)
+                    # MoleculeACE suite convention: split the test set on the
+                    # cliff_mol flag (activity cliffs) and report RMSE overall
+                    # / cliff / noncliff (analysis/moleculeace_results parser).
+                    if BENCHMARK_SET == "moleculeace" and "cliff_mol" in test_df.columns:
+                        cm = test_df["cliff_mol"].to_numpy()[keep_te]
+                        for tag_, mask_ in (("cliff", cm == 1), ("noncliff", cm == 0)):
+                            if mask_.any():
+                                e = predictions[mask_] - y_te[mask_]
+                                metrics[f"{tag_}_rmse"] = float(np.sqrt(np.mean(e ** 2)))
                     performance = metrics["mae"]
                     results = pd.Series(metrics, name="score").to_frame()
                     results.index.name = "metric"

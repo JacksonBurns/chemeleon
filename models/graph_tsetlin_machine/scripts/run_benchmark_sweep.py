@@ -93,6 +93,15 @@ def main() -> int:
     ap.add_argument("--s", type=float, default=1.0)
     ap.add_argument("--s-norm", type=float, default=1.0)
     ap.add_argument("--n-thresholds", type=int, default=16)
+    ap.add_argument("--hypervector-size", type=int, default=None)
+    ap.add_argument("--max-included-literals", type=int, default=None)
+    ap.add_argument("--params-yaml", default=None,
+                    help="YAML map benchmark_name -> param overrides (features,"
+                         " clauses, depth, T, s, s_norm, epochs, n_thresholds,"
+                         " hypervector_size, max_included_literals, reg_mode),"
+                         " applied per cell on top of the CLI defaults; "
+                         "'__default__' key + family keys ('cls','reg') "
+                         "supported. The hpopt tuned sweep uses this.")
     ap.add_argument("--mode", choices=("eval", "mean-baseline", "shuffled"),
                     default="eval",
                     help="mean-baseline: constant mean-of-train predictor (reg). "
@@ -122,6 +131,17 @@ def main() -> int:
     if args.benchmarks:
         benchmarks = [b for b in benchmarks if b in args.benchmarks]
 
+    # ---- per-benchmark param overrides (hpopt tuned sweep) --------------
+    params_map: dict = {}
+    if args.params_yaml:
+        import yaml
+        params_map = yaml.safe_load(Path(args.params_yaml).read_text())
+        # tolerate nesting under a top-level key (hpopt_best.yaml shape)
+        if set(params_map) <= {"per_benchmark", "families", "mapping"}:
+            params_map = (params_map.get("per_benchmark")
+                          or params_map.get("mapping")
+                          or params_map.get("families") or {})
+
     # ---- task types (classification first, then regression) -------------
     types_path = out_dir / "benchmark_types.json"
     if types_path.exists():
@@ -142,15 +162,9 @@ def main() -> int:
     # ---- build the shared evaluate.py command ---------------------------
     base_cmd = ["conda", "run", "-n", args.env, "python",
                 str(HERE / "evaluate.py"), str(out_dir)]
-    common = [
-        "--impl", args.impl,
-        "--depth", str(args.depth),
-        "--epochs", str(args.epochs),
-        "--features", args.features,
-        "--reg-mode", args.reg_mode,
-        "--T", str(args.T), "--s", str(args.s), "--s-norm", str(args.s_norm),
-        "--n-thresholds", str(args.n_thresholds),
-    ]
+    # non-param flags (param flags are emitted per-cell by cell_cmd so
+    # --params-yaml overrides are not clobbered by argparse last-wins)
+    common = ["--impl", args.impl]
     if args.mode == "mean-baseline":
         common.append("--mean-baseline")
     if args.mode == "shuffled":
@@ -168,6 +182,41 @@ def main() -> int:
         f"reg-mode={args.reg_mode} total_cells={n_total} resumed_done={len(done)} "
         f"tag={tag}")
 
+    def cell_cmd(b: str, seed: int, clauses: int) -> list[str]:
+        """evaluate.py command for one cell, applying per-benchmark overrides."""
+        ov: dict = {}
+        ov.update(params_map.get("__default__") or {})
+        ov.update(params_map.get(types[b]) or {})          # family: cls / reg
+        ov.update(params_map.get(b) or {})                 # exact benchmark
+        merged = {
+            "clauses": clauses, "depth": args.depth, "epochs": args.epochs,
+            "features": args.features, "reg_mode": args.reg_mode,
+            "T": args.T, "s": args.s, "s_norm": args.s_norm,
+            "n_thresholds": args.n_thresholds,
+            "hypervector_size": args.hypervector_size,
+            "max_included_literals": args.max_included_literals,
+        }
+        merged.update(ov)
+        cmd = base_cmd + [
+            "--depth", str(merged["depth"]),
+            "--epochs", str(merged["epochs"]),
+            "--features", str(merged["features"]),
+            "--reg-mode", str(merged["reg_mode"]),
+            "--T", str(merged["T"]), "--s", str(merged["s"]),
+            "--s-norm", str(merged["s_norm"]),
+            "--n-thresholds", str(merged["n_thresholds"]),
+            "--clauses", str(merged["clauses"]),
+        ]
+        if merged.get("hypervector_size") is not None:
+            cmd += ["--hypervector-size", str(merged["hypervector_size"])]
+        if merged.get("max_included_literals") is not None:
+            cmd += ["--max-included-literals", str(merged["max_included_literals"])]
+        cmd += common
+        return cmd + ["--benchmarks", b,
+                      "--seeds", str(seed),
+                      "--moleculeace-seeds", str(seed),
+                      "--sweep-tag", tag]
+
     t_start = time.time()
     n_ok = n_fail = n_skip = 0
     for b in benchmarks:
@@ -175,11 +224,7 @@ def main() -> int:
             if (b, str(seed)) in done:
                 n_skip += 1
                 continue
-            cmd = base_cmd + common + ["--benchmarks", b,
-                                       "--seeds", str(seed),
-                                       "--moleculeace-seeds", str(seed),
-                                       "--clauses", str(args.clauses),
-                                       "--sweep-tag", tag]
+            cmd = cell_cmd(b, seed, args.clauses)
             t0 = time.time()
             r = subprocess.run(cmd, cwd=str(HERE), env=env,
                                capture_output=True, text=True,
