@@ -129,7 +129,7 @@ def main() -> int:
     ap.add_argument("--benchmark-set", required=True,
                     choices=("polaris", "moleculeace"))
     ap.add_argument("--impl", default="single")
-    ap.add_argument("--repo-root", default=str(Path(__file__).resolve().parents[2]))
+    ap.add_argument("--repo-root", default=str(Path(__file__).resolve().parents[3]))
     args = ap.parse_args()
 
     d = Path(args.sweep_dir)
