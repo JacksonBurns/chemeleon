@@ -153,7 +153,11 @@ def main() -> int:
         baselines[model] = parse_baseline_md(Path(args.repo_root) / rel)
 
     seeds = sorted({int(r["seed"]) for runs in eval_runs.values() for r in runs})
-    benchmarks = sorted(set(main_json.get("results", {})) | set(eval_runs))
+    # expected benchmark list: from the sweep's probe file, so fully-failed
+    # benchmarks still appear in the SKIP section
+    bt_path = d / "benchmark_types.json"
+    expected = sorted(json.loads(bt_path.read_text()).keys()) if bt_path.exists() else []
+    benchmarks = sorted(set(expected) | set(main_json.get("results", {})) | set(eval_runs))
 
     L = []
     L.append(f"# GraphTM ({args.impl} impl) benchmark summary — {setname}\n")
