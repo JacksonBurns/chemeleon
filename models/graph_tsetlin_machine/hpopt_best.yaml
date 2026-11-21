@@ -1,0 +1,585 @@
+generated: '2026-11-21 10:49:02'
+n_trials: 200
+protocol: 'internal 80/20 train/val split of the benchmark TRAIN split only (polaris hidden test untouched);
+  rank by val AUC (cls) / val MAE (reg); gain = improvement over the aeb6da1-era global default evaluated
+  on the same split (AUC: auc-base; MAE: (base-mae)/base)'
+global_default_aeb6da1:
+  features: rich
+  clauses: 1000
+  depth: 2
+  T: 1000
+  s: 1.0
+  s_norm: 1.0
+  max_included_literals: 8
+  hypervector_size: 128
+  epochs: 25
+  n_thresholds: 16
+baseline_on_internal_split:
+  tdcommons/dili: 0.6864171864171864
+  tdcommons/bbb-martins: 0.8360714285714286
+  tdcommons/herg: 0.7580778790389395
+  tdcommons/lipophilicity-astrazeneca: 0.9495601577473322
+  polaris/adme-fang-solu-1: 0.40244312414636174
+  CHEMBL1862_Ki: 0.8235772980378206
+  CHEMBL4005_Ki: 0.7719374283605465
+  CHEMBL234_Ki: 0.8451270202698085
+per_proxy_best:
+  tdcommons/dili:
+    config:
+      features: rich,xtra1
+      clauses: 200
+      depth: 3
+      T: 200
+      s: 2.0
+      s_norm: 0.2
+      max_included_literals: 16
+      hypervector_size: 256
+      epochs: 40
+    family: polaris-cls
+    task: classification
+    metric_name: val_auc
+    metric: 0.782051282051282
+    baseline: 0.6864171864171864
+    gain: 0.09563409563409564
+    n_trials: 25
+  tdcommons/bbb-martins:
+    config:
+      features: rich,xtra1,xtra2,bondx
+      clauses: 500
+      depth: 2
+      T: 200
+      s: 1.0
+      s_norm: 1.0
+      max_included_literals: 16
+      hypervector_size: 256
+      epochs: 15
+    family: polaris-cls
+    task: classification
+    metric_name: val_auc
+    metric: 0.8653316326530611
+    baseline: 0.8360714285714286
+    gain: 0.029260204081632546
+    n_trials: 25
+  tdcommons/herg:
+    config:
+      features: rich,xtra2,bondx
+      clauses: 1000
+      depth: 3
+      T: 500
+      s: 1.0
+      s_norm: 1.0
+      max_included_literals: 16
+      hypervector_size: 256
+      epochs: 15
+    family: polaris-cls
+    task: classification
+    metric_name: val_auc
+    metric: 0.8378210439105219
+    baseline: 0.7580778790389395
+    gain: 0.0797431648715824
+    n_trials: 25
+  tdcommons/lipophilicity-astrazeneca:
+    config:
+      features: rich,xtra2
+      clauses: 1000
+      depth: 3
+      T: 200
+      s: 1.0
+      s_norm: 5.0
+      max_included_literals: 16
+      hypervector_size: 256
+      epochs: 15
+      n_thresholds: 10
+    family: polaris-reg
+    task: regression
+    metric_name: val_mae
+    metric: 0.9342390979324171
+    baseline: 0.9495601577473322
+    gain: 0.016134901712032256
+    n_trials: 25
+  polaris/adme-fang-solu-1:
+    config:
+      features: basic,xtra1,xtra2,ringsz,bondx
+      clauses: 1000
+      depth: 3
+      T: 1000
+      s: 1.0
+      s_norm: 0.2
+      max_included_literals: 16
+      hypervector_size: 128
+      epochs: 15
+      n_thresholds: 16
+    family: polaris-reg
+    task: regression
+    metric_name: val_mae
+    metric: 0.39873212793148066
+    baseline: 0.40244312414636174
+    gain: 0.009221169383257876
+    n_trials: 25
+  CHEMBL1862_Ki:
+    config:
+      features: rich,xtra2
+      clauses: 1000
+      depth: 2
+      T: 1000
+      s: 1.0
+      s_norm: 0.2
+      max_included_literals: 16
+      hypervector_size: 256
+      epochs: 40
+      n_thresholds: 16
+    family: moleculeace-reg
+    task: regression
+    metric_name: val_mae
+    metric: 0.7896790108836121
+    baseline: 0.8235772980378206
+    gain: 0.041159812485083595
+    n_trials: 25
+  CHEMBL4005_Ki:
+    config:
+      features: rich,xtra1,xtra2,bondx
+      clauses: 200
+      depth: 2
+      T: 500
+      s: 5.0
+      s_norm: 1.0
+      max_included_literals: 16
+      hypervector_size: 128
+      epochs: 40
+      n_thresholds: 10
+    family: moleculeace-reg
+    task: regression
+    metric_name: val_mae
+    metric: 0.7074308851710223
+    baseline: 0.7719374283605465
+    gain: 0.08356447144495154
+    n_trials: 25
+  CHEMBL234_Ki:
+    config:
+      features: rich,xtra2
+      clauses: 1000
+      depth: 2
+      T: 200
+      s: 1.0
+      s_norm: 5.0
+      max_included_literals: 16
+      hypervector_size: 256
+      epochs: 25
+      n_thresholds: 16
+    family: moleculeace-reg
+    task: regression
+    metric_name: val_mae
+    metric: 0.8229049592779047
+    baseline: 0.8451270202698085
+    gain: 0.026294344470029225
+    n_trials: 25
+per_family_best:
+  polaris-cls:
+    features: rich,xtra1
+    clauses: 200
+    depth: 3
+    T: 200
+    s: 2.0
+    s_norm: 0.2
+    max_included_literals: 16
+    hypervector_size: 256
+    epochs: 40
+  polaris-reg:
+    features: rich,xtra2
+    clauses: 1000
+    depth: 3
+    T: 200
+    s: 1.0
+    s_norm: 5.0
+    max_included_literals: 16
+    hypervector_size: 256
+    epochs: 15
+    n_thresholds: 10
+  moleculeace-reg:
+    features: rich,xtra1,xtra2,bondx
+    clauses: 200
+    depth: 2
+    T: 500
+    s: 5.0
+    s_norm: 1.0
+    max_included_literals: 16
+    hypervector_size: 128
+    epochs: 40
+    n_thresholds: 10
+per_family_best_detail:
+  polaris-cls:
+    mean_gain: 0.0956
+    n_top5_entries: 1
+  polaris-reg:
+    mean_gain: 0.0161
+    n_top5_entries: 1
+  moleculeace-reg:
+    mean_gain: 0.0836
+    n_top5_entries: 1
+marginal_gain_by_dim:
+  polaris-cls:
+    features:
+      rich:
+      - -0.0177
+      - 7
+      rich,bondx:
+      - -0.0048
+      - 7
+      rich,xtra1,bondx:
+      - -0.0105
+      - 10
+      rich,xtra2:
+      - 0.0175
+      - 5
+      rich,xtra1:
+      - -0.028
+      - 9
+      rich,xtra1,xtra2:
+      - -0.0314
+      - 9
+      basic:
+      - -0.0404
+      - 12
+      rich,xtra2,bondx:
+      - 0.0278
+      - 4
+      rich,xtra1,xtra2,bondx:
+      - -0.0395
+      - 5
+      basic,xtra1,xtra2,ringsz,bondx:
+      - -0.0258
+      - 4
+      rich,ringsz:
+      - -0.1375
+      - 3
+    clauses:
+      '1000':
+      - -0.0506
+      - 25
+      '500':
+      - -0.024
+      - 30
+      '200':
+      - 0.0095
+      - 20
+    depth:
+      '2':
+      - -0.0357
+      - 40
+      '3':
+      - -0.0105
+      - 35
+    T:
+      '1000':
+      - -0.0175
+      - 23
+      '200':
+      - -0.0096
+      - 25
+      '500':
+      - -0.0427
+      - 27
+    s:
+      '1.0':
+      - -0.0059
+      - 32
+      '5.0':
+      - -0.053
+      - 18
+      '2.0':
+      - -0.026
+      - 25
+    s_norm:
+      '1.0':
+      - -0.0136
+      - 35
+      '5.0':
+      - -0.0288
+      - 23
+      '0.2':
+      - -0.0386
+      - 17
+    max_included_literals:
+      '8':
+      - -0.0104
+      - 25
+      '16':
+      - -0.0079
+      - 19
+      '4':
+      - -0.032
+      - 13
+      '6':
+      - -0.0539
+      - 18
+    hypervector_size:
+      '128':
+      - -0.0449
+      - 29
+      '256':
+      - -0.0107
+      - 46
+    epochs:
+      '25':
+      - -0.0177
+      - 34
+      '40':
+      - -0.0438
+      - 24
+      '15':
+      - -0.0083
+      - 17
+    n_thresholds:
+      '16':
+      - 0.0
+      - 3
+  polaris-reg:
+    features:
+      rich:
+      - -0.0044
+      - 9
+      basic:
+      - -0.0074
+      - 5
+      rich,xtra1,xtra2,bondx:
+      - -0.0178
+      - 6
+      rich,xtra1:
+      - -0.0044
+      - 3
+      rich,xtra1,bondx:
+      - -0.0243
+      - 4
+      rich,xtra2:
+      - -0.0011
+      - 4
+      basic,xtra1,xtra2,ringsz,bondx:
+      - -0.0089
+      - 8
+      rich,xtra2,bondx:
+      - -0.012
+      - 7
+      rich,ringsz:
+      - -0.0105
+      - 3
+    clauses:
+      '1000':
+      - -0.0056
+      - 18
+      '500':
+      - -0.0094
+      - 17
+      '200':
+      - -0.0156
+      - 15
+    depth:
+      '2':
+      - -0.0093
+      - 16
+      '3':
+      - -0.0102
+      - 34
+    T:
+      '1000':
+      - -0.0055
+      - 20
+      '200':
+      - -0.0149
+      - 17
+      '500':
+      - -0.0101
+      - 13
+    s:
+      '1.0':
+      - -0.0104
+      - 19
+      '2.0':
+      - -0.0068
+      - 9
+      '5.0':
+      - -0.0108
+      - 22
+    s_norm:
+      '1.0':
+      - -0.0119
+      - 18
+      '0.2':
+      - -0.0093
+      - 22
+      '5.0':
+      - -0.0076
+      - 10
+    max_included_literals:
+      '8':
+      - -0.0088
+      - 14
+      '6':
+      - -0.011
+      - 11
+      '16':
+      - -0.0035
+      - 12
+      '4':
+      - -0.0161
+      - 13
+    hypervector_size:
+      '128':
+      - -0.0085
+      - 28
+      '256':
+      - -0.0117
+      - 22
+    epochs:
+      '25':
+      - -0.011
+      - 21
+      '40':
+      - -0.0108
+      - 15
+      '15':
+      - -0.0073
+      - 14
+    n_thresholds:
+      '16':
+      - -0.0093
+      - 14
+      '10':
+      - -0.0092
+      - 26
+      '24':
+      - -0.0124
+      - 10
+  moleculeace-reg:
+    features:
+      rich:
+      - -0.0442
+      - 10
+      rich,ringsz:
+      - -0.0898
+      - 3
+      rich,bondx:
+      - -0.053
+      - 8
+      rich,xtra1,xtra2,bondx:
+      - -0.0083
+      - 5
+      basic,xtra1,xtra2,ringsz,bondx:
+      - -0.0222
+      - 10
+      rich,xtra2,bondx:
+      - -0.0477
+      - 5
+      rich,xtra2:
+      - -0.0173
+      - 9
+      rich,xtra1:
+      - -0.0595
+      - 4
+      rich,xtra1,xtra2:
+      - -0.014
+      - 12
+      basic:
+      - 0.0189
+      - 2
+      rich,xtra1,bondx:
+      - -0.0011
+      - 7
+    clauses:
+      '1000':
+      - -0.0264
+      - 31
+      '200':
+      - -0.034
+      - 15
+      '500':
+      - -0.029
+      - 29
+    depth:
+      '2':
+      - -0.0154
+      - 36
+      '3':
+      - -0.0414
+      - 39
+    T:
+      '1000':
+      - -0.0384
+      - 28
+      '200':
+      - -0.0258
+      - 20
+      '500':
+      - -0.0214
+      - 27
+    s:
+      '1.0':
+      - -0.0179
+      - 22
+      '5.0':
+      - -0.0366
+      - 24
+      '2.0':
+      - -0.0309
+      - 29
+    s_norm:
+      '1.0':
+      - -0.03
+      - 26
+      '5.0':
+      - -0.0383
+      - 27
+      '0.2':
+      - -0.0161
+      - 22
+    max_included_literals:
+      '8':
+      - -0.0151
+      - 16
+      '6':
+      - -0.0385
+      - 20
+      '16':
+      - 0.0045
+      - 19
+      '4':
+      - -0.062
+      - 20
+    hypervector_size:
+      '128':
+      - -0.0206
+      - 43
+      '256':
+      - -0.0401
+      - 32
+    epochs:
+      '25':
+      - -0.0235
+      - 28
+      '15':
+      - -0.0466
+      - 21
+      '40':
+      - -0.0204
+      - 26
+    n_thresholds:
+      '16':
+      - -0.0275
+      - 28
+      '24':
+      - -0.0422
+      - 21
+      '10':
+      - -0.0197
+      - 26
+notes:
+- s grid {0.2,1.0,5.0} requested; 0.2 is structurally invalid (kernel asserts s>=1.0 since Type-I feedback
+  prob = 1/s), so the grid is {1.0,2.0,5.0}.
+- 's_norm is compiled to #define S_NORM but the CUDA kernels never reference it: it is a NO-OP dimension;
+  its marginal spread is pure seed noise (verify in marginal_gain_by_dim).'
+- bondx features enlarge the edge-type alphabet (192 max, <= message_size 256), NOT the node hypervector
+  symbol space; atom presets add one-hot symbols (vocab 84 at full union), so hypervector_size 128 stays
+  collision-safe (2-of-128).
+- clauses kept <= 1000 (intermittent CUDA IMA above ~2000 clauses x 2000 graphs, reference/SETUP_REPORT.md
+  4.7).
+- Per-family bests are applied to every benchmark of that task family in the tuned full sweep (mapping
+  documented in hpopt_best.yaml + sweep README).

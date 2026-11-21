@@ -415,8 +415,21 @@ def dump_yaml(path: Path, best_by_proxy, fam_best, marginals, base, n_trials):
             "hpopt_best.yaml + sweep README).",
         ],
     }
+    def _plain(o):
+        """Recursively de-alias + cast numpy scalars so yaml stays numeric
+        and anchor-free (human-inspectable)."""
+        if isinstance(o, dict):
+            return {k: _plain(v) for k, v in o.items()}
+        if isinstance(o, (list, tuple)):
+            return [_plain(v) for v in o]
+        if isinstance(o, (np.floating, float)):
+            return float(o)
+        if isinstance(o, (np.integer, int)):
+            return int(o)
+        return o
     with open(path, "w") as f:
-        yaml.dump(doc, f, default_flow_style=False, sort_keys=False, width=100)
+        yaml.dump(_plain(doc), f, default_flow_style=False, sort_keys=False,
+                  width=100)
 
 
 def run_all(n_trials_per_proxy: int, chunk: int, gpu_timeout: int):

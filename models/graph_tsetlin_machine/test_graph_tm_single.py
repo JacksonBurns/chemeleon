@@ -300,6 +300,30 @@ def test_rtm_scale_y():
 
 @pytest.mark.gpu
 @pytest.mark.skipif(not _gpu(), reason="no CUDA device/pycuda")
+def test_gpu_full_feature_spec_trains():
+    """End-to-end fit/predict with the full preset union (incl. bondx
+    composed edge types + enlarged symbol vocab): must learn the XOR toy."""
+    spec = "basic,rich,xtra1,xtra2,ringsz,bondx"
+    rng = np.random.default_rng(5)
+    smi, y = [], []
+    for _ in range(240):
+        x1 = "C" if rng.random() < 0.5 else "N"
+        x2 = "C" if rng.random() < 0.5 else "N"
+        smi.append(x1 + x2)
+        y.append(0 if x1 == x2 else 1)
+    y = np.array(y)
+    tr, te = slice(0, 200), slice(200, 240)
+    vocab = mg.build_symbol_vocab(list(smi[tr]), features=spec)
+    tm = GraphTM(n_clauses=100, T=200, s=1.0, depth=2, epochs=25,
+                 max_included_literals=8, task="classification",
+                 features=spec, seed=42)
+    tm.fit(np.array(smi)[tr], y[tr], vocab=vocab)
+    pred = tm.predict(np.array(smi)[te])
+    assert (pred == y[te]).mean() > 0.9
+
+
+@pytest.mark.gpu
+@pytest.mark.skipif(not _gpu(), reason="no CUDA device/pycuda")
 def test_gpu_regression_rtm_head_learns():
     """RTM threshold head on a CHNO-chain MolWt pool: predictions must span
     a wide fraction of the label range (no mean-collapse) and beat the
