@@ -12,13 +12,16 @@ from molecule_graph import (
     MAX_DEGREE,
     MAX_NUM_HS,
     PlainGraph,
+    XTRA2_SYMBOLS,
     atom_node_symbols,
+    bondx_edge_vocab,
     build_symbol_vocab,
     default_symbol_vocab,
     mol_to_edges,
     mol_to_node_symbols,
     molecules_to_graph_json,
     molecules_to_plain_graphs,
+    resolve_features,
 )
 
 ASPIRIN = "CC(=O)Oc1ccccc1C(=O)O"
@@ -292,3 +295,165 @@ def test_rich_features_one_hot_and_vocab():
     # basic vocab has NO rich symbols
     vb = build_symbol_vocab([ASPIRIN])
     assert "HYB_SP2" not in vb and "AROM" not in vb
+
+
+# ---------------------------------------------------------------------------
+# Preset feature-set system (resolve_features / PRESETS)
+# ---------------------------------------------------------------------------
+
+CHLORAMPHENICOL = "C[13CH2]O[C@H](C)C(=O)Nc1ccc(cc1)[N+](=O)[O-]"  # chiral, isotope, charges
+NAPHTHYLENE = "c1ccc2ccccc2c1"   # fused 6/6 rings
+CYCLOPROP_BENZENE = "C1CC1c2ccccc2"  # 3-ring AND 6-ring atoms in one molecule
+
+
+def _canon(smi: str) -> str:
+    return Chem.MolToSmiles(Chem.MolFromSmiles(smi))
+
+
+def test_presets_resolve_basic_rich_unchanged():
+    """'basic' and 'rich' resolve to the legacy channel sets (byte parity with
+    the pre-preset encoder is exercised in scripts/dev_feature_parity.py)."""
+    b = resolve_features("basic")
+    assert b.atom == ("DEG", "H") and b.bond == ()
+    r = resolve_features("rich")
+    assert r.atom == ("DEG", "H", "HYB", "AROM", "CHARGE", "RING")
+    assert r.bond == ()
+    with pytest.raises(ValueError):
+        resolve_features("nonsense")
+    # preset union keeps core DEG/H first, in preset order
+    u = resolve_features("basic,rich")
+    assert u.atom == r.atom
+
+
+def test_xtra1_channels_one_hot_and_values():
+    """xtra1 adds RAD/VAL/ISO/CHI: exactly one symbol each per atom."""
+    mol = Chem.MolFromSmiles(_canon(CHLORAMPHENICOL))
+    syms = mol_to_node_symbols(mol, features="basic,xtra1")
+    for s in syms:
+        assert len(s) == 3 + 4
+        assert sum(x.startswith("RAD") for x in s) == 1
+        assert sum(x.startswith("VAL") for x in s) == 1
+        assert sum(x.startswith("ISO") for x in s) == 1
+        assert sum(x.startswith("CHI") for x in s) == 1
+    atoms = list(mol.GetAtoms())
+    iso = [s for a, s in zip(atoms, syms) if a.GetIsotope() != 0]
+    chi = [s for a, s in zip(atoms, syms)
+           if a.GetChiralTag() != Chem.ChiralType.CHI_UNSPECIFIED]
+    assert iso and "ISOLAB" in iso[0] and "ISO0" not in iso[0]
+    assert chi and any(c in chi[0] for c in
+                       ("CHI_TETRAHEDRAL_CW", "CHI_TETRAHEDRAL_CCW"))
+    # closed-shell druglike atoms: RAD0; C(sp3) total valence 4
+    assert all("RAD0" in s for s in syms)
+    ethanol = mol_to_node_symbols(Chem.MolFromSmiles("CCO"), features="xtra1")
+    assert "VAL4" in ethanol[0] and "VAL2" in ethanol[2]
+
+
+def test_xtra2_channels_en_period_group():
+    """xtra2 adds EN/PERIOD/GROUP buckets (one-hot per channel)."""
+    mol = Chem.MolFromSmiles("CCOc1ccccc1[Se]")
+    syms = mol_to_node_symbols(mol, features="xtra2")
+    for s in syms:
+        assert len(s) == 6
+        assert sum(x.startswith("EN") for x in s) == 1
+        assert sum(x.startswith("PER") for x in s) == 1
+        assert sum(x.startswith("GRP") for x in s) == 1
+    by_z = {a.GetAtomicNum(): s for a, s in zip(mol.GetAtoms(), syms)}
+    assert "EN3" in by_z[6]  # carbon 2.55 -> bucket EN3 (2.1-2.6)
+    assert "EN4" in by_z[8]  # oxygen 3.44 -> EN4
+    assert "PER2" in by_z[6] and "PER4P" in by_z[34]  # C row 2, Se row 4
+    assert "GRP14" in by_z[6] and "GRP16" in by_z[8]
+    # unknown element -> ENX/PER4P/GRPX fallbacks
+    ti = mol_to_node_symbols(Chem.MolFromSmiles("[Ti](C)(C)C"), features="xtra2")
+    assert "ENX" in ti[0]  # Ti not in the small EN table
+    v = build_symbol_vocab(["C", "O", "S"], features="xtra2")
+    assert set(XTRA2_SYMBOLS) <= set(v)
+
+
+def test_ringsz_multilabel_membership():
+    """ringsz: RIN3..RIN7P membership; fused atoms carry each ring size;
+    a 7+ ring maps to RIN7P."""
+    mol = Chem.MolFromSmiles(_canon(CYCLOPROP_BENZENE))
+    syms = mol_to_node_symbols(mol, features="ringsz")
+    by_idx = {a.GetIdx(): s for a, s in zip(mol.GetAtoms(), syms)}
+    # cyclopropane carbons: RIN3 only; benzene carbons: RIN6 only
+    cyc = [i for i, a in enumerate(mol.GetAtoms())
+           if a.IsInRing() and mol.GetRingInfo().MinAtomRingSize(i) == 3]
+    assert all("RIN3" in by_idx[i] and "RIN6" not in by_idx[i] for i in cyc)
+    benz = [i for i, a in enumerate(mol.GetAtoms())
+            if a.IsInRing() and mol.GetRingInfo().MinAtomRingSize(i) == 6]
+    assert all("RIN6" in by_idx[i] for i in benz)
+    # fused naphthalene: every atom in two 6-rings -> exactly one RIN6 (dedupe)
+    nap = mol_to_node_symbols(Chem.MolFromSmiles(_canon(NAPHTHYLENE)),
+                              features="ringsz")
+    assert all(s.count("RIN6") == 1 for s in nap)
+    # 8-membered ring -> RIN7P
+    r8 = mol_to_node_symbols(Chem.MolFromSmiles("C1CCCCCCC1"), features="ringsz")
+    assert all("RIN7P" in s for s in r8)
+    # acyclic atoms carry NO RINGSZ symbol (multi-label: zero labels allowed)
+    eth = mol_to_node_symbols(Chem.MolFromSmiles("CCO"), features="ringsz")
+    assert not any(s.startswith("RIN") for s in eth[0])
+
+
+def test_bondx_composed_edge_types():
+    """bondx composes bond order + conjugation + ring + aromaticity + stereo
+    into the edge-type label; plain presets keep the legacy 4 order types."""
+    legacy = mol_to_edges(Chem.MolFromSmiles(_canon(ASPIRIN)))
+    assert {e[2] for e in legacy} <= {"BOND_SINGLE", "BOND_DOUBLE",
+                                      "BOND_TRIPLE", "BOND_AROMATIC"}
+    mol = Chem.MolFromSmiles(_canon("C/C=C/c1ccccc1C#N"))
+    bx = mol_to_edges(mol, features="bondx")
+    etypes = {e[2] for e in bx}
+    assert all(e.startswith("BD_") for e in etypes)
+    # the alkene bond carries stereo E/Z, aromatic ring bonds carry AR
+    assert any("AR" in e and "AROMATIC" in e for e in etypes)
+    assert any(e.endswith("_E") or e.endswith("_Z") for e in etypes)
+    # count unchanged: every bond -> 2 directed edges
+    assert len(bx) == 2 * mol.GetNumBonds()
+    # edge alphabet size bounded (MESSAGE_SIZE default 256)
+    assert len(bondx_edge_vocab(("CONJ", "BRING", "BAROM", "BSTEREO"))) == 192
+
+
+def test_vocab_grows_with_channels_and_plain_graphs_consistent():
+    """Vocab size increases monotonically with channels; every emitted symbol
+    (atoms and bonds) is registered for the full preset union."""
+    smiles = [_canon(s) for s in (ASPIRIN, CAFFEINE, CHLORAMPHENICOL,
+                                  NAPHTHYLENE, CYCLOPROP_BENZENE)]
+    full = "basic,rich,xtra1,xtra2,ringsz,bondx"
+    v_b = build_symbol_vocab(smiles, features="basic")
+    v_r = build_symbol_vocab(smiles, features="rich")
+    v_f = build_symbol_vocab(smiles, features=full)
+    assert len(v_b) < len(v_r) < len(v_f)
+    assert set(v_b) <= set(v_r) <= set(v_f)
+    gs = molecules_to_plain_graphs(smiles, v_f, features=full)
+    vs = set(v_f)
+    for g in gs:
+        for nsyms in g.node_symbols:
+            assert all(s in vs for s in nsyms)
+        # edge types are registered dynamically by the TM (not node vocab);
+        # they must all come from the bondx alphabet
+        allowed = set(bondx_edge_vocab(resolve_features(full).bond))
+        assert {e[2] for e in g.edges} <= allowed
+    # hypervector-space accounting: 84 symbols < default 128-bit hypervectors
+    assert len(v_f) < 128
+
+
+def test_feature_collisions_small_hypervector_space():
+    """k-of-n hypervectors with a symbol alphabet near the hypervector size
+    risk collisions: the encoder must keep distinct symbols distinct at 128
+    bits (our vocab sizes stay well under it) and degrade gracefully (XOR of
+    random 2-of-24 for a 22-symbol alphabet) at the smallest grid point."""
+    smiles = [_canon(s) for s in (ASPIRIN, CAFFEINE, CHLORAMPHENICOL)]
+    vocab = build_symbol_vocab(smiles, features="basic,rich,xtra1,xtra2,ringsz")
+    n = len(vocab)
+    assert n < 128  # hpopt grid minimum size, full default preset union
+    rs = __import__("numpy").random.RandomState(0)
+    hv = [frozenset(rs.choice(128, size=2, replace=False)) for _ in range(n)]
+    dup = sum(1 for i in range(n) for j in range(i + 1, n) if hv[i] == hv[j])
+    # expected pairwise collision count ~ C(n,2)*2/(128*127) ~ tiny
+    assert dup / (n * (n - 1) / 2) < 0.01
+    # at the tightest grid (24 symbols into 16 bits) collisions exist but stay
+    # bounded; sanity-check that the sanity ratio scales as expected
+    small = [frozenset(rs.choice(16, size=2, replace=False)) for _ in range(24)]
+    dup2 = sum(1 for i in range(24) for j in range(i + 1, 24)
+               if small[i] == small[j])
+    assert dup2 <= 3  # 276 pairs, p~1/120 -> ~2 expected

@@ -110,6 +110,38 @@ def test_cuda_guard_without_fit():
             tm.fit(["CCO"], [1], vocab=mg.build_symbol_vocab(["CCO"]))
 
 
+# ------------------------------------------------------- preset feature specs
+
+def test_features_accepts_preset_specs():
+    """GraphTM(features=...) accepts preset spec strings (validated +
+    normalized through molecule_graph.resolve_features); the encoder path
+    handles the enlarged vocab and composed edge types without CUDA."""
+    spec = "basic,rich,xtra1,xtra2,ringsz,bondx"
+    tm = GraphTM(n_clauses=16, epochs=1, features=spec)
+    assert tm.features == spec
+    with pytest.raises(ValueError):
+        GraphTM(features="basic,bogus")
+    smiles = ["CC(=O)Oc1ccccc1C(=O)O", "C/C=C/C[C@H](C)O", "c1ccc2ccccc2c1"]
+    vocab = mg.build_symbol_vocab(smiles, features=spec)
+    assert len(vocab) > len(mg.build_symbol_vocab(smiles, features="rich"))
+    g = _coerce_graphs(smiles, vocab=vocab, features=spec,
+                       hypervector_size=256, hypervector_bits=2)
+    assert set(vocab) <= set(g.symbol_id)
+    assert g.hypervector_size == 256
+    assert len(g.edge_type_id) >= 2  # bondx composes multiple edge types
+    assert all(et.startswith("BD_") for et in g.edge_type_id)
+    # init_with reuses train symbol ids (train/test consistency)
+    g2 = _coerce_graphs(["CCO"], init_with=g, features=spec)
+    assert g2.symbol_id == g.symbol_id
+
+
+def test_features_legacy_values_still_work():
+    """Legacy plain strings 'basic'/'rich' remain valid GraphTM features."""
+    for f in ("basic", "rich"):
+        tm = GraphTM(features=f)
+        assert tm.features == f
+
+
 # ---------------------------------------------------------------- GPU tests
 
 def _gpu():

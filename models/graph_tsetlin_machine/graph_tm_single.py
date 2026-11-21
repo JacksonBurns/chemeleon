@@ -1403,8 +1403,8 @@ class GraphTM:
         self.n_thresholds = int(n_thresholds)
         assert self.n_thresholds >= 1, "n_thresholds >= 1"
         self.rtm_calibrate = bool(rtm_calibrate)
-        assert features in ("basic", "rich"), f"bad features {features!r}"
-        self.features = features
+        import molecule_graph as _mg
+        self.features = _mg.resolve_features(features).raw  # validates presets
         self.seed = int(seed)
         self.q = float(q)
         self.boost_true_positive_feedback = int(boost_true_positive_feedback)
