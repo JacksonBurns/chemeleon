@@ -360,11 +360,12 @@ def write_per_seed_json(output_dir: Path, args, benchmark_name: str, seed: int,
     slug = benchmark_name.replace("/", "_")
     mode = ("shuffled" if args.shuffle_labels
             else "mean_baseline" if args.mean_baseline else "eval")
+    suffix = "" if mode == "eval" else f"__{mode}"
     row = {"benchmark": benchmark_name, "seed": seed, "task": task,
            "mode": mode, "sweep_tag": args.sweep_tag,
            "benchmark_set": BENCHMARK_SET, "params": params_dict(args),
            "metrics": metrics}
-    with open(ps / f"{slug}__seed{seed}.json", "w") as f:
+    with open(ps / f"{slug}__seed{seed}{suffix}.json", "w") as f:
         json.dump(row, f, indent=2)
 
 
