@@ -114,15 +114,19 @@ grid clamp, 10,000-clause regression fit, + CPU source-shape guards.
 
 All runs: `tdcommons/lipophilicity-astrazeneca` full TRAIN (3,360 graphs,
 max 132 nodes) via `scripts/dev_stress_2000.py`, rich features, fresh
-process per run, VRAM sampled by nvidia-smi every 3 s.
+process per run. VRAM column = nvidia-smi sampled during/around the run
+(the gate's `peak()` samples after each process exits, so it shows the
+idle context ~1,162 MiB; true in-run peaks are in
+`output/stress/vram_probe.jsonl` from `scripts/dev_vram_probe.py`, max
+observed **1,353 MiB at 10,000 clauses x 3,360 graphs** on 24 GB).
 
 | Gate | Config | Runs | Crashes | VRAM peak | Throughput |
 |---|---|---|---|---|---|
-| G1 | 2000 clauses x 3360 graphs x 25 ep, depth 2 cls | 20 | **0** | ~1.2 GB | ~2,450 graphs/s |
-| G2 | 10000 clauses x 3360 graphs x 25 ep, depth 2 cls | 5 | TBD | TBD | TBD |
-| G3 | 4000 clauses x 3360 graphs x 25 ep, depth 2 cls | 5 | TBD | TBD | TBD |
-| G4 | 2000 clauses regression rtm (K=16 banks) | 5 | TBD | TBD | TBD |
-| G5 | 2000 clauses depth 3 | 5 | TBD | TBD | TBD |
+| G1 | 2000 clauses x 3360 graphs x 25 ep, depth 2 cls | 20 | **0** (20/20) | 1,162 MiB | 2,441-2,462 graphs/s |
+| G2 | 10000 clauses x 3360 graphs x 25 ep, depth 2 cls | 5 | **0** (5/5) | 1,162 MiB | 1,654-1,667 graphs/s |
+| G3 | 4000 clauses x 3360 graphs x 25 ep, depth 2 cls | 5 | **0** (5/5) | 1,162 MiB | 2,453-2,460 graphs/s |
+| G4 | 2000 clauses regression rtm (K=16 banks), 25 ep | 5 | **0** (5/5) | 1,162 MiB | 2,363-2,540 graphs/s |
+| G5 | 2000 clauses depth 3, 25 ep cls | 5 | **0** (5/5) | 1,162 MiB | 1,670-1,690 graphs/s |
 | G6 | memcheck 2000 clauses cls (full run) | 1 | TBD | TBD | sanitizer: TBD |
 | G7 | memcheck 2000 clauses reg rtm | 1 | TBD | TBD | sanitizer: TBD |
 

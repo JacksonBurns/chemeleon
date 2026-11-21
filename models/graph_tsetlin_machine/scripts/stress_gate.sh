@@ -10,11 +10,17 @@ peak() { nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits; }
 
 run() {  # run <tag> <args...>
   local tag=$1; shift
-  local p0=$(peak)
+  # sample nvidia-smi every 2s DURING the run (peak used by the kernel
+  # context only exists while the process lives)
+  ( local p=0; while kill -0 $$ 2>/dev/null; do
+      p=$(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits); echo $p; sleep 2;
+    done > /tmp/vram_$tag.txt ) &
+  local mon=$!
   timeout 1800 $PY scripts/dev_stress_2000.py "$@" > $OUT/${tag}.log 2>&1
   local rc=$?
-  local p1=$(peak)
-  echo "$tag rc=$rc vram_peak_miB=$p1 result=$(grep '^{' $OUT/${tag}.log | tail -1)" >> $OUT/results.txt
+  sleep 3; kill $mon 2>/dev/null; wait $mon 2>/dev/null
+  local p1=$(sort -n /tmp/vram_$tag.txt 2>/dev/null | tail -1)
+  echo "$tag rc=$rc vram_peak_miB=${p1:-NA} result=$(grep '^{' $OUT/${tag}.log | tail -1)" >> $OUT/results.txt
   if [ $rc -ne 0 ]; then tail -3 $OUT/${tag}.log >> $OUT/results.txt; fi
 }
 
