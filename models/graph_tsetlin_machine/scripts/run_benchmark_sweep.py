@@ -228,7 +228,7 @@ def main() -> int:
             metrics = {}
             try:
                 d = json.loads(result_json_path(
-                    out_dir, args.benchmark_set, args.impl).read_text())
+                    out_dir, args.benchmark_set, args.impl, args.mode).read_text())
                 metrics = d.get("results", {}).get(b, {}).get(str(seed))
             except Exception:
                 pass
