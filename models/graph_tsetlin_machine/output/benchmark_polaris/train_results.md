@@ -2975,3 +2975,411 @@ max_included_literals=8
 
 ## Random Seed 117
 
+
+### `tdcommons/ld50-zhu`
+
+Fit time: 39.5s (5907 graphs x 25 epochs) task=regression
+
+|    | Test set   | Target label   | Metric              |    Score |
+|---:|:-----------|:---------------|:--------------------|---------:|
+|  0 | test       | Y              | mean_absolute_error | 0.739292 |
+
+
+
+metrics JSON written to output/benchmark_polaris/results_polaris_single.json
+# Graph Tsetlin Machine Results (single impl)
+timestamp: 2026-11-21 01:28:32.563756
+impl=single clauses=1000 T=1000 s=1.0 s_norm=1.0 depth=2
+epochs=25 hypervector_size=128
+hypervector_bits=2 one_hot=False
+message_size=256 message_bits=2
+max_included_literals=8
+
+## Random Seed 709
+
+
+### `tdcommons/ld50-zhu`
+
+Fit time: 39.2s (5907 graphs x 25 epochs) task=regression
+
+|    | Test set   | Target label   | Metric              |    Score |
+|---:|:-----------|:---------------|:--------------------|---------:|
+|  0 | test       | Y              | mean_absolute_error | 0.750306 |
+
+
+
+metrics JSON written to output/benchmark_polaris/results_polaris_single.json
+# Graph Tsetlin Machine Results (single impl)
+timestamp: 2026-11-21 01:29:19.584191
+impl=single clauses=1000 T=1000 s=1.0 s_norm=1.0 depth=2
+epochs=25 hypervector_size=128
+hypervector_bits=2 one_hot=False
+message_size=256 message_bits=2
+max_included_literals=8
+
+## Random Seed 1701
+
+
+### `tdcommons/ld50-zhu`
+
+Fit time: 39.1s (5907 graphs x 25 epochs) task=regression
+
+|    | Test set   | Target label   | Metric              |    Score |
+|---:|:-----------|:---------------|:--------------------|---------:|
+|  0 | test       | Y              | mean_absolute_error | 0.740238 |
+
+
+
+metrics JSON written to output/benchmark_polaris/results_polaris_single.json
+# Graph Tsetlin Machine Results (single impl)
+timestamp: 2026-11-21 01:30:06.502510
+impl=single clauses=1000 T=1000 s=1.0 s_norm=1.0 depth=2
+epochs=25 hypervector_size=128
+hypervector_bits=2 one_hot=False
+message_size=256 message_bits=2
+max_included_literals=8
+
+## Random Seed 9001
+
+
+### `tdcommons/ld50-zhu`
+
+Fit time: 39.3s (5907 graphs x 25 epochs) task=regression
+
+|    | Test set   | Target label   | Metric              |    Score |
+|---:|:-----------|:---------------|:--------------------|---------:|
+|  0 | test       | Y              | mean_absolute_error | 0.741626 |
+
+
+
+metrics JSON written to output/benchmark_polaris/results_polaris_single.json
+# Graph Tsetlin Machine Results (single impl)
+timestamp: 2026-11-21 01:30:53.656849
+impl=single clauses=1000 T=1000 s=1.0 s_norm=1.0 depth=2
+epochs=25 hypervector_size=128
+hypervector_bits=2 one_hot=False
+message_size=256 message_bits=2
+max_included_literals=8
+
+## Random Seed 42
+
+
+### `tdcommons/lipophilicity-astrazeneca`
+
+Fit time: 30.1s (3360 graphs x 25 epochs) task=regression
+
+|    | Test set   | Target label   | Metric              |    Score |
+|---:|:-----------|:---------------|:--------------------|---------:|
+|  0 | test       | Y              | mean_absolute_error | 0.949496 |
+
+
+
+metrics JSON written to output/benchmark_polaris/results_polaris_single.json
+# Graph Tsetlin Machine Results (single impl)
+timestamp: 2026-11-21 01:31:31.238967
+impl=single clauses=1000 T=1000 s=1.0 s_norm=1.0 depth=2
+epochs=25 hypervector_size=128
+hypervector_bits=2 one_hot=False
+message_size=256 message_bits=2
+max_included_literals=8
+
+## Random Seed 117
+
+
+### `tdcommons/lipophilicity-astrazeneca`
+
+Fit time: 30.0s (3360 graphs x 25 epochs) task=regression
+
+|    | Test set   | Target label   | Metric              |    Score |
+|---:|:-----------|:---------------|:--------------------|---------:|
+|  0 | test       | Y              | mean_absolute_error | 0.954027 |
+
+
+
+metrics JSON written to output/benchmark_polaris/results_polaris_single.json
+# Graph Tsetlin Machine Results (single impl)
+timestamp: 2026-11-21 01:32:08.750632
+impl=single clauses=1000 T=1000 s=1.0 s_norm=1.0 depth=2
+epochs=25 hypervector_size=128
+hypervector_bits=2 one_hot=False
+message_size=256 message_bits=2
+max_included_literals=8
+
+## Random Seed 709
+
+
+### `tdcommons/lipophilicity-astrazeneca`
+
+Fit time: 29.9s (3360 graphs x 25 epochs) task=regression
+
+|    | Test set   | Target label   | Metric              |    Score |
+|---:|:-----------|:---------------|:--------------------|---------:|
+|  0 | test       | Y              | mean_absolute_error | 0.950303 |
+
+
+
+metrics JSON written to output/benchmark_polaris/results_polaris_single.json
+# Graph Tsetlin Machine Results (single impl)
+timestamp: 2026-11-21 01:32:45.852767
+impl=single clauses=1000 T=1000 s=1.0 s_norm=1.0 depth=2
+epochs=25 hypervector_size=128
+hypervector_bits=2 one_hot=False
+message_size=256 message_bits=2
+max_included_literals=8
+
+## Random Seed 1701
+
+
+### `tdcommons/lipophilicity-astrazeneca`
+
+Fit time: 30.0s (3360 graphs x 25 epochs) task=regression
+
+|    | Test set   | Target label   | Metric              |    Score |
+|---:|:-----------|:---------------|:--------------------|---------:|
+|  0 | test       | Y              | mean_absolute_error | 0.942157 |
+
+
+
+metrics JSON written to output/benchmark_polaris/results_polaris_single.json
+# Graph Tsetlin Machine Results (single impl)
+timestamp: 2026-11-21 01:33:23.426145
+impl=single clauses=1000 T=1000 s=1.0 s_norm=1.0 depth=2
+epochs=25 hypervector_size=128
+hypervector_bits=2 one_hot=False
+message_size=256 message_bits=2
+max_included_literals=8
+
+## Random Seed 9001
+
+
+### `tdcommons/lipophilicity-astrazeneca`
+
+Fit time: 29.9s (3360 graphs x 25 epochs) task=regression
+
+|    | Test set   | Target label   | Metric              |    Score |
+|---:|:-----------|:---------------|:--------------------|---------:|
+|  0 | test       | Y              | mean_absolute_error | 0.949309 |
+
+
+
+metrics JSON written to output/benchmark_polaris/results_polaris_single.json
+# Graph Tsetlin Machine Results (single impl)
+timestamp: 2026-11-21 01:34:00.745852
+impl=single clauses=1000 T=1000 s=1.0 s_norm=1.0 depth=2
+epochs=25 hypervector_size=128
+hypervector_bits=2 one_hot=False
+message_size=256 message_bits=2
+max_included_literals=8
+
+## Random Seed 42
+
+
+### `tdcommons/ppbr-az`
+
+Fit time: 22.5s (2231 graphs x 25 epochs) task=regression
+
+|    | Test set   | Target label   | Metric              |   Score |
+|---:|:-----------|:---------------|:--------------------|--------:|
+|  0 | test       | Y              | mean_absolute_error | 9.80066 |
+
+
+
+metrics JSON written to output/benchmark_polaris/results_polaris_single.json
+# Graph Tsetlin Machine Results (single impl)
+timestamp: 2026-11-21 01:34:29.289234
+impl=single clauses=1000 T=1000 s=1.0 s_norm=1.0 depth=2
+epochs=25 hypervector_size=128
+hypervector_bits=2 one_hot=False
+message_size=256 message_bits=2
+max_included_literals=8
+
+## Random Seed 117
+
+
+### `tdcommons/ppbr-az`
+
+Fit time: 22.6s (2231 graphs x 25 epochs) task=regression
+
+|    | Test set   | Target label   | Metric              |   Score |
+|---:|:-----------|:---------------|:--------------------|--------:|
+|  0 | test       | Y              | mean_absolute_error | 9.57925 |
+
+
+
+metrics JSON written to output/benchmark_polaris/results_polaris_single.json
+# Graph Tsetlin Machine Results (single impl)
+timestamp: 2026-11-21 01:34:58.017189
+impl=single clauses=1000 T=1000 s=1.0 s_norm=1.0 depth=2
+epochs=25 hypervector_size=128
+hypervector_bits=2 one_hot=False
+message_size=256 message_bits=2
+max_included_literals=8
+
+## Random Seed 709
+
+
+### `tdcommons/ppbr-az`
+
+Fit time: 22.6s (2231 graphs x 25 epochs) task=regression
+
+|    | Test set   | Target label   | Metric              |   Score |
+|---:|:-----------|:---------------|:--------------------|--------:|
+|  0 | test       | Y              | mean_absolute_error | 9.53905 |
+
+
+
+metrics JSON written to output/benchmark_polaris/results_polaris_single.json
+# Graph Tsetlin Machine Results (single impl)
+timestamp: 2026-11-21 01:35:26.750581
+impl=single clauses=1000 T=1000 s=1.0 s_norm=1.0 depth=2
+epochs=25 hypervector_size=128
+hypervector_bits=2 one_hot=False
+message_size=256 message_bits=2
+max_included_literals=8
+
+## Random Seed 1701
+
+
+### `tdcommons/ppbr-az`
+
+Fit time: 22.5s (2231 graphs x 25 epochs) task=regression
+
+|    | Test set   | Target label   | Metric              |   Score |
+|---:|:-----------|:---------------|:--------------------|--------:|
+|  0 | test       | Y              | mean_absolute_error | 9.80738 |
+
+
+
+metrics JSON written to output/benchmark_polaris/results_polaris_single.json
+# Graph Tsetlin Machine Results (single impl)
+timestamp: 2026-11-21 01:35:55.329792
+impl=single clauses=1000 T=1000 s=1.0 s_norm=1.0 depth=2
+epochs=25 hypervector_size=128
+hypervector_bits=2 one_hot=False
+message_size=256 message_bits=2
+max_included_literals=8
+
+## Random Seed 9001
+
+
+### `tdcommons/ppbr-az`
+
+Fit time: 22.6s (2231 graphs x 25 epochs) task=regression
+
+|    | Test set   | Target label   | Metric              |   Score |
+|---:|:-----------|:---------------|:--------------------|--------:|
+|  0 | test       | Y              | mean_absolute_error | 9.48098 |
+
+
+
+metrics JSON written to output/benchmark_polaris/results_polaris_single.json
+# Graph Tsetlin Machine Results (single impl)
+timestamp: 2026-11-21 01:36:24.298153
+impl=single clauses=1000 T=1000 s=1.0 s_norm=1.0 depth=2
+epochs=25 hypervector_size=128
+hypervector_bits=2 one_hot=False
+message_size=256 message_bits=2
+max_included_literals=8
+
+## Random Seed 42
+
+
+### `tdcommons/vdss-lombardo`
+
+Fit time: 9.4s (904 graphs x 25 epochs) task=regression
+
+|    | Test set   | Target label   | Metric    |   Score |
+|---:|:-----------|:---------------|:----------|--------:|
+|  0 | test       | Y              | spearmanr | 0.20897 |
+
+
+
+metrics JSON written to output/benchmark_polaris/results_polaris_single.json
+# Graph Tsetlin Machine Results (single impl)
+timestamp: 2026-11-21 01:36:38.518552
+impl=single clauses=1000 T=1000 s=1.0 s_norm=1.0 depth=2
+epochs=25 hypervector_size=128
+hypervector_bits=2 one_hot=False
+message_size=256 message_bits=2
+max_included_literals=8
+
+## Random Seed 117
+
+
+### `tdcommons/vdss-lombardo`
+
+Fit time: 7.9s (904 graphs x 25 epochs) task=regression
+
+|    | Test set   | Target label   | Metric    |    Score |
+|---:|:-----------|:---------------|:----------|---------:|
+|  0 | test       | Y              | spearmanr | 0.181505 |
+
+
+
+metrics JSON written to output/benchmark_polaris/results_polaris_single.json
+# Graph Tsetlin Machine Results (single impl)
+timestamp: 2026-11-21 01:36:51.144141
+impl=single clauses=1000 T=1000 s=1.0 s_norm=1.0 depth=2
+epochs=25 hypervector_size=128
+hypervector_bits=2 one_hot=False
+message_size=256 message_bits=2
+max_included_literals=8
+
+## Random Seed 709
+
+
+### `tdcommons/vdss-lombardo`
+
+Fit time: 7.9s (904 graphs x 25 epochs) task=regression
+
+|    | Test set   | Target label   | Metric    |    Score |
+|---:|:-----------|:---------------|:----------|---------:|
+|  0 | test       | Y              | spearmanr | 0.205423 |
+
+
+
+metrics JSON written to output/benchmark_polaris/results_polaris_single.json
+# Graph Tsetlin Machine Results (single impl)
+timestamp: 2026-11-21 01:37:03.937110
+impl=single clauses=1000 T=1000 s=1.0 s_norm=1.0 depth=2
+epochs=25 hypervector_size=128
+hypervector_bits=2 one_hot=False
+message_size=256 message_bits=2
+max_included_literals=8
+
+## Random Seed 1701
+
+
+### `tdcommons/vdss-lombardo`
+
+Fit time: 7.9s (904 graphs x 25 epochs) task=regression
+
+|    | Test set   | Target label   | Metric    |    Score |
+|---:|:-----------|:---------------|:----------|---------:|
+|  0 | test       | Y              | spearmanr | 0.211469 |
+
+
+
+metrics JSON written to output/benchmark_polaris/results_polaris_single.json
+# Graph Tsetlin Machine Results (single impl)
+timestamp: 2026-11-21 01:37:16.601847
+impl=single clauses=1000 T=1000 s=1.0 s_norm=1.0 depth=2
+epochs=25 hypervector_size=128
+hypervector_bits=2 one_hot=False
+message_size=256 message_bits=2
+max_included_literals=8
+
+## Random Seed 9001
+
+
+### `tdcommons/vdss-lombardo`
+
+Fit time: 7.9s (904 graphs x 25 epochs) task=regression
+
+|    | Test set   | Target label   | Metric    |    Score |
+|---:|:-----------|:---------------|:----------|---------:|
+|  0 | test       | Y              | spearmanr | 0.134001 |
+
+
+
+metrics JSON written to output/benchmark_polaris/results_polaris_single.json

@@ -105,3 +105,23 @@
 [2026-11-21 01:26:44] OK   tdcommons/half-life-obach [reg] seed=1701 9s value=0.06009801876833556
 [2026-11-21 01:26:54] OK   tdcommons/half-life-obach [reg] seed=9001 10s value=0.05695082350383894
 [2026-11-21 01:27:42] OK   tdcommons/ld50-zhu [reg] seed=42 49s value=0.7363726178152928
+[2026-11-21 01:28:30] OK   tdcommons/ld50-zhu [reg] seed=117 47s value=0.7392920406275161
+[2026-11-21 01:29:17] OK   tdcommons/ld50-zhu [reg] seed=709 47s value=0.7503062983910886
+[2026-11-21 01:30:04] OK   tdcommons/ld50-zhu [reg] seed=1701 47s value=0.7402381107838425
+[2026-11-21 01:30:51] OK   tdcommons/ld50-zhu [reg] seed=9001 47s value=0.7416259292328632
+[2026-11-21 01:31:28] OK   tdcommons/lipophilicity-astrazeneca [reg] seed=42 38s value=0.9494956133985719
+[2026-11-21 01:32:06] OK   tdcommons/lipophilicity-astrazeneca [reg] seed=117 38s value=0.9540269907982608
+[2026-11-21 01:32:43] OK   tdcommons/lipophilicity-astrazeneca [reg] seed=709 37s value=0.9503029287386942
+[2026-11-21 01:33:21] OK   tdcommons/lipophilicity-astrazeneca [reg] seed=1701 38s value=0.9421571021272944
+[2026-11-21 01:33:58] OK   tdcommons/lipophilicity-astrazeneca [reg] seed=9001 37s value=0.9493094597659463
+[2026-11-21 01:34:27] OK   tdcommons/ppbr-az [reg] seed=42 29s value=9.800656097259465
+[2026-11-21 01:34:55] OK   tdcommons/ppbr-az [reg] seed=117 29s value=9.579245488310159
+[2026-11-21 01:35:24] OK   tdcommons/ppbr-az [reg] seed=709 29s value=9.539050393684652
+[2026-11-21 01:35:53] OK   tdcommons/ppbr-az [reg] seed=1701 29s value=9.807383232231004
+[2026-11-21 01:36:22] OK   tdcommons/ppbr-az [reg] seed=9001 29s value=9.480981943169962
+[2026-11-21 01:36:36] OK   tdcommons/vdss-lombardo [reg] seed=42 14s value=0.2089702049413835
+[2026-11-21 01:36:48] OK   tdcommons/vdss-lombardo [reg] seed=117 13s value=0.1815049531092151
+[2026-11-21 01:37:01] OK   tdcommons/vdss-lombardo [reg] seed=709 13s value=0.20542329307685817
+[2026-11-21 01:37:14] OK   tdcommons/vdss-lombardo [reg] seed=1701 13s value=0.21146921435228058
+[2026-11-21 01:37:27] OK   tdcommons/vdss-lombardo [reg] seed=9001 13s value=0.13400067997978896
+[2026-11-21 01:37:27] SWEEP DONE set=polaris mode=eval ok=125 failed=0 resumed_skip=0 wall=38.8 min
