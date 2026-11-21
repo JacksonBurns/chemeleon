@@ -24,7 +24,8 @@ import evaluate as ev  # canonical benchmark lists
 
 import yaml
 
-BEST = yaml.safe_load((HERE / "hpopt_best.yaml").read_text())
+BEST_PATH = Path(sys.argv[1]) if len(sys.argv) > 1 else (HERE / "hpopt_best.yaml")
+BEST = yaml.safe_load(BEST_PATH.read_text())
 FAM = BEST["per_family_best"]
 DET = BEST.get("per_family_best_detail", {})
 BASE = BEST["global_default_aeb6da1"]
