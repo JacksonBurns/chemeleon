@@ -31,9 +31,17 @@ tm.fit(train_smiles, y_train, vocab=vocab)   # graphs by molecule_graph.py
 tm.predict(test_smiles)                       # classes | continuous values
 ```
 
-## Stability constraints (from SETUP_REPORT.md §4)
+## Stability constraints (post-IMA fix; see `CAPACITY_REPORT.md`)
 
-* keep `n_clauses <= 1000` (intermittent illegal-memory-access at ~2000 clauses × 2000 graphs);
+* **clause cap lifted**: the intermittent illegal-memory-access of
+  SETUP_REPORT.md §4.7 (root cause: kernels index the pycuda curand state
+  pool (SMs x 1024 slots = 73,728 here) unconditionally while the reference
+  default grid launches 106,496 threads; + `select_clause_node`
+  clause_true_node[MAX_NODES] stack-smash on test graphs wider than the
+  train max) is fixed via the NSTATE guard, host grid clamp, bounded local
+  array, and 64-bit offset casts. Stress gates: 20/20 clean at 2000 clauses
+  x 3360 graphs x 25 epochs, 5/5 at 10000, memcheck 0 errors
+  (`output/stress/gate/`);
 * one GPU job at a time (fit loop is sample-by-sample, ~8 kernel launches/graph);
 * `s >= 1.0` enforced (Type I feedback probability `1/(s*s_norm) <= 1`).
 
@@ -120,7 +128,8 @@ Caveats recorded in the dump: `s=0.2` from the requested grid is structurally
 invalid (Type-I feedback prob = 1/s, kernel asserts s ≥ 1.0) → grid {1,2,5};
 `s_norm` compiles to `#define S_NORM` but the kernels never reference it →
 **no-op dimension** (its marginal spread is pure noise); `clauses ≤ 1000`
-(IMA risk, SETUP_REPORT §4.7).
+was the pre-fix IMA cap (SETUP_REPORT §4.7) — lifted by the IMA fix,
+hpopt2 searches 2000-10000 (see `CAPACITY_REPORT.md`).
 
 `scripts/make_tuned_params.py` maps the per-family bests to every benchmark of
 the task family → `output/tuned_params{,_moleculeace}.yaml` consumed by

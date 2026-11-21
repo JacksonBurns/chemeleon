@@ -1,0 +1,218 @@
+#!/usr/bin/env python
+# Copyright (c) 2026 Jackson Burns. MIT license.
+"""Digest stats for GraphTM from the executed notebooks' source_data.csv.
+
+Reproduces the per-benchmark Tukey HSD winner-set semantics of
+analysis/hsd.ipynb (cells 7-8) and analysis/cliffs.ipynb (cells 12-14):
+for each benchmark, run pairwise_tukeyhsd over per-seed rows (polaris:
+main-metric score with MSE/MAE min-max scaled per benchmark so higher =
+better; moleculeace: cliff+noncliff rows grouped by (model, benchmark) mean
+over seeds, n-weighted RMSE like cliffs cell 9 -> pairwise per benchmark),
+then the winner set = every model not significantly below the best mean.
+
+GraphTM headline tables:
+  - avg rank + significant-better-than count (Nemenyi CD, from
+    {hsd,cliffs}/nemenyi_ranks.csv)
+  - W/T/L per named baseline model over benchmarks
+  - key metric means (dili AUC, lipo MAE, molace RMSE) vs baselines
+
+Usage: python scripts/digest_stats.py
+Prints markdown-ready lines; safe to append into the digest by hand.
+"""
+from __future__ import annotations
+
+import json
+import sys
+from collections import defaultdict
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from statsmodels.stats.multicomp import pairwise_tukeyhsd
+
+REPO = Path(__file__).resolve().parents[3]
+AN = REPO / "analysis"
+HERE = Path(__file__).resolve().parents[1]     # models/graph_tsetlin_machine
+
+LOWER_BETTER = {"mean_squared_error", "mean_absolute_error"}
+
+
+def polaris_winner_sets() -> tuple[dict, pd.DataFrame]:
+    df = pd.read_csv(AN / "hsd" / "source_data.csv")
+    # metric label per benchmark: match the aggregate main-metric value
+    # against the per-seed metric dict (verify_sweep method - offline, no
+    # po.load_benchmark). MSE/MAE scaled min-max per benchmark so higher =
+    # better, exactly as hsd.ipynb cells 7/11.
+    agg = json.loads((HERE / "output" / "benchmark_polaris_large" /
+                      "results_polaris_single.json").read_text())
+    mlab_by_b = {}
+    for f in sorted((HERE / "output" / "benchmark_polaris_large" /
+                     "per_seed").glob("*.json")):
+        d = json.loads(f.read_text())
+        if d.get("mode", "eval") != "eval":
+            continue
+        b, s = d["benchmark"], str(d["seed"])
+        v = agg["results"].get(b, {}).get(s)
+        if v is None:
+            continue
+        for k, mv in d["metrics"].items():
+            if isinstance(mv, (int, float)) and abs(float(mv) - float(v)) < 1e-9:
+                mlab_by_b[b] = k
+                break
+    wins: dict[str, dict] = {}
+    for b, g in df.groupby("benchmark"):
+        gg = g.copy()
+        mlab = mlab_by_b.get(b, "")
+        if mlab in LOWER_BETTER:
+            rng = gg["score"].max() - gg["score"].min()
+            gg["score"] = (gg["score"].max() - gg["score"]) / rng if rng > 0 else 0.0
+        t = pairwise_tukeyhsd(gg["score"], gg["model"].astype(str))
+        means = gg.groupby("model")["score"].mean()
+        best = means.idxmax()
+        s = t.summary()
+        body = pd.DataFrame(s[1:], columns=[str(i) for i in s[0]])
+        # winner set: models not significantly below the best (harness'
+        # "win count" semantics: best + every model with reject==False vs best)
+        loser = set()
+        for _, row in body.iterrows():
+            g1, g2 = str(row["group1"]), str(row["group2"])
+            md, rej = float(row["meandiff"]), bool(row["reject"])
+            if rej:
+                if g1 == best and md < 0:
+                    loser.add(g2)
+                elif g2 == best and md > 0:
+                    loser.add(g1)
+        winner = {m for m in means.index if m not in loser}
+        wins[b] = winner
+    return wins, df
+
+
+def mace_sizes() -> dict:
+    import pandas as pd
+    df = pd.read_csv(AN / "cliffs" / "source_data.csv")
+    sizes = {}
+    for b in df["benchmark"].unique():
+        bench_df = pd.read_csv(
+            "https://raw.githubusercontent.com/molML/MoleculeACE/7e6de0bd2968c56589c580f2a397f01c531ede26/MoleculeACE/Data/benchmark_data/"
+            f"CHEMBL{b}.csv")
+        test_df = bench_df[bench_df["split"] == "test"]
+        sizes["CHEMBL" + b] = dict(
+            cliff=int((test_df["cliff_mol"] == 1).sum()),
+            noncliff=int((test_df["cliff_mol"] == 0).sum()))
+    return sizes
+
+
+def mace_winner_sets() -> tuple[dict, pd.DataFrame]:
+    df = pd.read_csv(AN / "cliffs" / "source_data.csv")
+    # subtask cliff/noncliff RMSE per seed; combine n-weighted like cell 9
+    sizes = mace_sizes()
+    per = df.groupby(["model", "benchmark", "subtask"])["score"].mean().reset_index()
+    rows = []
+    for (m, b), g in per.groupby(["model", "benchmark"]):
+        if sizes:
+            w = np.array([sizes.get("CHEMBL" + b, {}).get(s, 1.0) for s in g["subtask"]], float)
+        else:
+            w = np.ones(len(g))
+        rows.append({"model": m, "benchmark": b,
+                     "rmse": float(np.average(g["score"].values, weights=w))})
+    comb = pd.DataFrame(rows)
+    wins = {}
+    for b, g in comb.groupby("benchmark"):
+        best = g.loc[g["rmse"].idxmin(), "model"]
+        t = pairwise_tukeyhsd(g["rmse"], g["model"].astype(str))
+        s = t.summary()
+        body = pd.DataFrame(s[1:], columns=[str(i) for i in s[0]])
+        loser = set()
+        for _, row in body.iterrows():
+            g1, g2 = str(row["group1"]), str(row["group2"])
+            md, rej = float(row["meandiff"]), bool(row["reject"])
+            if rej:
+                if g1 == best and md > 0:
+                    loser.add(g2)
+                elif g2 == best and md < 0:
+                    loser.add(g1)
+        wins[b] = {m for m in g["model"] if m not in loser}
+    return wins, comb
+
+
+def wtl(wins: dict, me: str, others: list[str], n_total: int | None = None) -> None:
+    nb = n_total or len(wins)
+    for o in others:
+        w = t = l = 0
+        for b, ws in wins.items():
+            if o not in ws and me not in ws:
+                continue
+            if me in ws and o not in ws:
+                w += 1
+            elif me in ws and o in ws:
+                t += 1
+            elif o in ws and me not in ws:
+                l += 1
+        print(f"| {o} | {w} | {t} | {l} |")
+    print(f"\n{me} winner-set membership: "
+          f"{sum(1 for ws in wins.values() if me in ws)}/{nb}")
+
+
+def main() -> int:
+    print("== Polaris Tukey winner-set W/T/L ==")
+    wins, df = polaris_winner_sets()
+    wtls = ["CheMeleon", "RF_Morgan", "Chemprop", "RF", "minimol", "MolCLR"]
+    print("| vs | W | T | L |")
+    print("|---|---|---|---|")
+    wt = {}
+    for o in wtls:
+        w = t = l = 0
+        for b, ws in wins.items():
+            if o not in ws and "GraphTM" not in ws:
+                continue
+            if "GraphTM" in ws and o not in ws:
+                w += 1
+            elif "GraphTM" in ws and o in ws:
+                t += 1
+            elif o in ws and "GraphTM" not in ws:
+                l += 1
+        wt[o] = (w, t, l)
+        print(f"| {o} | {w} | {t} | {l} |")
+    print(f"GraphTM winner membership: {sum(1 for ws in wins.values() if 'GraphTM' in ws)}/{len(wins)}")
+
+    print("\n== MoleculeACE Tukey winner-set W/T/L (n-weighted RMSE) ==")
+    mwins, comb = mace_winner_sets()
+    print("| vs | W | T | L |")
+    print("|---|---|---|---|")
+    for o in ["CheMeleon", "RF_Morgan", "Chemprop", "minimol", "MolCLR", "fastprop"]:
+        w = t = l = 0
+        for b, ws in mwins.items():
+            if o not in ws and "GraphTM" not in ws:
+                continue
+            if "GraphTM" in ws and o not in ws:
+                w += 1
+            elif "GraphTM" in ws and o in ws:
+                t += 1
+            elif o in ws and "GraphTM" not in ws:
+                l += 1
+        print(f"| {o} | {w} | {t} | {l} |")
+    print(f"GraphTM winner membership: {sum(1 for ws in mwins.values() if 'GraphTM' in ws)}/{len(mwins)}")
+
+    print("\n== Nemenyi ranks (from notebooks) ==")
+    from scipy.stats import norm
+    for name, path in (("polaris", AN / "hsd" / "nemenyi_ranks.csv"),
+                       ("moleculeace", AN / "cliffs" / "nemenyi_ranks.csv")):
+        r = pd.read_csv(path)
+        r = r.sort_values("avg rank")
+        g = r[r["model"] == "GraphTM"].iloc[0]
+        k = len(r)
+        n_bench = (len(polaris_winner_sets()[0]) if name == "polaris"
+                   else len(mace_winner_sets()[0]))
+        cd = norm.ppf(1 - 0.025) * np.sqrt(k * (k + 1) / (6.0 * n_bench))
+        n_sig = int(((g["avg rank"] - r["avg rank"]).abs() > cd).sum() - 1)
+        n_sig_worse = int(((r["avg rank"] - g["avg rank"]) > cd).sum())
+        print(f"{name}: GraphTM avg rank {g['avg rank']:.2f} of {k} "
+              f"(position {int((r['avg rank'] < g['avg rank']).sum()) + 1}); "
+              f"CD={cd:.2f}; significantly worse than {n_sig_worse} models; "
+              f"significantly better than {n_sig - n_sig_worse} models")
+        print(r.to_string(index=False))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

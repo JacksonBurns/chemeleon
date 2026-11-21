@@ -275,8 +275,10 @@ class GraphTM:
     """Deep Tsetlin Machine over directed labelled hypervector graphs.
 
     Args:
-        n_clauses: number of clause Tsetlin automata (keep <= 1000 for
-            molecule-scale stability, see SETUP_REPORT.md).
+        n_clauses: number of clause Tsetlin automata. The IMA cap of the
+            reference implementation (<=1000, SETUP_REPORT.md 4.7) is fixed:
+            stress gates pass at 10,000 clauses x 3,360 graphs
+            (CAPACITY_REPORT.md). Paper scale is 10k-80k.
         T: voting threshold (also the regression vote scale).
         s: clause sparsity parameter; a scalar or a tuple with ``depth``
             entries (one per message-passing layer, layer 1 = surface).

@@ -30,10 +30,13 @@ Graph inputs to ``fit``/``predict`` may be given as (any mix):
   * lists of JSON-able graph dicts (``molecules_to_graph_json`` format),
   * lists of SMILES strings (encoded with ``molecule_graph``).
 
-Stability notes (see reference/SETUP_REPORT.md): keep number_of_clauses <=
-1000 for molecule-scale data; the fit loop launches ~8 kernels per graph
-(sample-by-sample, as upstream). The fit loop is NOT parallel across graphs -
-run exactly one GPU job at a time.
+Stability notes (see models/graph_tsetlin_machine/CAPACITY_REPORT.md): the
+intermittent CUDA illegal-memory-access of reference/SETUP_REPORT.md 4.7 is
+FIXED (curand state-pool guard + grid clamp + bounded select_clause_node
+local array + 64-bit offset casts). Clause counts scale to >= 10,000
+(20/20 + 5/5 + 5/5 stress gates, compute-sanitizer clean). The fit loop
+launches ~8 kernels per graph (sample-by-sample, as upstream) and is NOT
+parallel across graphs - run exactly one GPU job at a time.
 
 Usage::
 
