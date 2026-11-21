@@ -43,7 +43,8 @@ import hpopt  # noqa: E402
 hpopt.CLAUSES = [2000, 4000, 8000, 10000]
 hpopt.DEPTHS = [2, 3]
 hpopt.TS = [200, 500, 1000, 2000]
-hpopt.EPOCHS = [15, 25, 40]
+hpopt.EPOCHS = [15, 25]   # budget: 40-epoch trials at 10k clauses on 5.8k-graph
+                          # proxies exceed the 2h sweep window; 15/25 suffices
 hpopt.OUT_DIR = HERE / "output" / "hpopt2"
 hpopt.TRIALS_JSONL = hpopt.OUT_DIR / "trials.jsonl"
 
