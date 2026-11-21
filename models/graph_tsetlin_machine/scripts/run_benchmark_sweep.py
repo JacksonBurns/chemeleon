@@ -76,6 +76,19 @@ def done_cells(out_dir: Path, bset: str, impl: str, mode: str) -> set[tuple[str,
     return {(b, str(s)) for b, seeds in d.get("results", {}).items() for s in seeds}
 
 
+def merge_overrides(params_map: dict, task_type: str, defaults: dict,
+                    b: str) -> dict:
+    """Per-cell parameter resolution: CLI defaults < __default__ < family
+    key ('cls'/'reg') < exact benchmark name. Pure function (tested in
+    test_sweep_params.py)."""
+    merged = dict(defaults)
+    for src in (params_map.get("__default__"), params_map.get(task_type),
+                params_map.get(b)):
+        if src:
+            merged.update(src)
+    return merged
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--benchmark-set", required=True, choices=("polaris", "moleculeace"))
@@ -184,19 +197,14 @@ def main() -> int:
 
     def cell_cmd(b: str, seed: int, clauses: int) -> list[str]:
         """evaluate.py command for one cell, applying per-benchmark overrides."""
-        ov: dict = {}
-        ov.update(params_map.get("__default__") or {})
-        ov.update(params_map.get(types[b]) or {})          # family: cls / reg
-        ov.update(params_map.get(b) or {})                 # exact benchmark
-        merged = {
+        merged = merge_overrides(params_map, types[b], {
             "clauses": clauses, "depth": args.depth, "epochs": args.epochs,
             "features": args.features, "reg_mode": args.reg_mode,
             "T": args.T, "s": args.s, "s_norm": args.s_norm,
             "n_thresholds": args.n_thresholds,
             "hypervector_size": args.hypervector_size,
             "max_included_literals": args.max_included_literals,
-        }
-        merged.update(ov)
+        }, b)
         cmd = base_cmd + [
             "--depth", str(merged["depth"]),
             "--epochs", str(merged["epochs"]),

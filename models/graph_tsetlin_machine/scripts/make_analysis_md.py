@@ -35,6 +35,18 @@ from pathlib import Path
 import pandas as pd
 
 
+def _finite(v) -> bool:
+    try:
+        return v is not None and float(v) == float(v) and abs(float(v)) != float("inf")
+    except (TypeError, ValueError):
+        return False
+
+
+def _lit(v) -> str:
+    """literal_eval-parseable float literal (NaN -> float('nan'))."""
+    return repr(float(v)) if _finite(v) else "float('nan')"
+
+
 def load_eval_runs(sweep_dir: Path) -> dict[int, dict[str, dict]]:
     """seed -> benchmark -> per-seed JSON row."""
     out: dict[int, dict[str, dict]] = defaultdict(dict)
@@ -118,12 +130,25 @@ def main() -> int:
                 continue
             if setname == "polaris":
                 v = float(agg["results"][b][str(seed)])
+                if not _finite(v):
+                    # ast.literal_eval (the notebook parser) cannot represent
+                    # NaN: omit from the summary dict + warn (honest gap)
+                    print(f"WARN {b} seed={seed}: main metric is "
+                          f"non-finite ({v}) — omitted from results_dict")
+                    continue
                 items.append(f'    "{b}": {v!r},')
             else:
                 m = runs[seed][b]["metrics"]
+                cl, nc = m.get("cliff_rmse"), m.get("noncliff_rmse")
+                if cl is None or nc is None or not (
+                        _finite(cl) and _finite(nc)):
+                    print(f"WARN {b} seed={seed}: cliff/noncliff rmse missing "
+                          "in per-seed json (pre-cliff-metric sweep?) — "
+                          "skipped from summary dict")
+                    continue
                 items.append(f'    "{b}": {{\n'
-                             f'        "cliff": {m["cliff_rmse"]!r},\n'
-                             f'        "noncliff": {m["noncliff_rmse"]!r}\n'
+                             f'        "cliff": {float(cl)!r},\n'
+                             f'        "noncliff": {float(nc)!r}\n'
                              f'    }},')
         lines.extend(items)
         lines.append("}\n```")
