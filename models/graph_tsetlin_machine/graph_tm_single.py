@@ -1507,7 +1507,16 @@ class GraphTM:
                     "access.", stacklevel=2)
                 grid = (max_blocks,) + grid[1:]
             return grid
-        return (min(16 * sms, max_blocks), 1, 1)
+        # Auto: cover the largest stride-loop domain - the clause x node-chunk
+        # loops in calculate_messages / calculate_messages_conditional - with
+        # one thread per work item, capped at the RNG-state pool. (Launching
+        # more threads than work items wastes state slots and launch time.)
+        node_chunks = (int(self.max_number_of_graph_nodes) + 31) // 32
+        domain = max(self.number_of_clauses * node_chunks,
+                     self.number_of_clauses,
+                     self.number_of_outputs * self.number_of_clauses)
+        blocks = min(max(16, -(-domain // int(self.block[0]))), max_blocks)
+        return (blocks, 1, 1)
 
     def _init(self, graphs):
         """Compute dimensions, compile kernels, allocate GPU memory."""
@@ -1597,6 +1606,10 @@ class GraphTM:
             self.s_norm,
             self._nstate,
         )
+        # per-instance compiled module parameters (SourceModule is created
+        # fresh per GraphTM: a CLAUSES change always re-JITs - asserted in
+        # test_capacity_stress.test_gpu_module_rejit_on_clauses_change)
+        self._kernel_parameters = parameters
         grid = self._resolve_grid()
         self.grid = grid
         block = tuple(self.block)
