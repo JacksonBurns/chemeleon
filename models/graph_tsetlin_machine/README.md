@@ -115,8 +115,10 @@ and published RF/CheMeleon comparison columns:
 `output/benchmark_polaris/results.md`, `output/benchmark_moleculeace/results.md`.
 Ledger: `output/ledger/runs.jsonl` (sources `evaluate_single:polaris_eval`,
 `evaluate_single:moleculeace_eval`, `..._meanbase*`, `..._shuffled*`).
-Headlines: dilis ROC-AUC 0.73 ± 0.07; pkis2-ret 0.82 ± 0.04; lipo MAE
+Headlines: DILI ROC-AUC 0.73 ± 0.07; pkis2-ret 0.82 ± 0.04; lipo MAE
 0.949 ± 0.004 (< 0.992 mean-constant); CHEMBL2835 MAE 0.387 (baseline 0.738);
-CHEMBL1862 MAE 0.870 (baseline 1.246). On MoleculeACE the TM beats RF-Morgan
-RMSE on 1/12 tasks (2835) — the graph head is at parity on small/cliff-poor
-tasks, weaker on the broad activity panels.
+CHEMBL1862 MAE 0.870 (baseline 1.246). Honest placement: the TM beats the
+mean-of-train constant on MAE on 11/12 MoleculeACE tasks, but its RMSE
+(0.99-1.39) is above published RF-Morgan (0.39-0.80) on all 12 — the graph
+head carries real signal (Spearman 0.3-0.7 on most tasks) yet is not
+competitive with fingerprint RF on the activity panels.
