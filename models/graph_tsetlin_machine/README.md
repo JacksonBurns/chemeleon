@@ -82,13 +82,41 @@ on noisy votes LOSES to the constant predictor).
 ## Runs
 
 ```bash
-# classification (polaris set)
+# full benchmark sweep (crash-resilient: one subprocess per benchmark x seed,
+# retry at 500 clauses, resumable; classification first, then regression)
+python scripts/run_benchmark_sweep.py --benchmark-set polaris \
+    --out-dir output/benchmark_polaris --seeds 42 117 709 1701 9001 \
+    --impl single --clauses 1000 --depth 2 --epochs 25 --features rich --reg-mode rtm
+python scripts/run_benchmark_sweep.py --benchmark-set moleculeace \
+    --out-dir output/benchmark_moleculeace --seeds 42 117 709 1701 9001 \
+    --impl single --clauses 1000 --depth 2 --epochs 25 --features rich --reg-mode rtm
+# control passes (constant-mean baseline + shuffled-label), then summary:
+bash scripts/run_control_passes.sh
+python scripts/summarize_benchmarks.py output/benchmark_polaris --benchmark-set polaris
+python scripts/summarize_benchmarks.py output/benchmark_moleculeace --benchmark-set moleculeace
+python scripts/verify_sweep.py output/benchmark_polaris polaris polaris_eval
+
+# single runs (legacy direct driver)
 BENCHMARK_SET=polaris conda run -n graph-tm python evaluate.py output/final \
     --impl single --clauses 500 --epochs 25 --seeds 42 117 709 1701 9001
-# regression (single impl only) — defaults: --reg-mode rtm --features rich
 BENCHMARK_SET=polaris conda run -n graph-tm python evaluate.py output/reg \
     --impl single --benchmarks tdcommons/lipophilicity-astrazeneca
 # controls: --mean-baseline (constant predictor) / --shuffle-labels (control)
 # tests (CPU-only subset)
 conda run -n graph-tm python -m pytest models/graph_tsetlin_machine -q -m "not gpu"
 ```
+
+## Full sweep (2026-11-21, 5 repo-convention seeds, `--impl single`, clauses=1000 depth=2 epochs=25 features=rich reg-mode=rtm)
+
+Both sets complete with zero failures: polaris 25 benchmarks x 5 seeds
+(125/125 cells, 38.8 min), moleculeace 12 x 5 (60/60, 18.6 min) on the
+Quadro RTX 6000. Full tables with constant-baseline / shuffled-label controls
+and published RF/CheMeleon comparison columns:
+`output/benchmark_polaris/results.md`, `output/benchmark_moleculeace/results.md`.
+Ledger: `output/ledger/runs.jsonl` (sources `evaluate_single:polaris_eval`,
+`evaluate_single:moleculeace_eval`, `..._meanbase*`, `..._shuffled*`).
+Headlines: dilis ROC-AUC 0.73 ± 0.07; pkis2-ret 0.82 ± 0.04; lipo MAE
+0.949 ± 0.004 (< 0.992 mean-constant); CHEMBL2835 MAE 0.387 (baseline 0.738);
+CHEMBL1862 MAE 0.870 (baseline 1.246). On MoleculeACE the TM beats RF-Morgan
+RMSE on 1/12 tasks (2835) — the graph head is at parity on small/cliff-poor
+tasks, weaker on the broad activity panels.
