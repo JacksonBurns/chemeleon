@@ -36,6 +36,7 @@ REG_KEYS = PARAM_KEYS + ("n_thresholds", "reg_mode")
 
 
 def clean(cfg: dict, reg: bool) -> dict:
+    cfg = cfg or {}
     keys = REG_KEYS if reg else PARAM_KEYS
     out = {k: cfg[k] for k in keys if cfg.get(k) is not None}
     if reg:
