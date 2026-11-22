@@ -149,13 +149,19 @@ documented at 2000 x 2000 (SETUP_REPORT 4.7).
 
 ## 4. Scale capacity + throughput
 
-| clauses | depth | graphs/s (lipo 3360, 25 ep) | VRAM peak | status |
+| clauses | depth | graphs/s (lipo 3360) | VRAM peak (in-run) | status |
 |---|---|---|---|---|
-| 1,000 | 2 | ~2,700 | <1 GB | (pre-fix baseline, stable) |
-| 2,000 | 2 | ~2,450 | 1.2 GB | 20/20 gate G1 |
-| 4,000 | 2 | TBD | TBD | gate G3 |
-| 10,000 | 2 | TBD (~1,650 measured pre-gate) | 1.35 GB measured | gate G2 |
-| 2,000 | 3 | TBD | TBD | gate G5 |
+| 1,000 | 2 | 1,456 (5 ep) / ~2,700 (25 ep) | 1,343 MiB | (pre-fix baseline, stable) |
+| 2,000 | 2 | 2,441-2,462 (25 ep) | 1,345 MiB | 20/20 gate G1 |
+| 4,000 | 2 | 2,453-2,460 (25 ep) | 1,345 MiB | 5/5 gate G3 |
+| 8,000 | 2 | 1,279 (5 ep) | 1,349 MiB | probe |
+| 10,000 | 2 | 1,157 (5 ep) / 1,654-1,667 (25 ep) | 1,353 MiB | 5/5 gate G2 |
+| 10,000 | 3 | 863 (5 ep) | 1,359 MiB | probe |
+| 2,000 | 3 | 1,670-1,690 (25 ep) | ~1.36 GB | 5/5 gate G5 |
+| 2,000 reg (K=16) | 2 | 2,363-2,540 (25 ep) | 1,345 MiB | 5/5 gate G4 |
+
+(In-run peaks from `scripts/dev_vram_probe.py` -> `output/stress/vram_probe.jsonl`;
+the 5-epoch graphs/s numbers under-report steady state — JIT amortization.)
 
 VRAM at 10k clauses is dominated by clause TA state
 (CLAUSES x LA_CHUNKS x STATE_BITS x 4 B ≈ 10,000 x 16 x 8 x 4 = 5 MB — tiny)
