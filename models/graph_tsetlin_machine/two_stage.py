@@ -299,8 +299,15 @@ class TM2Head:
             return self.tm_.predict(Xu)
         tr = self.tm_.transform(Xu, inverted=False)
         nc, ncls = self.tm_.number_of_clauses, self.tm_.number_of_classes
-        firing = tr.reshape(Xu.shape[0], ncls, nc).sum(axis=2).astype(float)
-        return firing[:, 1] - firing[:, 0]
+        firing = tr.reshape(Xu.shape[0], ncls, nc)
+        # signed clause weights per class (get_state: (weights, ta) list);
+        # the TM vote of class i = sum of weights over FIRING clauses.
+        state = self.tm_.get_state()
+        votes = np.zeros((Xu.shape[0], ncls))
+        for i in range(ncls):
+            w = state[i][0].astype(np.int32)
+            votes[:, i] = (firing[:, i, :] * w[None, :]).sum(axis=1)
+        return votes[:, 1] - votes[:, 0]
 
     def predict(self, X):
         return self.tm_.predict(
