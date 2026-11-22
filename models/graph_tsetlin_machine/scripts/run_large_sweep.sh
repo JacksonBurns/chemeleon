@@ -8,14 +8,17 @@
 # <=10 min/cell budget; cap epochs in the params yaml if needed.
 set -u
 cd "$(dirname "$0")/.."
+# conda on PATH for run_benchmark_sweep.py's `conda run` subprocesses
+export PATH=/home/jackson/miniforge3/bin:$PATH
 SWEEP=scripts/run_benchmark_sweep.py
+PY=/home/jackson/miniforge3/envs/graph-tm/bin/python
 ENV=graph-tm
 SEEDS="42 117 709 1701 9001"
 PARAMS=output/tuned_params_large.yaml
 PARAMS_M=output/tuned_params_large_moleculeace.yaml
 
 echo "=== 1/6 polaris eval (large tuned per-family params, 28x5) ==="
-conda run -n $ENV python3 $SWEEP --benchmark-set polaris \
+$PY $SWEEP --benchmark-set polaris \
   --out-dir output/benchmark_polaris_large \
   --params-yaml $PARAMS \
   --seeds $SEEDS --impl single --clauses 2000 --retry-clauses 1000 \
@@ -23,7 +26,7 @@ conda run -n $ENV python3 $SWEEP --benchmark-set polaris \
   --mode eval --tag polaris_large_eval
 
 echo "=== 2/6 moleculeace eval (large tuned, 30x5) ==="
-conda run -n $ENV python3 $SWEEP --benchmark-set moleculeace \
+$PY $SWEEP --benchmark-set moleculeace \
   --out-dir output/benchmark_moleculeace_large \
   --params-yaml $PARAMS_M \
   --seeds $SEEDS --impl single --clauses 2000 --retry-clauses 1000 \
@@ -31,7 +34,7 @@ conda run -n $ENV python3 $SWEEP --benchmark-set moleculeace \
   --mode eval --tag molace_large_eval
 
 echo "=== 3/6 polaris mean/median-constant baselines (regression only) ==="
-conda run -n $ENV python3 $SWEEP --benchmark-set polaris \
+$PY $SWEEP --benchmark-set polaris \
   --out-dir output/benchmark_polaris_large --seeds $SEEDS \
   --mode mean-baseline --tag polaris_large_meanbase \
   --benchmarks polaris/pkis2-ret-wt-reg-v2 polaris/pkis2-kit-wt-reg-v2 \
@@ -43,25 +46,25 @@ conda run -n $ENV python3 $SWEEP --benchmark-set polaris \
     tdcommons/caco2-wang tdcommons/ld50-zhu
 
 echo "=== 4/6 moleculeace mean/median-constant baselines ==="
-conda run -n $ENV python3 $SWEEP --benchmark-set moleculeace \
+$PY $SWEEP --benchmark-set moleculeace \
   --out-dir output/benchmark_moleculeace_large --seeds $SEEDS \
   --mode mean-baseline --tag molace_large_meanbase
 
 echo "=== 5/6 shuffled-label control polaris (seed 42; prior-sweep budget policy) ==="
-conda run -n $ENV python3 $SWEEP --benchmark-set polaris \
+$PY $SWEEP --benchmark-set polaris \
   --out-dir output/benchmark_polaris_large --seeds 42 \
   --params-yaml $PARAMS \
   --mode shuffled --clauses 2000 --timeout 1200 --tag polaris_large_shuffled42
 
 echo "=== 6/6 shuffled-label control moleculeace (all 5 seeds) ==="
-conda run -n $ENV python3 $SWEEP --benchmark-set moleculeace \
+$PY $SWEEP --benchmark-set moleculeace \
   --out-dir output/benchmark_moleculeace_large --seeds $SEEDS \
   --params-yaml $PARAMS_M \
   --mode shuffled --clauses 2000 --timeout 1200 --tag molace_large_shuffled
 
 echo "=== VERIFY + SUMMARIZE ==="
-conda run -n $ENV python3 scripts/verify_sweep.py output/benchmark_polaris_large polaris polaris_large_eval
-conda run -n $ENV python3 scripts/verify_sweep.py output/benchmark_moleculeace_large moleculeace molace_large_eval
-conda run -n $ENV python3 scripts/summarize_benchmarks.py output/benchmark_polaris_large --benchmark-set polaris
-conda run -n $ENV python3 scripts/summarize_benchmarks.py output/benchmark_moleculeace_large --benchmark-set moleculeace
+$PY scripts/verify_sweep.py output/benchmark_polaris_large polaris polaris_large_eval
+$PY scripts/verify_sweep.py output/benchmark_moleculeace_large moleculeace molace_large_eval
+$PY scripts/summarize_benchmarks.py output/benchmark_polaris_large --benchmark-set polaris
+$PY scripts/summarize_benchmarks.py output/benchmark_moleculeace_large --benchmark-set moleculeace
 echo "=== LARGE SWEEP DRIVER DONE ==="
