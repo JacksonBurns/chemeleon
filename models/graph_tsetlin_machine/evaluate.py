@@ -21,8 +21,10 @@ Two implementations, selected with ``--impl``:
 
 Hyperparameters: paper-scale settings are huge (10k-80k clauses); we start at
 a molecule-sized default (500 clauses, depth 2) and expose all of them as CLI
-flags for sweeps. Keep --clauses <= 1000: intermittent illegal-memory-access
-at ~2000 clauses x 2000 graphs (SETUP_REPORT.md 4.7).
+flags for sweeps. Clause scale: the intermittent illegal-memory-access of
+SETUP_REPORT.md 4.7 (capped runs at <=1000 clauses) is FIXED - stress gates
+pass at 10,000 clauses x 3,360 graphs with compute-sanitizer clean
+(models/graph_tsetlin_machine/CAPACITY_REPORT.md).
 """
 
 import argparse
