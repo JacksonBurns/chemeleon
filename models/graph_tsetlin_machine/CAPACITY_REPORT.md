@@ -129,8 +129,11 @@ observed **1,353 MiB at 10,000 clauses x 3,360 graphs** on 24 GB).
 | G5 | 2000 clauses depth 3, 25 ep cls | 5 | **0** (5/5) | 1,162 MiB | 1,670-1,690 graphs/s |
 | G6 | memcheck 2000 clauses cls (full 25-ep run) | 1 | **0** | — | `ERROR SUMMARY: 0 errors`, `grep -c Invalid` = 0 (`g6_sanitizer.log`) |
 | G7 | memcheck 2000 clauses reg rtm (K=16, full 25-ep run) | 1 | **0** | — | `ERROR SUMMARY: 0 errors` (`g7_sanitizer_reg.log`) |
+| G8 | memcheck outlier-node predict repro (train max 7 nodes, test 80) | 1 | **0** | — | `ERROR SUMMARY: 0 errors` (`g8_sanitizer_outlier.log`) |
+| G9 | memcheck **10000 clauses** cls (full 25-ep run) | 1 | **0** | — | `ERROR SUMMARY: 0 errors`; 25 epochs 2844 s = 29.5 graphs/s under memcheck (`g9_sanitizer_10000.log`) |
 
-Gate totals: 42 result lines, **0 nonzero rc** (`grep -c 'rc=[^0]'` = 0).
+Gate totals: 42 + 2 result lines, **0 nonzero rc** (`grep -c 'rc=[^0]'` = 0);
+4 sanitizer passes (G6-G9), 0 memcheck errors each.
 
 Sanitizer note: the system `compute-sanitizer` (CUDA 12.0, Ubuntu
 nvidia-cuda-toolkit) fails to inject (`Unable to find injection library

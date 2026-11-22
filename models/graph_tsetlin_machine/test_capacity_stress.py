@@ -45,11 +45,14 @@ def _chains(n=60, seed=3):
     pool = []
     for c in range(1, 10):
         for o in range(0, 4):
-            smi = "C" * c + "O" * o
-            pool.append(smi)
+            for nc in range(1, 4):  # add N atoms for pool size 108
+                smi = "C" * c + "N" * nc + "O" * o
+                pool.append(smi)
     rng.shuffle(pool)
     smi = np.array(pool[:n])
-    y = np.array([len(s) for s in smi], dtype=np.float64) + rng.normal(size=n) * 0.3
+    from rdkit import Chem
+    from rdkit.Chem import Descriptors
+    y = np.array([Descriptors.MolWt(Chem.MolFromSmiles(s)) for s in smi])
     return smi, y
 
 

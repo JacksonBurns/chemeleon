@@ -1,6 +1,6 @@
 # GraphTM Statistical Comparison Digest
 
-Regenerated: 2026-11-22 00:14:38.880771 from the **LARGE sweep** (post-IMA-fix, clause scale 2,000-10,000; `output/benchmark_polaris_large/`, `output/benchmark_moleculeace_large/`, commit 2a2a50e). IMA fix + stress gates: [`models/graph_tsetlin_machine/CAPACITY_REPORT.md`](../models/graph_tsetlin_machine/CAPACITY_REPORT.md). Hyperparameters: `hpopt_best_large.yaml` (hpopt2, 96 trials, internal 80/20 protocol).
+Regenerated: 2026-11-22 00:30:18.495229 from the **LARGE sweep** (post-IMA-fix, clause scale 2,000-10,000; `output/benchmark_polaris_large/`, `output/benchmark_moleculeace_large/`, commit 2a2a50e). IMA fix + stress gates: [`models/graph_tsetlin_machine/CAPACITY_REPORT.md`](../models/graph_tsetlin_machine/CAPACITY_REPORT.md). Hyperparameters: `hpopt_best_large.yaml` (hpopt2, 96 trials, internal 80/20 protocol).
 
 Executed via `analysis/hsd.ipynb` + `analysis/cliffs.ipynb` (nbconvert, graph-tm kernel); all figures in `analysis/hsd/` and `analysis/cliffs/` include GraphTM at its large-sweep scores. The previous tuned/untuned tables are superseded (kept in git history).
 
@@ -68,14 +68,14 @@ GraphTM winner-set membership: 0/28.
 
 | vs | W | T | L |
 |---|---|---|---|
-| CheMeleon | 0 | 30 | 0 |
-| RF_Morgan | 0 | 30 | 0 |
-| Chemprop | 0 | 30 | 0 |
-| minimol | 0 | 30 | 0 |
-| fastprop | 0 | 30 | 0 |
-| MolCLR | 0 | 30 | 0 |
+| CheMeleon | 0 | 0 | 28 |
+| RF_Morgan | 0 | 0 | 18 |
+| Chemprop | 0 | 0 | 0 |
+| minimol | 0 | 0 | 15 |
+| fastprop | 0 | 0 | 7 |
+| MolCLR | 0 | 0 | 0 |
 
-GraphTM winner-set membership: 30/30.
+GraphTM winner-set membership: 0/30.
 
 ## Headline metrics (mean ± std over 5 seeds)
 

@@ -52,3 +52,12 @@ g7_sanitizer rc=0
 GATE DONE
 [watch] analysis chain done
 g8 rc=0 ========= ERROR SUMMARY: 0 errors
+g9 rc=0 ========= ERROR SUMMARY: 0 errors
+GATE2 DONE
+pytest_capacity rc=1
+FAILED test_capacity_stress.py::test_gpu_10000_clause_fit_scales - ValueError...
+1 failed, 8 passed in 12.43s
+pytest_full rc=1
+FAILED test_capacity_stress.py::test_gpu_10000_clause_fit_scales - ValueError...
+1 failed, 53 passed in 12.45s
+ALL DONE
