@@ -1,335 +1,336 @@
 # Graph Tsetlin Machine Results (single impl)
-timestamp: 2026-11-21T14:13:47.954106
+timestamp: 2026-11-21T23:57:55.222963
+provenance: LARGE sweep (post-IMA-fix scale search), output/benchmark_moleculeace_large, hpopt_best_large.yaml family bests, commit d7dbdb9
 ## Random Seed 42
 
 ### `CHEMBL1862_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.118847 |
-| noncliff test rmse | 1.210186 |
-| cliff test rmse    | 0.976402 |
-| overall test mae   | 0.888556 |
-| spearman           | 0.648707 |
+| overall test rmse  | 1.156370 |
+| noncliff test rmse | 1.276579 |
+| cliff test rmse    | 0.962742 |
+| overall test mae   | 0.918000 |
+| spearman           | 0.662440 |
 
 
 ### `CHEMBL1871_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 0.868227 |
-| noncliff test rmse | 0.736744 |
-| cliff test rmse    | 1.194346 |
-| overall test mae   | 0.697444 |
-| spearman           | 0.608367 |
+| overall test rmse  | 0.952078 |
+| noncliff test rmse | 0.838970 |
+| cliff test rmse    | 1.245864 |
+| overall test mae   | 0.782006 |
+| spearman           | 0.466778 |
 
 
 ### `CHEMBL2034_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 0.892032 |
-| noncliff test rmse | 0.876313 |
-| cliff test rmse    | 0.921508 |
-| overall test mae   | 0.698680 |
-| spearman           | 0.435348 |
+| overall test rmse  | 0.926117 |
+| noncliff test rmse | 0.949793 |
+| cliff test rmse    | 0.878796 |
+| overall test mae   | 0.731748 |
+| spearman           | 0.429060 |
 
 
 ### `CHEMBL2047_EC50`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 0.918115 |
-| noncliff test rmse | 0.926948 |
-| cliff test rmse    | 0.904164 |
-| overall test mae   | 0.749214 |
-| spearman           | 0.359786 |
+| overall test rmse  | 0.957316 |
+| noncliff test rmse | 1.001930 |
+| cliff test rmse    | 0.883231 |
+| overall test mae   | 0.769443 |
+| spearman           | 0.197044 |
 
 
 ### `CHEMBL204_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.352906 |
-| noncliff test rmse | 1.293369 |
-| cliff test rmse    | 1.438344 |
-| overall test mae   | 1.106174 |
-| spearman           | 0.464490 |
+| overall test rmse  | 1.410954 |
+| noncliff test rmse | 1.337192 |
+| cliff test rmse    | 1.515791 |
+| overall test mae   | 1.153702 |
+| spearman           | 0.373509 |
 
 
 ### `CHEMBL2147_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.301971 |
-| noncliff test rmse | 1.325745 |
-| cliff test rmse    | 1.264622 |
-| overall test mae   | 1.068136 |
-| spearman           | 0.735172 |
+| overall test rmse  | 1.306807 |
+| noncliff test rmse | 1.352396 |
+| cliff test rmse    | 1.233579 |
+| overall test mae   | 1.074237 |
+| spearman           | 0.733347 |
 
 
 ### `CHEMBL214_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.069815 |
-| noncliff test rmse | 1.065544 |
-| cliff test rmse    | 1.077114 |
-| overall test mae   | 0.870904 |
-| spearman           | 0.325888 |
+| overall test rmse  | 1.130336 |
+| noncliff test rmse | 1.111221 |
+| cliff test rmse    | 1.162450 |
+| overall test mae   | 0.925907 |
+| spearman           | 0.137191 |
 
 
 ### `CHEMBL218_EC50`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.049673 |
-| noncliff test rmse | 1.052238 |
-| cliff test rmse    | 1.045204 |
-| overall test mae   | 0.846029 |
-| spearman           | 0.182918 |
+| overall test rmse  | 1.054653 |
+| noncliff test rmse | 1.052879 |
+| cliff test rmse    | 1.057729 |
+| overall test mae   | 0.870166 |
+| spearman           | 0.034884 |
 
 
 ### `CHEMBL219_Ki`
 
-| metric             |    value |
-|:-------------------|---------:|
-| overall test rmse  | 1.088082 |
-| noncliff test rmse | 1.089116 |
-| cliff test rmse    | 1.086502 |
-| overall test mae   | 0.876709 |
-| spearman           | 0.029853 |
+| metric             |      value |
+|:-------------------|-----------:|
+| overall test rmse  |   1.079906 |
+| noncliff test rmse |   1.085574 |
+| cliff test rmse    |   1.071193 |
+| overall test mae   |   0.875549 |
+| spearman           | nan        |
 
 
 ### `CHEMBL228_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.138917 |
-| noncliff test rmse | 1.100483 |
-| cliff test rmse    | 1.201184 |
-| overall test mae   | 0.929517 |
-| spearman           | 0.293471 |
+| overall test rmse  | 1.144641 |
+| noncliff test rmse | 1.175187 |
+| cliff test rmse    | 1.090982 |
+| overall test mae   | 0.946653 |
+| spearman           | 0.284043 |
 
 
 ### `CHEMBL231_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.161160 |
-| noncliff test rmse | 1.157113 |
-| cliff test rmse    | 1.173635 |
-| overall test mae   | 0.967757 |
-| spearman           | 0.438024 |
+| overall test rmse  | 1.232404 |
+| noncliff test rmse | 1.252901 |
+| cliff test rmse    | 1.166486 |
+| overall test mae   | 1.048161 |
+| spearman           | 0.355096 |
 
 
 ### `CHEMBL233_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.119882 |
-| noncliff test rmse | 1.073985 |
-| cliff test rmse    | 1.182528 |
-| overall test mae   | 0.899414 |
-| spearman           | 0.527496 |
+| overall test rmse  | 1.237124 |
+| noncliff test rmse | 1.220835 |
+| cliff test rmse    | 1.260089 |
+| overall test mae   | 1.010495 |
+| spearman           | 0.334582 |
 
 
 ### `CHEMBL234_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.004568 |
-| noncliff test rmse | 1.057330 |
-| cliff test rmse    | 0.932067 |
-| overall test mae   | 0.803739 |
-| spearman           | 0.464623 |
+| overall test rmse  | 1.046172 |
+| noncliff test rmse | 1.110016 |
+| cliff test rmse    | 0.957502 |
+| overall test mae   | 0.845356 |
+| spearman           | 0.377007 |
 
 
 ### `CHEMBL235_EC50`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.008165 |
-| noncliff test rmse | 0.889332 |
-| cliff test rmse    | 1.178485 |
-| overall test mae   | 0.802733 |
-| spearman           | 0.408374 |
+| overall test rmse  | 1.061948 |
+| noncliff test rmse | 0.949662 |
+| cliff test rmse    | 1.225075 |
+| overall test mae   | 0.845887 |
+| spearman           | 0.255020 |
 
 
 ### `CHEMBL236_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.139239 |
-| noncliff test rmse | 1.102221 |
-| cliff test rmse    | 1.194488 |
-| overall test mae   | 0.919365 |
-| spearman           | 0.521209 |
+| overall test rmse  | 1.325529 |
+| noncliff test rmse | 1.325753 |
+| cliff test rmse    | 1.325181 |
+| overall test mae   | 1.086424 |
+| spearman           | 0.192432 |
 
 
 ### `CHEMBL237_EC50`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.221530 |
-| noncliff test rmse | 1.273242 |
-| cliff test rmse    | 1.160831 |
-| overall test mae   | 1.031789 |
-| spearman           | 0.532378 |
+| overall test rmse  | 1.272788 |
+| noncliff test rmse | 1.338515 |
+| cliff test rmse    | 1.194826 |
+| overall test mae   | 1.053991 |
+| spearman           | 0.487525 |
 
 
 ### `CHEMBL237_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.140873 |
-| noncliff test rmse | 1.081650 |
-| cliff test rmse    | 1.215761 |
-| overall test mae   | 0.911321 |
-| spearman           | 0.544527 |
+| overall test rmse  | 1.229070 |
+| noncliff test rmse | 1.140327 |
+| cliff test rmse    | 1.338858 |
+| overall test mae   | 0.964956 |
+| spearman           | 0.479212 |
 
 
 ### `CHEMBL238_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 0.998332 |
-| noncliff test rmse | 0.981717 |
-| cliff test rmse    | 1.044594 |
-| overall test mae   | 0.814813 |
-| spearman           | 0.535844 |
+| overall test rmse  | 1.105166 |
+| noncliff test rmse | 1.091893 |
+| cliff test rmse    | 1.142438 |
+| overall test mae   | 0.936433 |
+| spearman           | 0.324749 |
 
 
 ### `CHEMBL239_EC50`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 0.984202 |
-| noncliff test rmse | 0.895882 |
-| cliff test rmse    | 1.100569 |
-| overall test mae   | 0.788404 |
-| spearman           | 0.466244 |
+| overall test rmse  | 1.068063 |
+| noncliff test rmse | 0.974541 |
+| cliff test rmse    | 1.191574 |
+| overall test mae   | 0.857141 |
+| spearman           | 0.250063 |
 
 
 ### `CHEMBL244_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.356121 |
-| noncliff test rmse | 1.385404 |
-| cliff test rmse    | 1.323222 |
-| overall test mae   | 1.118766 |
-| spearman           | 0.559636 |
+| overall test rmse  | 1.404051 |
+| noncliff test rmse | 1.399201 |
+| cliff test rmse    | 1.409357 |
+| overall test mae   | 1.159415 |
+| spearman           | 0.493757 |
 
 
 ### `CHEMBL262_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.077442 |
-| noncliff test rmse | 1.079746 |
-| cliff test rmse    | 1.067230 |
-| overall test mae   | 0.902745 |
-| spearman           | 0.196881 |
+| overall test rmse  | 1.106976 |
+| noncliff test rmse | 1.094759 |
+| cliff test rmse    | 1.159276 |
+| overall test mae   | 0.909035 |
+| spearman           | 0.132219 |
 
 
 ### `CHEMBL264_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.023460 |
-| noncliff test rmse | 1.012741 |
-| cliff test rmse    | 1.038297 |
-| overall test mae   | 0.820584 |
-| spearman           | 0.376165 |
+| overall test rmse  | 1.060373 |
+| noncliff test rmse | 1.081879 |
+| cliff test rmse    | 1.029473 |
+| overall test mae   | 0.859365 |
+| spearman           | 0.237950 |
 
 
 ### `CHEMBL2835_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 0.579451 |
-| noncliff test rmse | 0.537602 |
-| cliff test rmse    | 0.861457 |
-| overall test mae   | 0.390208 |
-| spearman           | 0.690841 |
+| overall test rmse  | 0.586000 |
+| noncliff test rmse | 0.554251 |
+| cliff test rmse    | 0.811216 |
+| overall test mae   | 0.392053 |
+| spearman           | 0.657244 |
 
 
 ### `CHEMBL287_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.046617 |
-| noncliff test rmse | 0.995488 |
-| cliff test rmse    | 1.123232 |
-| overall test mae   | 0.851025 |
-| spearman           | 0.057020 |
+| overall test rmse  | 1.051875 |
+| noncliff test rmse | 1.002872 |
+| cliff test rmse    | 1.125503 |
+| overall test mae   | 0.850188 |
+| spearman           | 0.041950 |
 
 
 ### `CHEMBL2971_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 0.994665 |
-| noncliff test rmse | 0.991139 |
-| cliff test rmse    | 1.011402 |
-| overall test mae   | 0.764328 |
-| spearman           | 0.676213 |
+| overall test rmse  | 1.040528 |
+| noncliff test rmse | 1.027957 |
+| cliff test rmse    | 1.098798 |
+| overall test mae   | 0.784949 |
+| spearman           | 0.664563 |
 
 
 ### `CHEMBL3979_EC50`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 0.969713 |
-| noncliff test rmse | 1.005368 |
-| cliff test rmse    | 0.917307 |
-| overall test mae   | 0.807101 |
-| spearman           | 0.504423 |
+| overall test rmse  | 1.054524 |
+| noncliff test rmse | 1.091866 |
+| cliff test rmse    | 0.999734 |
+| overall test mae   | 0.892546 |
+| spearman           | 0.371164 |
 
 
 ### `CHEMBL4005_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 0.896819 |
-| noncliff test rmse | 0.853109 |
-| cliff test rmse    | 0.953964 |
-| overall test mae   | 0.714667 |
-| spearman           | 0.572324 |
+| overall test rmse  | 0.927418 |
+| noncliff test rmse | 0.851984 |
+| cliff test rmse    | 1.022597 |
+| overall test mae   | 0.761112 |
+| spearman           | 0.532833 |
 
 
 ### `CHEMBL4203_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.048020 |
-| noncliff test rmse | 1.036912 |
-| cliff test rmse    | 1.157857 |
-| overall test mae   | 0.825148 |
-| spearman           | 0.198362 |
+| overall test rmse  | 1.061213 |
+| noncliff test rmse | 1.053130 |
+| cliff test rmse    | 1.142350 |
+| overall test mae   | 0.857615 |
+| spearman           | 0.150012 |
 
 
 ### `CHEMBL4616_EC50`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 0.890684 |
-| noncliff test rmse | 0.978983 |
-| cliff test rmse    | 0.802532 |
-| overall test mae   | 0.729558 |
-| spearman           | 0.284127 |
+| overall test rmse  | 0.931402 |
+| noncliff test rmse | 0.979347 |
+| cliff test rmse    | 0.885824 |
+| overall test mae   | 0.778848 |
+| spearman           | 0.142735 |
 
 
 ### `CHEMBL4792_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.143222 |
-| noncliff test rmse | 1.125733 |
-| cliff test rmse    | 1.157986 |
-| overall test mae   | 0.931076 |
-| spearman           | 0.169177 |
+| overall test rmse  | 1.124053 |
+| noncliff test rmse | 1.134370 |
+| cliff test rmse    | 1.115143 |
+| overall test mae   | 0.905797 |
+| spearman           | 0.265646 |
 
 
 ### Summary
@@ -337,124 +338,124 @@ timestamp: 2026-11-21T14:13:47.954106
 ```
 results_dict = {
     "CHEMBL1862_Ki": {
-        "cliff": 0.9764022217874773,
-        "noncliff": 1.210185628110205
+        "cliff": 0.9627421119851125,
+        "noncliff": 1.2765788903272046
     },
     "CHEMBL1871_Ki": {
-        "cliff": 1.1943460478003975,
-        "noncliff": 0.736743783748248
+        "cliff": 1.245864357650005,
+        "noncliff": 0.8389701660525452
     },
     "CHEMBL2034_Ki": {
-        "cliff": 0.9215084570493398,
-        "noncliff": 0.8763132529127712
+        "cliff": 0.8787958407504898,
+        "noncliff": 0.949793044611955
     },
     "CHEMBL2047_EC50": {
-        "cliff": 0.9041642245279123,
-        "noncliff": 0.9269479393796941
+        "cliff": 0.8832311925629284,
+        "noncliff": 1.0019298054697616
     },
     "CHEMBL204_Ki": {
-        "cliff": 1.438344350076715,
-        "noncliff": 1.2933685962477992
+        "cliff": 1.5157907095833474,
+        "noncliff": 1.3371920251520073
     },
     "CHEMBL2147_Ki": {
-        "cliff": 1.2646221218669074,
-        "noncliff": 1.3257448029702272
+        "cliff": 1.233579080482707,
+        "noncliff": 1.3523957151020336
     },
     "CHEMBL214_Ki": {
-        "cliff": 1.077113879078281,
-        "noncliff": 1.065544399520178
+        "cliff": 1.162450144904004,
+        "noncliff": 1.1112207984085658
     },
     "CHEMBL218_EC50": {
-        "cliff": 1.0452041524761233,
-        "noncliff": 1.0522381159989591
+        "cliff": 1.057728676270105,
+        "noncliff": 1.052878618225557
     },
     "CHEMBL219_Ki": {
-        "cliff": 1.0865018008472078,
-        "noncliff": 1.0891161928046391
+        "cliff": 1.071193031076269,
+        "noncliff": 1.0855743057291607
     },
     "CHEMBL228_Ki": {
-        "cliff": 1.2011842318672246,
-        "noncliff": 1.100482690827329
+        "cliff": 1.0909822399873386,
+        "noncliff": 1.17518676143946
     },
     "CHEMBL231_Ki": {
-        "cliff": 1.173635317603586,
-        "noncliff": 1.157112679042246
+        "cliff": 1.1664857586937605,
+        "noncliff": 1.2529012400182142
     },
     "CHEMBL233_Ki": {
-        "cliff": 1.18252805989083,
-        "noncliff": 1.073984651178139
+        "cliff": 1.260088968545359,
+        "noncliff": 1.2208353254759026
     },
     "CHEMBL234_Ki": {
-        "cliff": 0.9320673438414745,
-        "noncliff": 1.0573301543756846
+        "cliff": 0.9575022129744,
+        "noncliff": 1.1100156376225143
     },
     "CHEMBL235_EC50": {
-        "cliff": 1.178485495186856,
-        "noncliff": 0.8893319409934938
+        "cliff": 1.225075021352504,
+        "noncliff": 0.9496617938390156
     },
     "CHEMBL236_Ki": {
-        "cliff": 1.1944877348897718,
-        "noncliff": 1.1022214291853856
+        "cliff": 1.3251814028943945,
+        "noncliff": 1.3257525205349658
     },
     "CHEMBL237_EC50": {
-        "cliff": 1.1608311246660066,
-        "noncliff": 1.2732421789380939
+        "cliff": 1.1948264030161377,
+        "noncliff": 1.3385149970058652
     },
     "CHEMBL237_Ki": {
-        "cliff": 1.2157606612816836,
-        "noncliff": 1.081649657694348
+        "cliff": 1.3388580221390727,
+        "noncliff": 1.1403269221127772
     },
     "CHEMBL238_Ki": {
-        "cliff": 1.044593771817849,
-        "noncliff": 0.9817174913564474
+        "cliff": 1.142437528322775,
+        "noncliff": 1.0918929122292382
     },
     "CHEMBL239_EC50": {
-        "cliff": 1.1005688613100075,
-        "noncliff": 0.8958819267538304
+        "cliff": 1.1915739783860322,
+        "noncliff": 0.9745407917235347
     },
     "CHEMBL244_Ki": {
-        "cliff": 1.3232221453081388,
-        "noncliff": 1.38540430041009
+        "cliff": 1.409356662877523,
+        "noncliff": 1.399201314649272
     },
     "CHEMBL262_Ki": {
-        "cliff": 1.0672298609675286,
-        "noncliff": 1.0797456552266131
+        "cliff": 1.1592761076426938,
+        "noncliff": 1.094759056476428
     },
     "CHEMBL264_Ki": {
-        "cliff": 1.038297407496351,
-        "noncliff": 1.0127412840764478
+        "cliff": 1.0294730012511997,
+        "noncliff": 1.0818792105508477
     },
     "CHEMBL2835_Ki": {
-        "cliff": 0.861456759993578,
-        "noncliff": 0.537601965541948
+        "cliff": 0.8112157164342155,
+        "noncliff": 0.5542512408277964
     },
     "CHEMBL287_Ki": {
-        "cliff": 1.1232318721811154,
-        "noncliff": 0.9954883029203229
+        "cliff": 1.125502922422881,
+        "noncliff": 1.0028724876106963
     },
     "CHEMBL2971_Ki": {
-        "cliff": 1.0114023210630383,
-        "noncliff": 0.9911387012932869
+        "cliff": 1.098797916734388,
+        "noncliff": 1.0279567948650337
     },
     "CHEMBL3979_EC50": {
-        "cliff": 0.9173074508586095,
-        "noncliff": 1.0053682860423778
+        "cliff": 0.9997343186436551,
+        "noncliff": 1.0918658585170744
     },
     "CHEMBL4005_Ki": {
-        "cliff": 0.9539642049748229,
-        "noncliff": 0.8531090262342902
+        "cliff": 1.022596629412071,
+        "noncliff": 0.8519835489241468
     },
     "CHEMBL4203_Ki": {
-        "cliff": 1.1578569047069829,
-        "noncliff": 1.0369116359510449
+        "cliff": 1.142349998399266,
+        "noncliff": 1.0531300002133894
     },
     "CHEMBL4616_EC50": {
-        "cliff": 0.8025321183917152,
-        "noncliff": 0.9789832638245036
+        "cliff": 0.8858238674875628,
+        "noncliff": 0.979347289494535
     },
     "CHEMBL4792_Ki": {
-        "cliff": 1.157985984366052,
-        "noncliff": 1.1257332346239959
+        "cliff": 1.1151427344210698,
+        "noncliff": 1.1343704906969865
     },
 }
 ```
@@ -465,330 +466,330 @@ results_dict = {
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.114957 |
-| noncliff test rmse | 1.178616 |
-| cliff test rmse    | 1.018962 |
-| overall test mae   | 0.893712 |
-| spearman           | 0.657399 |
+| overall test rmse  | 1.155141 |
+| noncliff test rmse | 1.258013 |
+| cliff test rmse    | 0.993009 |
+| overall test mae   | 0.912274 |
+| spearman           | 0.663771 |
 
 
 ### `CHEMBL1871_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 0.952881 |
-| noncliff test rmse | 0.824319 |
-| cliff test rmse    | 1.279165 |
-| overall test mae   | 0.778065 |
-| spearman           | 0.483334 |
+| overall test rmse  | 0.956061 |
+| noncliff test rmse | 0.835566 |
+| cliff test rmse    | 1.265772 |
+| overall test mae   | 0.785834 |
+| spearman           | 0.491407 |
 
 
 ### `CHEMBL2034_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 0.879932 |
-| noncliff test rmse | 0.842528 |
-| cliff test rmse    | 0.947724 |
-| overall test mae   | 0.694795 |
-| spearman           | 0.464173 |
+| overall test rmse  | 0.909487 |
+| noncliff test rmse | 0.944915 |
+| cliff test rmse    | 0.837154 |
+| overall test mae   | 0.719735 |
+| spearman           | 0.483386 |
 
 
 ### `CHEMBL2047_EC50`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 0.924891 |
-| noncliff test rmse | 0.923096 |
-| cliff test rmse    | 0.927685 |
-| overall test mae   | 0.737695 |
-| spearman           | 0.419681 |
+| overall test rmse  | 0.966664 |
+| noncliff test rmse | 1.000689 |
+| cliff test rmse    | 0.911049 |
+| overall test mae   | 0.777456 |
+| spearman           | 0.157274 |
 
 
 ### `CHEMBL204_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.322994 |
-| noncliff test rmse | 1.252179 |
-| cliff test rmse    | 1.423497 |
-| overall test mae   | 1.084823 |
-| spearman           | 0.492574 |
+| overall test rmse  | 1.404135 |
+| noncliff test rmse | 1.339873 |
+| cliff test rmse    | 1.496164 |
+| overall test mae   | 1.154434 |
+| spearman           | 0.382893 |
 
 
 ### `CHEMBL2147_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.225262 |
-| noncliff test rmse | 1.242032 |
-| cliff test rmse    | 1.199072 |
-| overall test mae   | 0.994803 |
-| spearman           | 0.763766 |
+| overall test rmse  | 1.286404 |
+| noncliff test rmse | 1.328068 |
+| cliff test rmse    | 1.219707 |
+| overall test mae   | 1.052698 |
+| spearman           | 0.744066 |
 
 
 ### `CHEMBL214_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.078436 |
-| noncliff test rmse | 1.066893 |
-| cliff test rmse    | 1.097988 |
-| overall test mae   | 0.877414 |
-| spearman           | 0.291163 |
+| overall test rmse  | 1.122627 |
+| noncliff test rmse | 1.102646 |
+| cliff test rmse    | 1.156155 |
+| overall test mae   | 0.913912 |
+| spearman           | 0.161279 |
 
 
 ### `CHEMBL218_EC50`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.031384 |
-| noncliff test rmse | 1.031158 |
-| cliff test rmse    | 1.031776 |
-| overall test mae   | 0.844946 |
-| spearman           | 0.152846 |
+| overall test rmse  | 1.055739 |
+| noncliff test rmse | 1.051032 |
+| cliff test rmse    | 1.063865 |
+| overall test mae   | 0.871971 |
+| spearman           | 0.046122 |
 
 
 ### `CHEMBL219_Ki`
 
-| metric             |    value |
-|:-------------------|---------:|
-| overall test rmse  | 1.071867 |
-| noncliff test rmse | 1.073553 |
-| cliff test rmse    | 1.069288 |
-| overall test mae   | 0.866517 |
-| spearman           | 0.131311 |
+| metric             |      value |
+|:-------------------|-----------:|
+| overall test rmse  |   1.079906 |
+| noncliff test rmse |   1.085574 |
+| cliff test rmse    |   1.071193 |
+| overall test mae   |   0.875549 |
+| spearman           | nan        |
 
 
 ### `CHEMBL228_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.106428 |
-| noncliff test rmse | 1.084962 |
-| cliff test rmse    | 1.141850 |
-| overall test mae   | 0.899913 |
-| spearman           | 0.379016 |
+| overall test rmse  | 1.137523 |
+| noncliff test rmse | 1.168052 |
+| cliff test rmse    | 1.083880 |
+| overall test mae   | 0.937652 |
+| spearman           | 0.302490 |
 
 
 ### `CHEMBL231_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.206627 |
-| noncliff test rmse | 1.215122 |
-| cliff test rmse    | 1.179865 |
-| overall test mae   | 1.037014 |
-| spearman           | 0.375004 |
+| overall test rmse  | 1.220843 |
+| noncliff test rmse | 1.243524 |
+| cliff test rmse    | 1.147588 |
+| overall test mae   | 1.040010 |
+| spearman           | 0.374160 |
 
 
 ### `CHEMBL233_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.153747 |
-| noncliff test rmse | 1.107929 |
-| cliff test rmse    | 1.216374 |
-| overall test mae   | 0.930131 |
-| spearman           | 0.476175 |
+| overall test rmse  | 1.234671 |
+| noncliff test rmse | 1.224203 |
+| cliff test rmse    | 1.249514 |
+| overall test mae   | 1.005660 |
+| spearman           | 0.333835 |
 
 
 ### `CHEMBL234_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 0.992255 |
-| noncliff test rmse | 1.033924 |
-| cliff test rmse    | 0.935737 |
-| overall test mae   | 0.786916 |
-| spearman           | 0.495055 |
+| overall test rmse  | 1.051553 |
+| noncliff test rmse | 1.119434 |
+| cliff test rmse    | 0.956853 |
+| overall test mae   | 0.852900 |
+| spearman           | 0.368436 |
 
 
 ### `CHEMBL235_EC50`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.000630 |
-| noncliff test rmse | 0.906893 |
-| cliff test rmse    | 1.138680 |
-| overall test mae   | 0.796494 |
-| spearman           | 0.407464 |
+| overall test rmse  | 1.042220 |
+| noncliff test rmse | 0.917835 |
+| cliff test rmse    | 1.220207 |
+| overall test mae   | 0.820971 |
+| spearman           | 0.359660 |
 
 
 ### `CHEMBL236_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.164901 |
-| noncliff test rmse | 1.136249 |
-| cliff test rmse    | 1.208075 |
-| overall test mae   | 0.950892 |
-| spearman           | 0.498430 |
+| overall test rmse  | 1.272276 |
+| noncliff test rmse | 1.248286 |
+| cliff test rmse    | 1.308683 |
+| overall test mae   | 1.049521 |
+| spearman           | 0.336766 |
 
 
 ### `CHEMBL237_EC50`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.305039 |
-| noncliff test rmse | 1.354114 |
-| cliff test rmse    | 1.247740 |
-| overall test mae   | 1.113153 |
-| spearman           | 0.438064 |
+| overall test rmse  | 1.273687 |
+| noncliff test rmse | 1.346175 |
+| cliff test rmse    | 1.187189 |
+| overall test mae   | 1.051960 |
+| spearman           | 0.480739 |
 
 
 ### `CHEMBL237_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.104140 |
-| noncliff test rmse | 1.032229 |
-| cliff test rmse    | 1.193781 |
-| overall test mae   | 0.873143 |
-| spearman           | 0.595165 |
+| overall test rmse  | 1.164423 |
+| noncliff test rmse | 1.093680 |
+| cliff test rmse    | 1.253023 |
+| overall test mae   | 0.921209 |
+| spearman           | 0.517550 |
 
 
 ### `CHEMBL238_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.052277 |
-| noncliff test rmse | 1.029936 |
-| cliff test rmse    | 1.113966 |
-| overall test mae   | 0.889868 |
-| spearman           | 0.433801 |
+| overall test rmse  | 1.091208 |
+| noncliff test rmse | 1.080995 |
+| cliff test rmse    | 1.120030 |
+| overall test mae   | 0.925192 |
+| spearman           | 0.359147 |
 
 
 ### `CHEMBL239_EC50`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.052767 |
-| noncliff test rmse | 0.972432 |
-| cliff test rmse    | 1.160179 |
-| overall test mae   | 0.852520 |
-| spearman           | 0.331063 |
+| overall test rmse  | 1.042909 |
+| noncliff test rmse | 0.957802 |
+| cliff test rmse    | 1.156041 |
+| overall test mae   | 0.834460 |
+| spearman           | 0.341323 |
 
 
 ### `CHEMBL244_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.291821 |
-| noncliff test rmse | 1.318374 |
-| cliff test rmse    | 1.262023 |
-| overall test mae   | 1.050109 |
-| spearman           | 0.614017 |
+| overall test rmse  | 1.438840 |
+| noncliff test rmse | 1.435423 |
+| cliff test rmse    | 1.442583 |
+| overall test mae   | 1.208673 |
+| spearman           | 0.463821 |
 
 
 ### `CHEMBL262_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.101790 |
-| noncliff test rmse | 1.093412 |
-| cliff test rmse    | 1.137971 |
-| overall test mae   | 0.912620 |
-| spearman           | 0.158335 |
+| overall test rmse  | 1.105287 |
+| noncliff test rmse | 1.093561 |
+| cliff test rmse    | 1.155535 |
+| overall test mae   | 0.916332 |
+| spearman           | 0.159014 |
 
 
 ### `CHEMBL264_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.057635 |
-| noncliff test rmse | 1.056531 |
-| cliff test rmse    | 1.059181 |
-| overall test mae   | 0.853266 |
-| spearman           | 0.250411 |
+| overall test rmse  | 1.061030 |
+| noncliff test rmse | 1.079165 |
+| cliff test rmse    | 1.035074 |
+| overall test mae   | 0.859980 |
+| spearman           | 0.239896 |
 
 
 ### `CHEMBL2835_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 0.643519 |
-| noncliff test rmse | 0.574041 |
-| cliff test rmse    | 1.072117 |
-| overall test mae   | 0.411891 |
-| spearman           | 0.668226 |
+| overall test rmse  | 0.596049 |
+| noncliff test rmse | 0.563841 |
+| cliff test rmse    | 0.824624 |
+| overall test mae   | 0.382636 |
+| spearman           | 0.664255 |
 
 
 ### `CHEMBL287_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.025196 |
-| noncliff test rmse | 0.966655 |
-| cliff test rmse    | 1.112066 |
-| overall test mae   | 0.833804 |
-| spearman           | 0.164496 |
+| overall test rmse  | 1.051044 |
+| noncliff test rmse | 1.002809 |
+| cliff test rmse    | 1.123580 |
+| overall test mae   | 0.849672 |
+| spearman           | 0.034175 |
 
 
 ### `CHEMBL2971_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 0.953459 |
-| noncliff test rmse | 0.953181 |
-| cliff test rmse    | 0.954794 |
-| overall test mae   | 0.729726 |
-| spearman           | 0.697541 |
+| overall test rmse  | 1.073499 |
+| noncliff test rmse | 1.090750 |
+| cliff test rmse    | 0.986615 |
+| overall test mae   | 0.812140 |
+| spearman           | 0.659119 |
 
 
 ### `CHEMBL3979_EC50`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 0.922678 |
-| noncliff test rmse | 0.922475 |
-| cliff test rmse    | 0.922963 |
-| overall test mae   | 0.764907 |
-| spearman           | 0.570150 |
+| overall test rmse  | 1.016104 |
+| noncliff test rmse | 1.046142 |
+| cliff test rmse    | 0.972359 |
+| overall test mae   | 0.859892 |
+| spearman           | 0.444799 |
 
 
 ### `CHEMBL4005_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 0.915323 |
-| noncliff test rmse | 0.891612 |
-| cliff test rmse    | 0.947131 |
-| overall test mae   | 0.730573 |
-| spearman           | 0.539873 |
+| overall test rmse  | 0.925773 |
+| noncliff test rmse | 0.854021 |
+| cliff test rmse    | 1.016679 |
+| overall test mae   | 0.766261 |
+| spearman           | 0.530677 |
 
 
 ### `CHEMBL4203_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.059547 |
-| noncliff test rmse | 1.051646 |
-| cliff test rmse    | 1.138915 |
-| overall test mae   | 0.833314 |
-| spearman           | 0.165264 |
+| overall test rmse  | 1.058876 |
+| noncliff test rmse | 1.050879 |
+| cliff test rmse    | 1.139178 |
+| overall test mae   | 0.856978 |
+| spearman           | 0.167950 |
 
 
 ### `CHEMBL4616_EC50`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 0.884113 |
-| noncliff test rmse | 0.940983 |
-| cliff test rmse    | 0.829346 |
-| overall test mae   | 0.739349 |
-| spearman           | 0.272907 |
+| overall test rmse  | 0.944784 |
+| noncliff test rmse | 0.992132 |
+| cliff test rmse    | 0.899834 |
+| overall test mae   | 0.788453 |
+| spearman           | 0.111726 |
 
 
 ### `CHEMBL4792_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.106026 |
-| noncliff test rmse | 1.094383 |
-| cliff test rmse    | 1.115900 |
-| overall test mae   | 0.908340 |
-| spearman           | 0.295515 |
+| overall test rmse  | 1.129480 |
+| noncliff test rmse | 1.140635 |
+| cliff test rmse    | 1.119840 |
+| overall test mae   | 0.907330 |
+| spearman           | 0.238076 |
 
 
 ### Summary
@@ -796,124 +797,124 @@ results_dict = {
 ```
 results_dict = {
     "CHEMBL1862_Ki": {
-        "cliff": 1.0189624436387068,
-        "noncliff": 1.1786157591181712
+        "cliff": 0.9930087971529767,
+        "noncliff": 1.2580125228527852
     },
     "CHEMBL1871_Ki": {
-        "cliff": 1.2791646332569637,
-        "noncliff": 0.8243192578128472
+        "cliff": 1.2657721905933805,
+        "noncliff": 0.8355655394668368
     },
     "CHEMBL2034_Ki": {
-        "cliff": 0.947724162394893,
-        "noncliff": 0.8425275196537443
+        "cliff": 0.837154477266929,
+        "noncliff": 0.944914549341807
     },
     "CHEMBL2047_EC50": {
-        "cliff": 0.9276845832899232,
-        "noncliff": 0.9230956376986929
+        "cliff": 0.9110494481693224,
+        "noncliff": 1.0006892884258258
     },
     "CHEMBL204_Ki": {
-        "cliff": 1.4234970424023716,
-        "noncliff": 1.2521790352422115
+        "cliff": 1.4961635667386053,
+        "noncliff": 1.3398731819673257
     },
     "CHEMBL2147_Ki": {
-        "cliff": 1.1990724343152563,
-        "noncliff": 1.2420324576393764
+        "cliff": 1.219706645662051,
+        "noncliff": 1.3280684725210032
     },
     "CHEMBL214_Ki": {
-        "cliff": 1.0979878084631467,
-        "noncliff": 1.0668934284768186
+        "cliff": 1.1561552799143038,
+        "noncliff": 1.1026462179274152
     },
     "CHEMBL218_EC50": {
-        "cliff": 1.0317762007969167,
-        "noncliff": 1.0311579187804236
+        "cliff": 1.0638653901740895,
+        "noncliff": 1.0510316185304018
     },
     "CHEMBL219_Ki": {
-        "cliff": 1.0692876622357086,
-        "noncliff": 1.0735531562077436
+        "cliff": 1.071193031076269,
+        "noncliff": 1.0855743057291607
     },
     "CHEMBL228_Ki": {
-        "cliff": 1.1418499558397102,
-        "noncliff": 1.0849618685856877
+        "cliff": 1.0838800532437023,
+        "noncliff": 1.168052293301412
     },
     "CHEMBL231_Ki": {
-        "cliff": 1.1798653825379908,
-        "noncliff": 1.2151224726425256
+        "cliff": 1.1475875934882094,
+        "noncliff": 1.2435238762456489
     },
     "CHEMBL233_Ki": {
-        "cliff": 1.2163744984062108,
-        "noncliff": 1.1079293022202499
+        "cliff": 1.2495136116770387,
+        "noncliff": 1.2242030252724334
     },
     "CHEMBL234_Ki": {
-        "cliff": 0.9357370539068395,
-        "noncliff": 1.033924269844238
+        "cliff": 0.9568526222805367,
+        "noncliff": 1.119433823729364
     },
     "CHEMBL235_EC50": {
-        "cliff": 1.1386803017945213,
-        "noncliff": 0.9068930004971028
+        "cliff": 1.2202067943608026,
+        "noncliff": 0.9178347770010952
     },
     "CHEMBL236_Ki": {
-        "cliff": 1.2080749870251215,
-        "noncliff": 1.136249256832781
+        "cliff": 1.3086834299891337,
+        "noncliff": 1.2482857712320132
     },
     "CHEMBL237_EC50": {
-        "cliff": 1.2477404416026012,
-        "noncliff": 1.3541137652384856
+        "cliff": 1.1871885946610958,
+        "noncliff": 1.3461747084725986
     },
     "CHEMBL237_Ki": {
-        "cliff": 1.1937809902884688,
-        "noncliff": 1.032228804220792
+        "cliff": 1.2530228467869653,
+        "noncliff": 1.0936800628461545
     },
     "CHEMBL238_Ki": {
-        "cliff": 1.1139661068675788,
-        "noncliff": 1.0299360530037025
+        "cliff": 1.1200304624423942,
+        "noncliff": 1.0809948569748773
     },
     "CHEMBL239_EC50": {
-        "cliff": 1.1601790537844174,
-        "noncliff": 0.9724318514125497
+        "cliff": 1.1560410697071275,
+        "noncliff": 0.9578018286601991
     },
     "CHEMBL244_Ki": {
-        "cliff": 1.2620232817353938,
-        "noncliff": 1.318374325670574
+        "cliff": 1.442582669340485,
+        "noncliff": 1.435422667702168
     },
     "CHEMBL262_Ki": {
-        "cliff": 1.1379705232557937,
-        "noncliff": 1.0934124942225167
+        "cliff": 1.1555348813937332,
+        "noncliff": 1.0935614803759828
     },
     "CHEMBL264_Ki": {
-        "cliff": 1.059181118956529,
-        "noncliff": 1.0565308164512641
+        "cliff": 1.0350743032102325,
+        "noncliff": 1.0791654623092408
     },
     "CHEMBL2835_Ki": {
-        "cliff": 1.0721171662457591,
-        "noncliff": 0.5740408138451577
+        "cliff": 0.8246241904974344,
+        "noncliff": 0.5638408622570023
     },
     "CHEMBL287_Ki": {
-        "cliff": 1.112065966427318,
-        "noncliff": 0.9666549160155626
+        "cliff": 1.1235796068740689,
+        "noncliff": 1.0028088568384717
     },
     "CHEMBL2971_Ki": {
-        "cliff": 0.9547943834384159,
-        "noncliff": 0.9531805122344236
+        "cliff": 0.9866149892210027,
+        "noncliff": 1.0907498130342534
     },
     "CHEMBL3979_EC50": {
-        "cliff": 0.9229633935486568,
-        "noncliff": 0.9224748159708953
+        "cliff": 0.9723587704088021,
+        "noncliff": 1.0461418859957452
     },
     "CHEMBL4005_Ki": {
-        "cliff": 0.9471311241104783,
-        "noncliff": 0.8916115843116988
+        "cliff": 1.0166785656016366,
+        "noncliff": 0.854020961510997
     },
     "CHEMBL4203_Ki": {
-        "cliff": 1.1389151768144978,
-        "noncliff": 1.0516462447917514
+        "cliff": 1.1391781595331223,
+        "noncliff": 1.0508791516469536
     },
     "CHEMBL4616_EC50": {
-        "cliff": 0.8293455426641839,
-        "noncliff": 0.9409834125567061
+        "cliff": 0.8998340534728664,
+        "noncliff": 0.9921320922263132
     },
     "CHEMBL4792_Ki": {
-        "cliff": 1.1158995166711834,
-        "noncliff": 1.0943827091323808
+        "cliff": 1.1198396899408174,
+        "noncliff": 1.1406349692459603
     },
 }
 ```
@@ -924,330 +925,330 @@ results_dict = {
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.094151 |
-| noncliff test rmse | 1.153234 |
-| cliff test rmse    | 1.005423 |
-| overall test mae   | 0.859313 |
-| spearman           | 0.667022 |
+| overall test rmse  | 1.151464 |
+| noncliff test rmse | 1.249588 |
+| cliff test rmse    | 0.997660 |
+| overall test mae   | 0.905076 |
+| spearman           | 0.677561 |
 
 
 ### `CHEMBL1871_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 0.920335 |
-| noncliff test rmse | 0.770979 |
-| cliff test rmse    | 1.285382 |
-| overall test mae   | 0.745627 |
-| spearman           | 0.542590 |
+| overall test rmse  | 0.921774 |
+| noncliff test rmse | 0.794280 |
+| cliff test rmse    | 1.243804 |
+| overall test mae   | 0.742904 |
+| spearman           | 0.518076 |
 
 
 ### `CHEMBL2034_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 0.865616 |
-| noncliff test rmse | 0.859816 |
-| cliff test rmse    | 0.876661 |
-| overall test mae   | 0.696357 |
-| spearman           | 0.446898 |
+| overall test rmse  | 0.922621 |
+| noncliff test rmse | 0.957342 |
+| cliff test rmse    | 0.851882 |
+| overall test mae   | 0.730785 |
+| spearman           | 0.463000 |
 
 
 ### `CHEMBL2047_EC50`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 0.931118 |
-| noncliff test rmse | 0.929847 |
-| cliff test rmse    | 0.933098 |
-| overall test mae   | 0.756541 |
-| spearman           | 0.313564 |
+| overall test rmse  | 0.964632 |
+| noncliff test rmse | 1.004690 |
+| cliff test rmse    | 0.898583 |
+| overall test mae   | 0.777177 |
+| spearman           | 0.175983 |
 
 
 ### `CHEMBL204_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.279166 |
-| noncliff test rmse | 1.200753 |
-| cliff test rmse    | 1.389462 |
-| overall test mae   | 1.041756 |
-| spearman           | 0.549621 |
+| overall test rmse  | 1.401940 |
+| noncliff test rmse | 1.331465 |
+| cliff test rmse    | 1.502337 |
+| overall test mae   | 1.147646 |
+| spearman           | 0.383620 |
 
 
 ### `CHEMBL2147_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.206157 |
-| noncliff test rmse | 1.237710 |
-| cliff test rmse    | 1.156067 |
-| overall test mae   | 0.985571 |
-| spearman           | 0.763648 |
+| overall test rmse  | 1.271124 |
+| noncliff test rmse | 1.331987 |
+| cliff test rmse    | 1.171598 |
+| overall test mae   | 1.040911 |
+| spearman           | 0.749549 |
 
 
 ### `CHEMBL214_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.057764 |
-| noncliff test rmse | 1.055308 |
-| cliff test rmse    | 1.061970 |
-| overall test mae   | 0.859671 |
-| spearman           | 0.357041 |
+| overall test rmse  | 1.137996 |
+| noncliff test rmse | 1.121637 |
+| cliff test rmse    | 1.165570 |
+| overall test mae   | 0.930477 |
+| spearman           | 0.055913 |
 
 
 ### `CHEMBL218_EC50`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.036203 |
-| noncliff test rmse | 1.025359 |
-| cliff test rmse    | 1.054772 |
-| overall test mae   | 0.853124 |
-| spearman           | 0.152138 |
+| overall test rmse  | 1.051506 |
+| noncliff test rmse | 1.048904 |
+| cliff test rmse    | 1.056010 |
+| overall test mae   | 0.867399 |
+| spearman           | 0.056291 |
 
 
 ### `CHEMBL219_Ki`
 
-| metric             |    value |
-|:-------------------|---------:|
-| overall test rmse  | 1.079430 |
-| noncliff test rmse | 1.075541 |
-| cliff test rmse    | 1.085342 |
-| overall test mae   | 0.861900 |
-| spearman           | 0.131848 |
+| metric             |      value |
+|:-------------------|-----------:|
+| overall test rmse  |   1.079906 |
+| noncliff test rmse |   1.085574 |
+| cliff test rmse    |   1.071193 |
+| overall test mae   |   0.875549 |
+| spearman           | nan        |
 
 
 ### `CHEMBL228_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.154618 |
-| noncliff test rmse | 1.148659 |
-| cliff test rmse    | 1.164637 |
-| overall test mae   | 0.949276 |
-| spearman           | 0.243729 |
+| overall test rmse  | 1.139502 |
+| noncliff test rmse | 1.164103 |
+| cliff test rmse    | 1.096599 |
+| overall test mae   | 0.936146 |
+| spearman           | 0.296671 |
 
 
 ### `CHEMBL231_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.150493 |
-| noncliff test rmse | 1.154103 |
-| cliff test rmse    | 1.139213 |
-| overall test mae   | 0.959007 |
-| spearman           | 0.461857 |
+| overall test rmse  | 1.243364 |
+| noncliff test rmse | 1.266451 |
+| cliff test rmse    | 1.168798 |
+| overall test mae   | 1.062085 |
+| spearman           | 0.333983 |
 
 
 ### `CHEMBL233_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.161066 |
-| noncliff test rmse | 1.117958 |
-| cliff test rmse    | 1.220165 |
-| overall test mae   | 0.941958 |
-| spearman           | 0.470280 |
+| overall test rmse  | 1.221956 |
+| noncliff test rmse | 1.211878 |
+| cliff test rmse    | 1.236248 |
+| overall test mae   | 0.995167 |
+| spearman           | 0.366209 |
 
 
 ### `CHEMBL234_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.030787 |
-| noncliff test rmse | 1.067748 |
-| cliff test rmse    | 0.981029 |
-| overall test mae   | 0.824721 |
-| spearman           | 0.431885 |
+| overall test rmse  | 1.069856 |
+| noncliff test rmse | 1.131541 |
+| cliff test rmse    | 0.984546 |
+| overall test mae   | 0.869197 |
+| spearman           | 0.329981 |
 
 
 ### `CHEMBL235_EC50`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 0.954517 |
-| noncliff test rmse | 0.852913 |
-| cliff test rmse    | 1.102008 |
-| overall test mae   | 0.745218 |
-| spearman           | 0.511393 |
+| overall test rmse  | 1.042555 |
+| noncliff test rmse | 0.919686 |
+| cliff test rmse    | 1.218663 |
+| overall test mae   | 0.822120 |
+| spearman           | 0.369278 |
 
 
 ### `CHEMBL236_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.177132 |
-| noncliff test rmse | 1.111528 |
-| cliff test rmse    | 1.272381 |
-| overall test mae   | 0.954008 |
-| spearman           | 0.474760 |
+| overall test rmse  | 1.300732 |
+| noncliff test rmse | 1.289692 |
+| cliff test rmse    | 1.317703 |
+| overall test mae   | 1.074732 |
+| spearman           | 0.239804 |
 
 
 ### `CHEMBL237_EC50`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.251668 |
-| noncliff test rmse | 1.254964 |
-| cliff test rmse    | 1.247963 |
-| overall test mae   | 1.060459 |
-| spearman           | 0.478726 |
+| overall test rmse  | 1.269781 |
+| noncliff test rmse | 1.342229 |
+| cliff test rmse    | 1.183315 |
+| overall test mae   | 1.043783 |
+| spearman           | 0.485343 |
 
 
 ### `CHEMBL237_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.114253 |
-| noncliff test rmse | 1.074121 |
-| cliff test rmse    | 1.165896 |
-| overall test mae   | 0.885369 |
-| spearman           | 0.570523 |
+| overall test rmse  | 1.159269 |
+| noncliff test rmse | 1.070807 |
+| cliff test rmse    | 1.268233 |
+| overall test mae   | 0.916108 |
+| spearman           | 0.524527 |
 
 
 ### `CHEMBL238_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.054948 |
-| noncliff test rmse | 1.037025 |
-| cliff test rmse    | 1.104820 |
-| overall test mae   | 0.871005 |
-| spearman           | 0.437370 |
+| overall test rmse  | 1.110104 |
+| noncliff test rmse | 1.094736 |
+| cliff test rmse    | 1.153113 |
+| overall test mae   | 0.945307 |
+| spearman           | 0.312980 |
 
 
 ### `CHEMBL239_EC50`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.029576 |
-| noncliff test rmse | 0.943426 |
-| cliff test rmse    | 1.143834 |
-| overall test mae   | 0.829208 |
-| spearman           | 0.383491 |
+| overall test rmse  | 1.052962 |
+| noncliff test rmse | 0.969321 |
+| cliff test rmse    | 1.164410 |
+| overall test mae   | 0.835236 |
+| spearman           | 0.304312 |
 
 
 ### `CHEMBL244_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.279097 |
-| noncliff test rmse | 1.282952 |
-| cliff test rmse    | 1.274850 |
-| overall test mae   | 1.049712 |
-| spearman           | 0.616621 |
+| overall test rmse  | 1.431047 |
+| noncliff test rmse | 1.423697 |
+| cliff test rmse    | 1.439072 |
+| overall test mae   | 1.201674 |
+| spearman           | 0.472670 |
 
 
 ### `CHEMBL262_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.082301 |
-| noncliff test rmse | 1.084975 |
-| cliff test rmse    | 1.070443 |
-| overall test mae   | 0.902472 |
-| spearman           | 0.181032 |
+| overall test rmse  | 1.106672 |
+| noncliff test rmse | 1.095583 |
+| cliff test rmse    | 1.154265 |
+| overall test mae   | 0.911822 |
+| spearman           | 0.147115 |
 
 
 ### `CHEMBL264_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.031501 |
-| noncliff test rmse | 1.034485 |
-| cliff test rmse    | 1.027305 |
-| overall test mae   | 0.828793 |
-| spearman           | 0.348679 |
+| overall test rmse  | 1.061145 |
+| noncliff test rmse | 1.071131 |
+| cliff test rmse    | 1.046986 |
+| overall test mae   | 0.858801 |
+| spearman           | 0.249878 |
 
 
 ### `CHEMBL2835_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 0.603865 |
-| noncliff test rmse | 0.571637 |
-| cliff test rmse    | 0.833036 |
-| overall test mae   | 0.405854 |
-| spearman           | 0.631730 |
+| overall test rmse  | 0.593327 |
+| noncliff test rmse | 0.557984 |
+| cliff test rmse    | 0.840084 |
+| overall test mae   | 0.387564 |
+| spearman           | 0.656347 |
 
 
 ### `CHEMBL287_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.028077 |
-| noncliff test rmse | 0.967273 |
-| cliff test rmse    | 1.118089 |
-| overall test mae   | 0.829327 |
-| spearman           | 0.191727 |
+| overall test rmse  | 1.048965 |
+| noncliff test rmse | 0.999116 |
+| cliff test rmse    | 1.123782 |
+| overall test mae   | 0.848600 |
+| spearman           | 0.055386 |
 
 
 ### `CHEMBL2971_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 0.953007 |
-| noncliff test rmse | 0.949877 |
-| cliff test rmse    | 0.967871 |
-| overall test mae   | 0.729748 |
-| spearman           | 0.687605 |
+| overall test rmse  | 1.071581 |
+| noncliff test rmse | 1.084061 |
+| cliff test rmse    | 1.009613 |
+| overall test mae   | 0.804914 |
+| spearman           | 0.643000 |
 
 
 ### `CHEMBL3979_EC50`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.018211 |
-| noncliff test rmse | 1.019475 |
-| cliff test rmse    | 1.016432 |
-| overall test mae   | 0.867932 |
-| spearman           | 0.426500 |
+| overall test rmse  | 1.021704 |
+| noncliff test rmse | 1.055244 |
+| cliff test rmse    | 0.972654 |
+| overall test mae   | 0.864033 |
+| spearman           | 0.430998 |
 
 
 ### `CHEMBL4005_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 0.914364 |
-| noncliff test rmse | 0.907455 |
-| cliff test rmse    | 0.923833 |
-| overall test mae   | 0.738908 |
-| spearman           | 0.538886 |
+| overall test rmse  | 0.929835 |
+| noncliff test rmse | 0.857758 |
+| cliff test rmse    | 1.021150 |
+| overall test mae   | 0.759824 |
+| spearman           | 0.521257 |
 
 
 ### `CHEMBL4203_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.046122 |
-| noncliff test rmse | 1.040785 |
-| cliff test rmse    | 1.100403 |
-| overall test mae   | 0.826655 |
-| spearman           | 0.259389 |
+| overall test rmse  | 1.057040 |
+| noncliff test rmse | 1.048727 |
+| cliff test rmse    | 1.140382 |
+| overall test mae   | 0.854590 |
+| spearman           | 0.171602 |
 
 
 ### `CHEMBL4616_EC50`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 0.888542 |
-| noncliff test rmse | 0.944779 |
-| cliff test rmse    | 0.834441 |
-| overall test mae   | 0.743260 |
-| spearman           | 0.239780 |
+| overall test rmse  | 0.945103 |
+| noncliff test rmse | 0.994388 |
+| cliff test rmse    | 0.898218 |
+| overall test mae   | 0.789500 |
+| spearman           | 0.131506 |
 
 
 ### `CHEMBL4792_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.093777 |
-| noncliff test rmse | 1.094530 |
-| cliff test rmse    | 1.093132 |
-| overall test mae   | 0.893211 |
-| spearman           | 0.325382 |
+| overall test rmse  | 1.140688 |
+| noncliff test rmse | 1.150139 |
+| cliff test rmse    | 1.132533 |
+| overall test mae   | 0.921976 |
+| spearman           | 0.193651 |
 
 
 ### Summary
@@ -1255,124 +1256,124 @@ results_dict = {
 ```
 results_dict = {
     "CHEMBL1862_Ki": {
-        "cliff": 1.0054234069523909,
-        "noncliff": 1.1532341660447998
+        "cliff": 0.9976603330624824,
+        "noncliff": 1.2495876424003947
     },
     "CHEMBL1871_Ki": {
-        "cliff": 1.2853816408251129,
-        "noncliff": 0.7709793473397983
+        "cliff": 1.2438044162960886,
+        "noncliff": 0.7942802756382584
     },
     "CHEMBL2034_Ki": {
-        "cliff": 0.8766605522713785,
-        "noncliff": 0.8598161474527591
+        "cliff": 0.8518821306638915,
+        "noncliff": 0.9573419505886204
     },
     "CHEMBL2047_EC50": {
-        "cliff": 0.9330982950065747,
-        "noncliff": 0.9298470708069883
+        "cliff": 0.8985830568491479,
+        "noncliff": 1.004690393007243
     },
     "CHEMBL204_Ki": {
-        "cliff": 1.389462380487068,
-        "noncliff": 1.2007526199178589
+        "cliff": 1.5023370132635507,
+        "noncliff": 1.331464863198435
     },
     "CHEMBL2147_Ki": {
-        "cliff": 1.1560672664101617,
-        "noncliff": 1.237710056545927
+        "cliff": 1.1715984087086144,
+        "noncliff": 1.331986974191443
     },
     "CHEMBL214_Ki": {
-        "cliff": 1.061970337020966,
-        "noncliff": 1.055308106044479
+        "cliff": 1.1655704570375292,
+        "noncliff": 1.121636780113583
     },
     "CHEMBL218_EC50": {
-        "cliff": 1.0547718231954488,
-        "noncliff": 1.025359305551935
+        "cliff": 1.0560099435050592,
+        "noncliff": 1.048904490078668
     },
     "CHEMBL219_Ki": {
-        "cliff": 1.0853423750444602,
-        "noncliff": 1.0755413366051871
+        "cliff": 1.071193031076269,
+        "noncliff": 1.0855743057291607
     },
     "CHEMBL228_Ki": {
-        "cliff": 1.164636853803064,
-        "noncliff": 1.14865884088597
+        "cliff": 1.0965987036311684,
+        "noncliff": 1.1641028446925843
     },
     "CHEMBL231_Ki": {
-        "cliff": 1.139213452983649,
-        "noncliff": 1.1541030565822838
+        "cliff": 1.1687976927663597,
+        "noncliff": 1.2664508906195342
     },
     "CHEMBL233_Ki": {
-        "cliff": 1.2201653882668577,
-        "noncliff": 1.1179582578594338
+        "cliff": 1.2362483312327353,
+        "noncliff": 1.211878096643197
     },
     "CHEMBL234_Ki": {
-        "cliff": 0.981028656745161,
-        "noncliff": 1.067747829976402
+        "cliff": 0.9845457471276975,
+        "noncliff": 1.131541483435092
     },
     "CHEMBL235_EC50": {
-        "cliff": 1.1020077718315147,
-        "noncliff": 0.852913188156625
+        "cliff": 1.2186630470508106,
+        "noncliff": 0.919686069171959
     },
     "CHEMBL236_Ki": {
-        "cliff": 1.2723812585804715,
-        "noncliff": 1.1115277884909451
+        "cliff": 1.3177030472305518,
+        "noncliff": 1.2896918213054802
     },
     "CHEMBL237_EC50": {
-        "cliff": 1.247962534090954,
-        "noncliff": 1.2549642838138846
+        "cliff": 1.1833150624239839,
+        "noncliff": 1.3422286382925313
     },
     "CHEMBL237_Ki": {
-        "cliff": 1.165895805528411,
-        "noncliff": 1.074120866759092
+        "cliff": 1.268232837730592,
+        "noncliff": 1.070806815550254
     },
     "CHEMBL238_Ki": {
-        "cliff": 1.1048200993461035,
-        "noncliff": 1.0370247381587427
+        "cliff": 1.1531134084461954,
+        "noncliff": 1.0947357510674645
     },
     "CHEMBL239_EC50": {
-        "cliff": 1.1438336621139051,
-        "noncliff": 0.9434262309739966
+        "cliff": 1.1644099190308856,
+        "noncliff": 0.9693207219583208
     },
     "CHEMBL244_Ki": {
-        "cliff": 1.2748497877286222,
-        "noncliff": 1.2829520994308226
+        "cliff": 1.4390724622257263,
+        "noncliff": 1.4236973471625614
     },
     "CHEMBL262_Ki": {
-        "cliff": 1.0704433599044805,
-        "noncliff": 1.0849745776088624
+        "cliff": 1.1542645603322643,
+        "noncliff": 1.095583349123184
     },
     "CHEMBL264_Ki": {
-        "cliff": 1.0273054349038053,
-        "noncliff": 1.0344846079437438
+        "cliff": 1.046986170670652,
+        "noncliff": 1.0711312163355142
     },
     "CHEMBL2835_Ki": {
-        "cliff": 0.8330363503233694,
-        "noncliff": 0.5716371173714988
+        "cliff": 0.8400844778272496,
+        "noncliff": 0.5579837308010512
     },
     "CHEMBL287_Ki": {
-        "cliff": 1.1180889855046112,
-        "noncliff": 0.9672729834680972
+        "cliff": 1.1237823349647973,
+        "noncliff": 0.9991158371030897
     },
     "CHEMBL2971_Ki": {
-        "cliff": 0.9678709978163031,
-        "noncliff": 0.9498773929962612
+        "cliff": 1.00961256919264,
+        "noncliff": 1.0840608001897696
     },
     "CHEMBL3979_EC50": {
-        "cliff": 1.0164324684277808,
-        "noncliff": 1.0194747967078124
+        "cliff": 0.972653942634139,
+        "noncliff": 1.0552441547622833
     },
     "CHEMBL4005_Ki": {
-        "cliff": 0.9238327145008604,
-        "noncliff": 0.9074546815472371
+        "cliff": 1.0211502956839016,
+        "noncliff": 0.8577578021501359
     },
     "CHEMBL4203_Ki": {
-        "cliff": 1.1004025685844012,
-        "noncliff": 1.0407851418059562
+        "cliff": 1.1403822511171227,
+        "noncliff": 1.048726666345923
     },
     "CHEMBL4616_EC50": {
-        "cliff": 0.8344413886180412,
-        "noncliff": 0.9447792415763343
+        "cliff": 0.8982181517368868,
+        "noncliff": 0.9943882748783911
     },
     "CHEMBL4792_Ki": {
-        "cliff": 1.0931316466026098,
-        "noncliff": 1.0945302406896102
+        "cliff": 1.1325325928169463,
+        "noncliff": 1.1501385322559319
     },
 }
 ```
@@ -1383,330 +1384,330 @@ results_dict = {
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.111880 |
-| noncliff test rmse | 1.183433 |
-| cliff test rmse    | 1.002924 |
-| overall test mae   | 0.893658 |
-| spearman           | 0.671765 |
+| overall test rmse  | 1.147176 |
+| noncliff test rmse | 1.199842 |
+| cliff test rmse    | 1.068922 |
+| overall test mae   | 0.909625 |
+| spearman           | 0.652847 |
 
 
 ### `CHEMBL1871_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 0.908538 |
-| noncliff test rmse | 0.786966 |
-| cliff test rmse    | 1.217567 |
-| overall test mae   | 0.733553 |
-| spearman           | 0.550871 |
+| overall test rmse  | 0.921103 |
+| noncliff test rmse | 0.815850 |
+| cliff test rmse    | 1.196314 |
+| overall test mae   | 0.744847 |
+| spearman           | 0.512320 |
 
 
 ### `CHEMBL2034_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 0.860976 |
-| noncliff test rmse | 0.813768 |
-| cliff test rmse    | 0.945155 |
-| overall test mae   | 0.686403 |
-| spearman           | 0.473759 |
+| overall test rmse  | 0.917663 |
+| noncliff test rmse | 0.947409 |
+| cliff test rmse    | 0.857565 |
+| overall test mae   | 0.733479 |
+| spearman           | 0.459730 |
 
 
 ### `CHEMBL2047_EC50`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 0.926513 |
-| noncliff test rmse | 0.942198 |
-| cliff test rmse    | 0.901500 |
-| overall test mae   | 0.752113 |
-| spearman           | 0.384062 |
+| overall test rmse  | 0.961236 |
+| noncliff test rmse | 0.996152 |
+| cliff test rmse    | 0.904078 |
+| overall test mae   | 0.773066 |
+| spearman           | 0.195129 |
 
 
 ### `CHEMBL204_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.295655 |
-| noncliff test rmse | 1.232418 |
-| cliff test rmse    | 1.385894 |
-| overall test mae   | 1.046514 |
-| spearman           | 0.527061 |
+| overall test rmse  | 1.402986 |
+| noncliff test rmse | 1.351961 |
+| cliff test rmse    | 1.476868 |
+| overall test mae   | 1.151420 |
+| spearman           | 0.374051 |
 
 
 ### `CHEMBL2147_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.285811 |
-| noncliff test rmse | 1.293935 |
-| cliff test rmse    | 1.273242 |
-| overall test mae   | 1.057296 |
-| spearman           | 0.743076 |
+| overall test rmse  | 1.301128 |
+| noncliff test rmse | 1.328123 |
+| cliff test rmse    | 1.258581 |
+| overall test mae   | 1.051518 |
+| spearman           | 0.733054 |
 
 
 ### `CHEMBL214_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.059386 |
-| noncliff test rmse | 1.035024 |
-| cliff test rmse    | 1.099990 |
-| overall test mae   | 0.859165 |
-| spearman           | 0.342350 |
+| overall test rmse  | 1.121088 |
+| noncliff test rmse | 1.099547 |
+| cliff test rmse    | 1.157167 |
+| overall test mae   | 0.914634 |
+| spearman           | 0.185692 |
 
 
 ### `CHEMBL218_EC50`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 0.994965 |
-| noncliff test rmse | 0.963149 |
-| cliff test rmse    | 1.047931 |
-| overall test mae   | 0.804492 |
-| spearman           | 0.296927 |
+| overall test rmse  | 1.048571 |
+| noncliff test rmse | 1.048902 |
+| cliff test rmse    | 1.047996 |
+| overall test mae   | 0.867458 |
+| spearman           | 0.075558 |
 
 
 ### `CHEMBL219_Ki`
 
-| metric             |    value |
-|:-------------------|---------:|
-| overall test rmse  | 1.084050 |
-| noncliff test rmse | 1.082603 |
-| cliff test rmse    | 1.086256 |
-| overall test mae   | 0.871926 |
-| spearman           | 0.102419 |
+| metric             |      value |
+|:-------------------|-----------:|
+| overall test rmse  |   1.079906 |
+| noncliff test rmse |   1.085574 |
+| cliff test rmse    |   1.071193 |
+| overall test mae   |   0.875549 |
+| spearman           | nan        |
 
 
 ### `CHEMBL228_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.103924 |
-| noncliff test rmse | 1.067283 |
-| cliff test rmse    | 1.163326 |
-| overall test mae   | 0.910971 |
-| spearman           | 0.368697 |
+| overall test rmse  | 1.145918 |
+| noncliff test rmse | 1.174515 |
+| cliff test rmse    | 1.095804 |
+| overall test mae   | 0.944839 |
+| spearman           | 0.274730 |
 
 
 ### `CHEMBL231_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.129560 |
-| noncliff test rmse | 1.130775 |
-| cliff test rmse    | 1.125779 |
-| overall test mae   | 0.950420 |
-| spearman           | 0.501480 |
+| overall test rmse  | 1.235963 |
+| noncliff test rmse | 1.255794 |
+| cliff test rmse    | 1.172269 |
+| overall test mae   | 1.052600 |
+| spearman           | 0.354967 |
 
 
 ### `CHEMBL233_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.124707 |
-| noncliff test rmse | 1.089822 |
-| cliff test rmse    | 1.172872 |
-| overall test mae   | 0.896346 |
-| spearman           | 0.527774 |
+| overall test rmse  | 1.213740 |
+| noncliff test rmse | 1.192230 |
+| cliff test rmse    | 1.243903 |
+| overall test mae   | 0.984475 |
+| spearman           | 0.384733 |
 
 
 ### `CHEMBL234_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.012642 |
-| noncliff test rmse | 1.059370 |
-| cliff test rmse    | 0.948940 |
-| overall test mae   | 0.802581 |
-| spearman           | 0.458265 |
+| overall test rmse  | 1.054122 |
+| noncliff test rmse | 1.123382 |
+| cliff test rmse    | 0.957355 |
+| overall test mae   | 0.852660 |
+| spearman           | 0.367417 |
 
 
 ### `CHEMBL235_EC50`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.003407 |
-| noncliff test rmse | 0.908093 |
-| cliff test rmse    | 1.143569 |
-| overall test mae   | 0.808277 |
-| spearman           | 0.392799 |
+| overall test rmse  | 1.035927 |
+| noncliff test rmse | 0.908421 |
+| cliff test rmse    | 1.217630 |
+| overall test mae   | 0.819601 |
+| spearman           | 0.375025 |
 
 
 ### `CHEMBL236_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.146194 |
-| noncliff test rmse | 1.092192 |
-| cliff test rmse    | 1.225395 |
-| overall test mae   | 0.924228 |
-| spearman           | 0.511297 |
+| overall test rmse  | 1.285325 |
+| noncliff test rmse | 1.276039 |
+| cliff test rmse    | 1.299624 |
+| overall test mae   | 1.065618 |
+| spearman           | 0.292219 |
 
 
 ### `CHEMBL237_EC50`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.263624 |
-| noncliff test rmse | 1.256177 |
-| cliff test rmse    | 1.271918 |
-| overall test mae   | 1.076502 |
-| spearman           | 0.494741 |
+| overall test rmse  | 1.310331 |
+| noncliff test rmse | 1.397856 |
+| cliff test rmse    | 1.204691 |
+| overall test mae   | 1.082258 |
+| spearman           | 0.454027 |
 
 
 ### `CHEMBL237_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.148343 |
-| noncliff test rmse | 1.079266 |
-| cliff test rmse    | 1.234914 |
-| overall test mae   | 0.906574 |
-| spearman           | 0.538159 |
+| overall test rmse  | 1.164730 |
+| noncliff test rmse | 1.083093 |
+| cliff test rmse    | 1.265956 |
+| overall test mae   | 0.916994 |
+| spearman           | 0.518396 |
 
 
 ### `CHEMBL238_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.014551 |
-| noncliff test rmse | 0.978987 |
-| cliff test rmse    | 1.110398 |
-| overall test mae   | 0.830172 |
-| spearman           | 0.504554 |
+| overall test rmse  | 1.095644 |
+| noncliff test rmse | 1.087496 |
+| cliff test rmse    | 1.118723 |
+| overall test mae   | 0.934460 |
+| spearman           | 0.339877 |
 
 
 ### `CHEMBL239_EC50`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 0.995886 |
-| noncliff test rmse | 0.904392 |
-| cliff test rmse    | 1.116155 |
-| overall test mae   | 0.800124 |
-| spearman           | 0.443994 |
+| overall test rmse  | 1.051841 |
+| noncliff test rmse | 0.968572 |
+| cliff test rmse    | 1.162826 |
+| overall test mae   | 0.838925 |
+| spearman           | 0.324700 |
 
 
 ### `CHEMBL244_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.264791 |
-| noncliff test rmse | 1.256506 |
-| cliff test rmse    | 1.273826 |
-| overall test mae   | 1.021664 |
-| spearman           | 0.633074 |
+| overall test rmse  | 1.457414 |
+| noncliff test rmse | 1.454244 |
+| cliff test rmse    | 1.460886 |
+| overall test mae   | 1.229506 |
+| spearman           | 0.442322 |
 
 
 ### `CHEMBL262_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.074193 |
-| noncliff test rmse | 1.079562 |
-| cliff test rmse    | 1.050207 |
-| overall test mae   | 0.901548 |
-| spearman           | 0.225351 |
+| overall test rmse  | 1.107817 |
+| noncliff test rmse | 1.096118 |
+| cliff test rmse    | 1.157960 |
+| overall test mae   | 0.914341 |
+| spearman           | 0.138616 |
 
 
 ### `CHEMBL264_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.037348 |
-| noncliff test rmse | 1.027213 |
-| cliff test rmse    | 1.051389 |
-| overall test mae   | 0.832449 |
-| spearman           | 0.344180 |
+| overall test rmse  | 1.059879 |
+| noncliff test rmse | 1.075518 |
+| cliff test rmse    | 1.037561 |
+| overall test mae   | 0.858719 |
+| spearman           | 0.249291 |
 
 
 ### `CHEMBL2835_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 0.594944 |
-| noncliff test rmse | 0.538860 |
-| cliff test rmse    | 0.952203 |
-| overall test mae   | 0.385556 |
-| spearman           | 0.714253 |
+| overall test rmse  | 0.609941 |
+| noncliff test rmse | 0.583673 |
+| cliff test rmse    | 0.802845 |
+| overall test mae   | 0.396394 |
+| spearman           | 0.646770 |
 
 
 ### `CHEMBL287_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.041679 |
-| noncliff test rmse | 0.990575 |
-| cliff test rmse    | 1.118239 |
-| overall test mae   | 0.841704 |
-| spearman           | 0.094846 |
+| overall test rmse  | 1.051783 |
+| noncliff test rmse | 1.000194 |
+| cliff test rmse    | 1.129071 |
+| overall test mae   | 0.851360 |
+| spearman           | 0.050763 |
 
 
 ### `CHEMBL2971_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 0.960960 |
-| noncliff test rmse | 0.981345 |
-| cliff test rmse    | 0.856518 |
-| overall test mae   | 0.721185 |
-| spearman           | 0.692458 |
+| overall test rmse  | 1.071088 |
+| noncliff test rmse | 1.082083 |
+| cliff test rmse    | 1.016727 |
+| overall test mae   | 0.815450 |
+| spearman           | 0.659200 |
 
 
 ### `CHEMBL3979_EC50`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 0.950625 |
-| noncliff test rmse | 0.972001 |
-| cliff test rmse    | 0.919770 |
-| overall test mae   | 0.783621 |
-| spearman           | 0.528272 |
+| overall test rmse  | 1.027324 |
+| noncliff test rmse | 1.050060 |
+| cliff test rmse    | 0.994519 |
+| overall test mae   | 0.872600 |
+| spearman           | 0.427236 |
 
 
 ### `CHEMBL4005_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 0.912215 |
-| noncliff test rmse | 0.892951 |
-| cliff test rmse    | 0.938199 |
-| overall test mae   | 0.735418 |
-| spearman           | 0.547326 |
+| overall test rmse  | 0.934472 |
+| noncliff test rmse | 0.896059 |
+| cliff test rmse    | 0.985121 |
+| overall test mae   | 0.760574 |
+| spearman           | 0.515448 |
 
 
 ### `CHEMBL4203_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.049063 |
-| noncliff test rmse | 1.039050 |
-| cliff test rmse    | 1.148591 |
-| overall test mae   | 0.821747 |
-| spearman           | 0.252303 |
+| overall test rmse  | 1.061849 |
+| noncliff test rmse | 1.053748 |
+| cliff test rmse    | 1.143159 |
+| overall test mae   | 0.861306 |
+| spearman           | 0.158049 |
 
 
 ### `CHEMBL4616_EC50`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 0.885661 |
-| noncliff test rmse | 0.931879 |
-| cliff test rmse    | 0.841694 |
-| overall test mae   | 0.733511 |
-| spearman           | 0.244539 |
+| overall test rmse  | 0.941816 |
+| noncliff test rmse | 0.986515 |
+| cliff test rmse    | 0.899492 |
+| overall test mae   | 0.787497 |
+| spearman           | 0.087485 |
 
 
 ### `CHEMBL4792_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.066971 |
-| noncliff test rmse | 1.044219 |
-| cliff test rmse    | 1.086073 |
-| overall test mae   | 0.879339 |
-| spearman           | 0.371203 |
+| overall test rmse  | 1.135271 |
+| noncliff test rmse | 1.146256 |
+| cliff test rmse    | 1.125779 |
+| overall test mae   | 0.915005 |
+| spearman           | 0.219217 |
 
 
 ### Summary
@@ -1714,124 +1715,124 @@ results_dict = {
 ```
 results_dict = {
     "CHEMBL1862_Ki": {
-        "cliff": 1.0029238739980701,
-        "noncliff": 1.1834327344588407
+        "cliff": 1.0689218103480922,
+        "noncliff": 1.1998418057729408
     },
     "CHEMBL1871_Ki": {
-        "cliff": 1.2175671000506711,
-        "noncliff": 0.7869658134141176
+        "cliff": 1.1963140488722137,
+        "noncliff": 0.8158495501405969
     },
     "CHEMBL2034_Ki": {
-        "cliff": 0.9451553285144217,
-        "noncliff": 0.8137682203314694
+        "cliff": 0.8575650069301941,
+        "noncliff": 0.9474091543388398
     },
     "CHEMBL2047_EC50": {
-        "cliff": 0.9015002483537213,
-        "noncliff": 0.9421977949286717
+        "cliff": 0.9040776130437645,
+        "noncliff": 0.9961519932114002
     },
     "CHEMBL204_Ki": {
-        "cliff": 1.3858936374837587,
-        "noncliff": 1.2324179401454505
+        "cliff": 1.4768684212915473,
+        "noncliff": 1.3519613901742809
     },
     "CHEMBL2147_Ki": {
-        "cliff": 1.2732424634267343,
-        "noncliff": 1.2939352425098682
+        "cliff": 1.258581249930296,
+        "noncliff": 1.3281225285723053
     },
     "CHEMBL214_Ki": {
-        "cliff": 1.0999903994828528,
-        "noncliff": 1.0350236308842558
+        "cliff": 1.157167376541264,
+        "noncliff": 1.0995469344878188
     },
     "CHEMBL218_EC50": {
-        "cliff": 1.0479305971863593,
-        "noncliff": 0.963149464828785
+        "cliff": 1.0479963452412575,
+        "noncliff": 1.048901509465513
     },
     "CHEMBL219_Ki": {
-        "cliff": 1.0862562270729752,
-        "noncliff": 1.0826031213868068
+        "cliff": 1.071193031076269,
+        "noncliff": 1.0855743057291607
     },
     "CHEMBL228_Ki": {
-        "cliff": 1.1633262311577874,
-        "noncliff": 1.0672832686202403
+        "cliff": 1.0958041560994636,
+        "noncliff": 1.1745153653998772
     },
     "CHEMBL231_Ki": {
-        "cliff": 1.1257794142999933,
-        "noncliff": 1.1307751365416443
+        "cliff": 1.1722687779577925,
+        "noncliff": 1.2557941954929712
     },
     "CHEMBL233_Ki": {
-        "cliff": 1.1728722592294238,
-        "noncliff": 1.0898215963534126
+        "cliff": 1.243903159407094,
+        "noncliff": 1.1922300106580699
     },
     "CHEMBL234_Ki": {
-        "cliff": 0.948939930119425,
-        "noncliff": 1.0593697301737688
+        "cliff": 0.9573546855030755,
+        "noncliff": 1.1233820439362165
     },
     "CHEMBL235_EC50": {
-        "cliff": 1.143569150870753,
-        "noncliff": 0.908093151184131
+        "cliff": 1.2176302384245097,
+        "noncliff": 0.9084214245138448
     },
     "CHEMBL236_Ki": {
-        "cliff": 1.2253948640518324,
-        "noncliff": 1.0921924956724627
+        "cliff": 1.2996237061165896,
+        "noncliff": 1.276038735477355
     },
     "CHEMBL237_EC50": {
-        "cliff": 1.271918326036604,
-        "noncliff": 1.2561774273802495
+        "cliff": 1.204690917440379,
+        "noncliff": 1.3978562588295649
     },
     "CHEMBL237_Ki": {
-        "cliff": 1.2349137078230816,
-        "noncliff": 1.0792657786753381
+        "cliff": 1.2659558172068004,
+        "noncliff": 1.0830926903257982
     },
     "CHEMBL238_Ki": {
-        "cliff": 1.1103978581548233,
-        "noncliff": 0.97898698582758
+        "cliff": 1.1187228019996382,
+        "noncliff": 1.0874956076410645
     },
     "CHEMBL239_EC50": {
-        "cliff": 1.1161552614215744,
-        "noncliff": 0.9043919085671436
+        "cliff": 1.1628259106549894,
+        "noncliff": 0.9685716216525634
     },
     "CHEMBL244_Ki": {
-        "cliff": 1.2738260568064428,
-        "noncliff": 1.2565058779412377
+        "cliff": 1.4608860092529756,
+        "noncliff": 1.4542444044352734
     },
     "CHEMBL262_Ki": {
-        "cliff": 1.0502070080395838,
-        "noncliff": 1.079561823514119
+        "cliff": 1.1579595954327924,
+        "noncliff": 1.0961177397603699
     },
     "CHEMBL264_Ki": {
-        "cliff": 1.0513888521356354,
-        "noncliff": 1.0272133827645735
+        "cliff": 1.037560701238936,
+        "noncliff": 1.0755177521472208
     },
     "CHEMBL2835_Ki": {
-        "cliff": 0.9522034100808067,
-        "noncliff": 0.5388599703425316
+        "cliff": 0.8028451209544356,
+        "noncliff": 0.5836732629682899
     },
     "CHEMBL287_Ki": {
-        "cliff": 1.1182390941932856,
-        "noncliff": 0.9905747393585299
+        "cliff": 1.1290714822884074,
+        "noncliff": 1.0001937937273686
     },
     "CHEMBL2971_Ki": {
-        "cliff": 0.8565181921420636,
-        "noncliff": 0.9813451556082372
+        "cliff": 1.0167268753228538,
+        "noncliff": 1.0820829784821815
     },
     "CHEMBL3979_EC50": {
-        "cliff": 0.9197701432934797,
-        "noncliff": 0.9720007598542416
+        "cliff": 0.9945187928596565,
+        "noncliff": 1.0500600431595464
     },
     "CHEMBL4005_Ki": {
-        "cliff": 0.9381994545644102,
-        "noncliff": 0.8929512074568942
+        "cliff": 0.9851212928438852,
+        "noncliff": 0.8960586699636381
     },
     "CHEMBL4203_Ki": {
-        "cliff": 1.1485913358106699,
-        "noncliff": 1.0390501217930206
+        "cliff": 1.1431591136392898,
+        "noncliff": 1.0537479742658489
     },
     "CHEMBL4616_EC50": {
-        "cliff": 0.841693787440133,
-        "noncliff": 0.9318794032498988
+        "cliff": 0.8994922679636951,
+        "noncliff": 0.9865150295015976
     },
     "CHEMBL4792_Ki": {
-        "cliff": 1.0860731713826952,
-        "noncliff": 1.044218698595211
+        "cliff": 1.1257790668053251,
+        "noncliff": 1.146256038488553
     },
 }
 ```
@@ -1842,330 +1843,330 @@ results_dict = {
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.044405 |
-| noncliff test rmse | 1.109158 |
-| cliff test rmse    | 0.946116 |
-| overall test mae   | 0.832639 |
-| spearman           | 0.700863 |
+| overall test rmse  | 1.151542 |
+| noncliff test rmse | 1.252352 |
+| cliff test rmse    | 0.993003 |
+| overall test mae   | 0.903786 |
+| spearman           | 0.681000 |
 
 
 ### `CHEMBL1871_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 0.881826 |
-| noncliff test rmse | 0.770302 |
-| cliff test rmse    | 1.168297 |
-| overall test mae   | 0.699369 |
-| spearman           | 0.564572 |
+| overall test rmse  | 0.933270 |
+| noncliff test rmse | 0.817317 |
+| cliff test rmse    | 1.232076 |
+| overall test mae   | 0.757899 |
+| spearman           | 0.493244 |
 
 
 ### `CHEMBL2034_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 0.867321 |
-| noncliff test rmse | 0.852089 |
-| cliff test rmse    | 0.895886 |
-| overall test mae   | 0.698108 |
-| spearman           | 0.444934 |
+| overall test rmse  | 0.903276 |
+| noncliff test rmse | 0.933954 |
+| cliff test rmse    | 0.841142 |
+| overall test mae   | 0.711002 |
+| spearman           | 0.464441 |
 
 
 ### `CHEMBL2047_EC50`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 0.906136 |
-| noncliff test rmse | 0.909225 |
-| cliff test rmse    | 0.901295 |
-| overall test mae   | 0.729782 |
-| spearman           | 0.441009 |
+| overall test rmse  | 0.961831 |
+| noncliff test rmse | 0.999418 |
+| cliff test rmse    | 0.900065 |
+| overall test mae   | 0.772024 |
+| spearman           | 0.191774 |
 
 
 ### `CHEMBL204_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.308225 |
-| noncliff test rmse | 1.254569 |
-| cliff test rmse    | 1.385493 |
-| overall test mae   | 1.055578 |
-| spearman           | 0.515543 |
+| overall test rmse  | 1.402132 |
+| noncliff test rmse | 1.331039 |
+| cliff test rmse    | 1.503359 |
+| overall test mae   | 1.149105 |
+| spearman           | 0.381257 |
 
 
 ### `CHEMBL2147_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.294174 |
-| noncliff test rmse | 1.326757 |
-| cliff test rmse    | 1.242517 |
-| overall test mae   | 1.066774 |
-| spearman           | 0.732145 |
+| overall test rmse  | 1.338515 |
+| noncliff test rmse | 1.384718 |
+| cliff test rmse    | 1.264340 |
+| overall test mae   | 1.099208 |
+| spearman           | 0.720624 |
 
 
 ### `CHEMBL214_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.039028 |
-| noncliff test rmse | 1.031793 |
-| cliff test rmse    | 1.051344 |
-| overall test mae   | 0.852223 |
-| spearman           | 0.375546 |
+| overall test rmse  | 1.130187 |
+| noncliff test rmse | 1.112502 |
+| cliff test rmse    | 1.159947 |
+| overall test mae   | 0.922830 |
+| spearman           | 0.116046 |
 
 
 ### `CHEMBL218_EC50`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.030389 |
-| noncliff test rmse | 1.005852 |
-| cliff test rmse    | 1.071672 |
-| overall test mae   | 0.844844 |
-| spearman           | 0.171986 |
+| overall test rmse  | 1.055998 |
+| noncliff test rmse | 1.055015 |
+| cliff test rmse    | 1.057703 |
+| overall test mae   | 0.875888 |
+| spearman           | 0.022889 |
 
 
 ### `CHEMBL219_Ki`
 
-| metric             |    value |
-|:-------------------|---------:|
-| overall test rmse  | 1.093336 |
-| noncliff test rmse | 1.076848 |
-| cliff test rmse    | 1.118044 |
-| overall test mae   | 0.879113 |
-| spearman           | 0.049763 |
+| metric             |      value |
+|:-------------------|-----------:|
+| overall test rmse  |   1.079906 |
+| noncliff test rmse |   1.085574 |
+| cliff test rmse    |   1.071193 |
+| overall test mae   |   0.875549 |
+| spearman           | nan        |
 
 
 ### `CHEMBL228_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.151176 |
-| noncliff test rmse | 1.131705 |
-| cliff test rmse    | 1.183408 |
-| overall test mae   | 0.949935 |
-| spearman           | 0.258784 |
+| overall test rmse  | 1.145474 |
+| noncliff test rmse | 1.181019 |
+| cliff test rmse    | 1.082642 |
+| overall test mae   | 0.942590 |
+| spearman           | 0.274491 |
 
 
 ### `CHEMBL231_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.188296 |
-| noncliff test rmse | 1.185358 |
-| cliff test rmse    | 1.197368 |
-| overall test mae   | 1.006690 |
-| spearman           | 0.413581 |
+| overall test rmse  | 1.246134 |
+| noncliff test rmse | 1.269030 |
+| cliff test rmse    | 1.172217 |
+| overall test mae   | 1.064190 |
+| spearman           | 0.323919 |
 
 
 ### `CHEMBL233_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.138453 |
-| noncliff test rmse | 1.093800 |
-| cliff test rmse    | 1.199524 |
-| overall test mae   | 0.916887 |
-| spearman           | 0.484729 |
+| overall test rmse  | 1.252551 |
+| noncliff test rmse | 1.241631 |
+| cliff test rmse    | 1.268030 |
+| overall test mae   | 1.028043 |
+| spearman           | 0.297012 |
 
 
 ### `CHEMBL234_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.017444 |
-| noncliff test rmse | 1.060722 |
-| cliff test rmse    | 0.958704 |
-| overall test mae   | 0.816614 |
-| spearman           | 0.446144 |
+| overall test rmse  | 1.060646 |
+| noncliff test rmse | 1.126914 |
+| cliff test rmse    | 0.968439 |
+| overall test mae   | 0.857561 |
+| spearman           | 0.342397 |
 
 
 ### `CHEMBL235_EC50`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 0.981118 |
-| noncliff test rmse | 0.900526 |
-| cliff test rmse    | 1.101393 |
-| overall test mae   | 0.769752 |
-| spearman           | 0.456684 |
+| overall test rmse  | 1.030649 |
+| noncliff test rmse | 0.907208 |
+| cliff test rmse    | 1.207203 |
+| overall test mae   | 0.816674 |
+| spearman           | 0.386685 |
 
 
 ### `CHEMBL236_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.159907 |
-| noncliff test rmse | 1.120330 |
-| cliff test rmse    | 1.218860 |
-| overall test mae   | 0.931798 |
-| spearman           | 0.492378 |
+| overall test rmse  | 1.298179 |
+| noncliff test rmse | 1.292469 |
+| cliff test rmse    | 1.307003 |
+| overall test mae   | 1.071007 |
+| spearman           | 0.253609 |
 
 
 ### `CHEMBL237_EC50`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.306549 |
-| noncliff test rmse | 1.346687 |
-| cliff test rmse    | 1.260041 |
-| overall test mae   | 1.107422 |
-| spearman           | 0.423073 |
+| overall test rmse  | 1.297331 |
+| noncliff test rmse | 1.376413 |
+| cliff test rmse    | 1.202523 |
+| overall test mae   | 1.067045 |
+| spearman           | 0.462620 |
 
 
 ### `CHEMBL237_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.114353 |
-| noncliff test rmse | 1.056321 |
-| cliff test rmse    | 1.187722 |
-| overall test mae   | 0.882724 |
-| spearman           | 0.597420 |
+| overall test rmse  | 1.141013 |
+| noncliff test rmse | 1.071781 |
+| cliff test rmse    | 1.227729 |
+| overall test mae   | 0.906216 |
+| spearman           | 0.552804 |
 
 
 ### `CHEMBL238_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.014767 |
-| noncliff test rmse | 0.989484 |
-| cliff test rmse    | 1.084122 |
-| overall test mae   | 0.821210 |
-| spearman           | 0.520080 |
+| overall test rmse  | 1.109636 |
+| noncliff test rmse | 1.098723 |
+| cliff test rmse    | 1.140407 |
+| overall test mae   | 0.942064 |
+| spearman           | 0.304757 |
 
 
 ### `CHEMBL239_EC50`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.034082 |
-| noncliff test rmse | 0.950051 |
-| cliff test rmse    | 1.145826 |
-| overall test mae   | 0.843224 |
-| spearman           | 0.334102 |
+| overall test rmse  | 1.059918 |
+| noncliff test rmse | 0.977391 |
+| cliff test rmse    | 1.170071 |
+| overall test mae   | 0.846355 |
+| spearman           | 0.292938 |
 
 
 ### `CHEMBL244_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.268331 |
-| noncliff test rmse | 1.277795 |
-| cliff test rmse    | 1.257858 |
-| overall test mae   | 1.020730 |
-| spearman           | 0.626012 |
+| overall test rmse  | 1.448787 |
+| noncliff test rmse | 1.434860 |
+| cliff test rmse    | 1.463925 |
+| overall test mae   | 1.214605 |
+| spearman           | 0.447785 |
 
 
 ### `CHEMBL262_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.068652 |
-| noncliff test rmse | 1.066206 |
-| cliff test rmse    | 1.079363 |
-| overall test mae   | 0.888264 |
-| spearman           | 0.217437 |
+| overall test rmse  | 1.119227 |
+| noncliff test rmse | 1.102843 |
+| cliff test rmse    | 1.188733 |
+| overall test mae   | 0.921471 |
+| spearman           | 0.074117 |
 
 
 ### `CHEMBL264_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.044067 |
-| noncliff test rmse | 1.042501 |
-| cliff test rmse    | 1.046257 |
-| overall test mae   | 0.839319 |
-| spearman           | 0.322743 |
+| overall test rmse  | 1.061184 |
+| noncliff test rmse | 1.077874 |
+| cliff test rmse    | 1.037339 |
+| overall test mae   | 0.858818 |
+| spearman           | 0.244536 |
 
 
 ### `CHEMBL2835_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 0.604685 |
-| noncliff test rmse | 0.546115 |
-| cliff test rmse    | 0.975466 |
-| overall test mae   | 0.393113 |
-| spearman           | 0.679274 |
+| overall test rmse  | 0.625803 |
+| noncliff test rmse | 0.592895 |
+| cliff test rmse    | 0.860371 |
+| overall test mae   | 0.408245 |
+| spearman           | 0.634311 |
 
 
 ### `CHEMBL287_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.037226 |
-| noncliff test rmse | 0.986446 |
-| cliff test rmse    | 1.113309 |
-| overall test mae   | 0.840595 |
-| spearman           | 0.126506 |
+| overall test rmse  | 1.050910 |
+| noncliff test rmse | 1.003776 |
+| cliff test rmse    | 1.121879 |
+| overall test mae   | 0.849776 |
+| spearman           | 0.033487 |
 
 
 ### `CHEMBL2971_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 0.955139 |
-| noncliff test rmse | 0.957039 |
-| cliff test rmse    | 0.945977 |
-| overall test mae   | 0.722953 |
-| spearman           | 0.715549 |
+| overall test rmse  | 1.085679 |
+| noncliff test rmse | 1.095094 |
+| cliff test rmse    | 1.039359 |
+| overall test mae   | 0.816454 |
+| spearman           | 0.644237 |
 
 
 ### `CHEMBL3979_EC50`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 0.985235 |
-| noncliff test rmse | 1.005385 |
-| cliff test rmse    | 0.956224 |
-| overall test mae   | 0.824698 |
-| spearman           | 0.476435 |
+| overall test rmse  | 1.008770 |
+| noncliff test rmse | 1.033279 |
+| cliff test rmse    | 0.973312 |
+| overall test mae   | 0.853148 |
+| spearman           | 0.454794 |
 
 
 ### `CHEMBL4005_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 0.896976 |
-| noncliff test rmse | 0.862033 |
-| cliff test rmse    | 0.943162 |
-| overall test mae   | 0.719811 |
-| spearman           | 0.572758 |
+| overall test rmse  | 0.983937 |
+| noncliff test rmse | 0.914926 |
+| cliff test rmse    | 1.072066 |
+| overall test mae   | 0.786462 |
+| spearman           | 0.417641 |
 
 
 ### `CHEMBL4203_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.054227 |
-| noncliff test rmse | 1.044537 |
-| cliff test rmse    | 1.150715 |
-| overall test mae   | 0.832473 |
-| spearman           | 0.215430 |
+| overall test rmse  | 1.062764 |
+| noncliff test rmse | 1.056450 |
+| cliff test rmse    | 1.126702 |
+| overall test mae   | 0.854892 |
+| spearman           | 0.142682 |
 
 
 ### `CHEMBL4616_EC50`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 0.892682 |
-| noncliff test rmse | 0.928674 |
-| cliff test rmse    | 0.858845 |
-| overall test mae   | 0.750649 |
-| spearman           | 0.207697 |
+| overall test rmse  | 0.948642 |
+| noncliff test rmse | 0.997381 |
+| cliff test rmse    | 0.902314 |
+| overall test mae   | 0.792889 |
+| spearman           | 0.094007 |
 
 
 ### `CHEMBL4792_Ki`
 
 | metric             |    value |
 |:-------------------|---------:|
-| overall test rmse  | 1.094315 |
-| noncliff test rmse | 1.088446 |
-| cliff test rmse    | 1.099316 |
-| overall test mae   | 0.898646 |
-| spearman           | 0.326772 |
+| overall test rmse  | 1.141175 |
+| noncliff test rmse | 1.147219 |
+| cliff test rmse    | 1.135973 |
+| overall test mae   | 0.922097 |
+| spearman           | 0.188355 |
 
 
 ### Summary
@@ -2173,124 +2174,124 @@ results_dict = {
 ```
 results_dict = {
     "CHEMBL1862_Ki": {
-        "cliff": 0.9461162464888063,
-        "noncliff": 1.1091581480469441
+        "cliff": 0.9930033563006303,
+        "noncliff": 1.2523519748136538
     },
     "CHEMBL1871_Ki": {
-        "cliff": 1.1682966133900465,
-        "noncliff": 0.7703023131755757
+        "cliff": 1.2320763997349156,
+        "noncliff": 0.8173165395764965
     },
     "CHEMBL2034_Ki": {
-        "cliff": 0.8958863957892387,
-        "noncliff": 0.8520889570453356
+        "cliff": 0.8411415079662464,
+        "noncliff": 0.9339539025099447
     },
     "CHEMBL2047_EC50": {
-        "cliff": 0.9012954142949383,
-        "noncliff": 0.9092245890077132
+        "cliff": 0.9000651778940425,
+        "noncliff": 0.9994182366753493
     },
     "CHEMBL204_Ki": {
-        "cliff": 1.3854932818520467,
-        "noncliff": 1.2545691229129077
+        "cliff": 1.5033590213353516,
+        "noncliff": 1.3310387882885437
     },
     "CHEMBL2147_Ki": {
-        "cliff": 1.2425172414302663,
-        "noncliff": 1.3267567494582893
+        "cliff": 1.264339829176728,
+        "noncliff": 1.3847176604469065
     },
     "CHEMBL214_Ki": {
-        "cliff": 1.051344028978143,
-        "noncliff": 1.0317933006261637
+        "cliff": 1.1599473380719507,
+        "noncliff": 1.1125020180086846
     },
     "CHEMBL218_EC50": {
-        "cliff": 1.0716717529721496,
-        "noncliff": 1.005852479310479
+        "cliff": 1.0577026304788453,
+        "noncliff": 1.055015140207643
     },
     "CHEMBL219_Ki": {
-        "cliff": 1.1180444105152398,
-        "noncliff": 1.0768482245860904
+        "cliff": 1.071193031076269,
+        "noncliff": 1.0855743057291607
     },
     "CHEMBL228_Ki": {
-        "cliff": 1.1834084967311063,
-        "noncliff": 1.1317054678831826
+        "cliff": 1.0826417050711155,
+        "noncliff": 1.181019414523365
     },
     "CHEMBL231_Ki": {
-        "cliff": 1.197367612588934,
-        "noncliff": 1.1853584538198478
+        "cliff": 1.17221680208279,
+        "noncliff": 1.2690302083792468
     },
     "CHEMBL233_Ki": {
-        "cliff": 1.19952358886313,
-        "noncliff": 1.093799507860398
+        "cliff": 1.2680296896663938,
+        "noncliff": 1.2416309770011982
     },
     "CHEMBL234_Ki": {
-        "cliff": 0.9587039638730116,
-        "noncliff": 1.0607218061120969
+        "cliff": 0.9684392057219373,
+        "noncliff": 1.126914477292852
     },
     "CHEMBL235_EC50": {
-        "cliff": 1.1013929356501586,
-        "noncliff": 0.9005256196139234
+        "cliff": 1.2072027796438665,
+        "noncliff": 0.9072078574115882
     },
     "CHEMBL236_Ki": {
-        "cliff": 1.2188597595182202,
-        "noncliff": 1.1203298428639141
+        "cliff": 1.3070026858138164,
+        "noncliff": 1.2924692849076576
     },
     "CHEMBL237_EC50": {
-        "cliff": 1.2600410740573356,
-        "noncliff": 1.3466872311370022
+        "cliff": 1.2025233311969918,
+        "noncliff": 1.3764132168168337
     },
     "CHEMBL237_Ki": {
-        "cliff": 1.1877219008221982,
-        "noncliff": 1.0563211031380182
+        "cliff": 1.2277294999171757,
+        "noncliff": 1.0717805279033334
     },
     "CHEMBL238_Ki": {
-        "cliff": 1.0841220058471108,
-        "noncliff": 0.9894841467049288
+        "cliff": 1.1404071288351607,
+        "noncliff": 1.098722530849147
     },
     "CHEMBL239_EC50": {
-        "cliff": 1.1458259313948762,
-        "noncliff": 0.9500510217087819
+        "cliff": 1.1700709777719456,
+        "noncliff": 0.9773913894617201
     },
     "CHEMBL244_Ki": {
-        "cliff": 1.2578575581571358,
-        "noncliff": 1.2777953937559812
+        "cliff": 1.4639249057641763,
+        "noncliff": 1.434859974120119
     },
     "CHEMBL262_Ki": {
-        "cliff": 1.0793633739624677,
-        "noncliff": 1.0662055258837924
+        "cliff": 1.188733307806715,
+        "noncliff": 1.102842670853273
     },
     "CHEMBL264_Ki": {
-        "cliff": 1.0462573172799587,
-        "noncliff": 1.042500743991163
+        "cliff": 1.0373392625774702,
+        "noncliff": 1.0778736252781447
     },
     "CHEMBL2835_Ki": {
-        "cliff": 0.9754655305901822,
-        "noncliff": 0.5461145368381278
+        "cliff": 0.8603709599745762,
+        "noncliff": 0.5928950467009075
     },
     "CHEMBL287_Ki": {
-        "cliff": 1.1133087398059205,
-        "noncliff": 0.9864463830457344
+        "cliff": 1.1218787006723219,
+        "noncliff": 1.0037755665687371
     },
     "CHEMBL2971_Ki": {
-        "cliff": 0.9459773821518664,
-        "noncliff": 0.9570389421850033
+        "cliff": 1.0393592414708621,
+        "noncliff": 1.095094244318275
     },
     "CHEMBL3979_EC50": {
-        "cliff": 0.9562236685292649,
-        "noncliff": 1.0053847908811
+        "cliff": 0.973312119057975,
+        "noncliff": 1.0332785019131878
     },
     "CHEMBL4005_Ki": {
-        "cliff": 0.943162490622422,
-        "noncliff": 0.8620327282585831
+        "cliff": 1.0720655092300446,
+        "noncliff": 0.9149263530030963
     },
     "CHEMBL4203_Ki": {
-        "cliff": 1.1507147636885058,
-        "noncliff": 1.0445370525667035
+        "cliff": 1.126702407600478,
+        "noncliff": 1.056449749417791
     },
     "CHEMBL4616_EC50": {
-        "cliff": 0.8588449194776738,
-        "noncliff": 0.9286735738663225
+        "cliff": 0.9023140932122374,
+        "noncliff": 0.9973805189212213
     },
     "CHEMBL4792_Ki": {
-        "cliff": 1.099316242746798,
-        "noncliff": 1.0884456533787414
+        "cliff": 1.1359734018345375,
+        "noncliff": 1.147219280485148
     },
 }
 ```

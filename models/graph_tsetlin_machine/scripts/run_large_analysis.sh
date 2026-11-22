@@ -17,12 +17,12 @@ PROV_M="provenance: LARGE sweep (post-IMA-fix scale search), output/benchmark_mo
 echo "=== GraphTM.md (polaris, large) ==="
 conda run -n $ENV python3 scripts/make_analysis_md.py \
   output/benchmark_polaris_large polaris \
-  ../analysis/polaris_results/GraphTM.md "$PROV_P"
+  ../../analysis/polaris_results/GraphTM.md "$PROV_P"
 
 echo "=== GraphTM.md (moleculeace, large) ==="
 conda run -n $ENV python3 scripts/make_analysis_md.py \
   output/benchmark_moleculeace_large moleculeace \
-  ../analysis/moleculeace_results/GraphTM.md "$PROV_M"
+  ../../analysis/moleculeace_results/GraphTM.md "$PROV_M"
 
 echo "=== verify md parse ==="
 conda run -n $ENV python3 scripts/verify_analysis_md.py
