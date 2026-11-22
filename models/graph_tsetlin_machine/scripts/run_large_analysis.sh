@@ -40,4 +40,8 @@ conda run -n $ENV python3 scripts/compare_sweeps.py output/benchmark_polaris out
 conda run -n $ENV python3 scripts/compare_sweeps.py output/benchmark_polaris_tuned output/benchmark_polaris_large polaris | tee output/compare_polaris_large_vs_tuned.md
 conda run -n $ENV python3 scripts/compare_sweeps.py output/benchmark_moleculeace output/benchmark_moleculeace_large moleculeace | tee output/compare_molace_large_vs_untuned.md
 conda run -n $ENV python3 scripts/compare_sweeps.py output/benchmark_moleculeace_tuned output/benchmark_moleculeace_large moleculeace | tee output/compare_molace_large_vs_tuned.md
+
+echo "=== statistical digest ==="
+echo "$(cd .. && git rev-parse --short HEAD)" > /tmp/gitcommit.txt
+conda run -n $ENV python3 scripts/make_digest_md.py
 echo "=== ANALYSIS PIPELINE DONE ==="
