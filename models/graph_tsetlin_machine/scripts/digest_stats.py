@@ -43,7 +43,14 @@ def polaris_winner_sets(agg_dir: Path) -> tuple[dict, pd.DataFrame]:
     # against the per-seed metric dict (verify_sweep method - offline, no
     # po.load_benchmark). MSE/MAE scaled min-max per benchmark so higher =
     # better, exactly as hsd.ipynb cells 7/11.
-    agg = json.loads((agg_dir / "results_polaris_single.json").read_text())
+    # main aggregate json: single-stage name, else any results_polaris_*.json
+    p = agg_dir / "results_polaris_single.json"
+    if not p.exists():
+        cands = sorted(agg_dir.glob("results_polaris_*.json"))
+        cands = [c for c in cands
+                 if "mean_baseline" not in c.name and "shuffled" not in c.name]
+        p = cands[0]
+    agg = json.loads(p.read_text())
     mlab_by_b = {}
     for f in sorted((agg_dir / "per_seed").glob("*.json")):
         d = json.loads(f.read_text())
