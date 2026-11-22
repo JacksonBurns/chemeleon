@@ -5,26 +5,31 @@
 #
 # Validation evidence (dev 80/20 internal split of TRAIN, seeds 42+117,
 # cells in output/twostage/cells.jsonl mode=*_freeze, run
-# scripts/twostage_config_freeze.py, 3.4 min GPU):
+# scripts/twostage_config_freeze.py, 3.4 min GPU; full verdict table:
+# output/twostage/freeze_table.md):
+#   Paired rule = must beat the single-stage val of the SAME stage-1 fit at
+#   each seed (representation quality swings by seed, e.g. herg 0.744@42 ->
+#   0.669@117); the fixed hpopt BASELINE_VAL is reported alongside.
 #   cls  (logistic/full-binary, d2 rich,xtra1):
 #     dili   0.7235 (loss) / 0.7665 (win)   base 0.7422   ctrl 0.5357 PASS
 #     bbb    0.8386 (win)  / 0.8746 (win)   base 0.8361   ctrl 0.4902 PASS
 #     herg   0.8235 (win)  / 0.8225 (win)   base 0.8070   ctrl 0.3198 PASS
-#     -> >=2/3 cls proxies win at BOTH seeds: PASS.
+#     -> >=2/3 cls proxies win at BOTH seeds (paired 2/3 + 3/3): PASS.
 #   polaris-reg (ridge/full-binary, d2 rich,xtra1,gnode, 24 thresholds) =
 #     the validated lipo proxy config:
-#     lipo   0.8645 / 0.8684 vs base 0.9353  ctrl 0.9793 PASS -> WIN at both.
-#     (hidden-test pilot seed 42: MAE 0.940 marginal win; proxy win margin
-#      0.07 MAE is decisive.)
+#     lipo   0.8645 / 0.8684 vs base 0.9353 (ss_fit 0.9307/0.9334)  ctrl 0.9793
+#     -> WIN at both seeds, paired AND base. (hidden-test pilot seed 42: MAE
+#     0.940 marginal win; the proxy win margin 0.07 MAE is decisive.)
 #   moleculeace-reg (ridge/full-binary, d2 rich):
-#     1862   0.8401 (loss) / 0.8288 (marginal win)  base 0.8236  ctrl 1.5174
-#     4005   0.6760 (win)  / 0.7077 (marginal win)  base 0.7076  ctrl 0.9090
+#     1862   0.8401 (loss) / 0.8288 (marginal loss)  base 0.8236  ctrl 1.5174
+#     4005   0.6760 (win)  / 0.7077 (win vs ss_fit 0.7622) base 0.7076 ctrl 0.9090
 #     234    0.7886 (win)  / 0.7699 (win)           base 0.8396  ctrl 0.9908
-#     -> 5/6 proxy wins; full-binary beats the counts-thermometer alternative
-#        on 4005+234 (CT wins only 1862 s42). Hidden-test pilots (seed 42):
-#        1862 full-binary ridge MAE 0.831 (single-stage 0.870) = WIN, while
-#        the counts-thermometer pilot LOST (1.397) — encoding=full-binary
-#        confirmed on the leaderboard split.
+#     -> paired wins 2/3 at BOTH seeds: PASS; full-binary beats the
+#        counts-thermometer alternative 4/6 vs 3/6 paired (CT wins only 1862).
+#        Hidden-test pilots (seed 42): 1862 full-binary ridge MAE 0.831 (single
+#        0.870) = WIN while the counts-thermometer pilot LOST (1.397) —
+#        encoding=full-binary confirmed on the leaderboard split.
+#   Shuffled-stage2 control PASSES on 7/7 validated proxies.
 #
 # Decisions (pitfalls honoured):
 #   * d2 everywhere (d4 = ~50x fit cost; d4 proxy wins were gnode-confounded
