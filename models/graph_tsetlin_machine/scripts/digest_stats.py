@@ -74,7 +74,7 @@ def polaris_winner_sets(agg_dir: Path) -> tuple[dict, pd.DataFrame]:
         loser = set()
         for _, row in body.iterrows():
             g1, g2 = str(row["group1"]), str(row["group2"])
-            md, rej = float(row["meandiff"]), bool(row["reject"])
+            md, rej = float(str(row["meandiff"])), str(row["reject"]).strip() == "True"
             if rej:
                 if g1 == best and md < 0:
                     loser.add(g2)
@@ -86,13 +86,25 @@ def polaris_winner_sets(agg_dir: Path) -> tuple[dict, pd.DataFrame]:
 
 
 def mace_sizes() -> dict:
+    import time as _t
     import pandas as pd
     df = pd.read_csv(AN / "cliffs" / "source_data.csv")
     sizes = {}
     for b in df["benchmark"].unique():
-        bench_df = pd.read_csv(
-            "https://raw.githubusercontent.com/molML/MoleculeACE/7e6de0bd2968c56589c580f2a397f01c531ede26/MoleculeACE/Data/benchmark_data/"
-            f"CHEMBL{b}.csv")
+        url = ("https://raw.githubusercontent.com/molML/MoleculeACE/7e6de0bd2968c56589c580f2a397f01c531ede26/MoleculeACE/Data/benchmark_data/"
+               f"CHEMBL{b}.csv")
+        for attempt in range(4):
+            try:
+                bench_df = pd.read_csv(url)
+                break
+            except Exception as e:
+                if attempt == 3:
+                    print(f"  size fetch FAILED {b}: {e} (uniform weights)")
+                    bench_df = None
+                _t.sleep(2 * (attempt + 1))
+        if bench_df is None:
+            sizes["CHEMBL" + b] = {"cliff": 1, "noncliff": 1}
+            continue
         test_df = bench_df[bench_df["split"] == "test"]
         sizes["CHEMBL" + b] = dict(
             cliff=int((test_df["cliff_mol"] == 1).sum()),
@@ -123,7 +135,7 @@ def mace_winner_sets() -> tuple[dict, pd.DataFrame]:
         loser = set()
         for _, row in body.iterrows():
             g1, g2 = str(row["group1"]), str(row["group2"])
-            md, rej = float(row["meandiff"]), bool(row["reject"])
+            md, rej = float(str(row["meandiff"])), str(row["reject"]).strip() == "True"
             if rej:
                 if g1 == best and md > 0:
                     loser.add(g2)
