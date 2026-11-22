@@ -20,7 +20,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HERE / "scripts"))
 
-from two_stage_validate import BASELINE_VAL, FAMILY_BEST, TASK  # noqa: E402
+from two_stage_validate import (BASELINE_VAL, FAMILY_BEST,  # noqa: E402
+                                proxy_task)
 
 
 def load():
@@ -38,7 +39,7 @@ def main():
     wins = 0
     n_proxy = 0
     for proxy in FAMILY_BEST:
-        task = TASK[proxy]
+        task = proxy_task(proxy)
         lower = task == "regression"
         metric = "val_mae" if lower else "val_auc"
         base = BASELINE_VAL[proxy]
