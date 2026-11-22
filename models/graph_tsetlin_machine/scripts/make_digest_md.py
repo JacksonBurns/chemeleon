@@ -20,16 +20,16 @@ import pandas as pd
 from scipy.stats import norm, ttest_ind
 
 HERE = Path(__file__).resolve().parents[1]          # models/graph_tsetlin_machine
-REPO = HERE.parents[0]
+REPO = HERE.parents[1]
 AN = REPO / "analysis"
 sys.path.insert(0, str(HERE / "scripts"))
 from digest_stats import polaris_winner_sets, mace_winner_sets, LOWER_BETTER  # noqa: E402
 
-POL_DIR = HERE / "output" / "benchmark_polaris_large"
-MOL_DIR = HERE / "output" / "benchmark_moleculeace_large"
+POL_DIR = Path(sys.argv[1]) if len(sys.argv) > 1 else (HERE / "output" / "benchmark_polaris_large")
+MOL_DIR = Path(sys.argv[2]) if len(sys.argv) > 2 else (HERE / "output" / "benchmark_moleculeace_large")
+OUT = Path(sys.argv[3]) if len(sys.argv) > 3 else (AN / "graph_tm_statistical_digest.md")
 POL_T = HERE / "output" / "benchmark_polaris_tuned"
 MOL_T = HERE / "output" / "benchmark_moleculeace_tuned"
-OUT = AN / "graph_tm_statistical_digest.md"
 
 
 def load_agg(p: Path) -> dict:
