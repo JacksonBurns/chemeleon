@@ -60,8 +60,10 @@ def log(lines, path: Path, msg: str) -> None:
 
 
 def result_json_path(out_dir: Path, bset: str, impl: str, mode: str = "eval") -> Path:
-    suffix = "" if mode == "eval" else ("_mean_baseline" if mode == "mean-baseline"
-                                        else "_shuffled")
+    suffix = "" if mode == "eval" else (
+        "_mean_baseline" if mode == "mean-baseline"
+        else "_shuffled_stage2" if mode == "shuffled-stage2"
+        else "_shuffled")
     return out_dir / f"results_{bset}_{impl}{suffix}.json"
 
 
@@ -108,6 +110,17 @@ def main() -> int:
     ap.add_argument("--n-thresholds", type=int, default=16)
     ap.add_argument("--hypervector-size", type=int, default=None)
     ap.add_argument("--max-included-literals", type=int, default=None)
+    ap.add_argument("--head", default=None,
+                    help="two-stage: stage-2 head (tm2|ridge|logistic); "
+                         "overridable per benchmark via --params-yaml key 'head'")
+    ap.add_argument("--encoding", default=None,
+                    help="two-stage: counts-thermometer|full-binary; "
+                         "params-yaml key 'encoding'")
+    ap.add_argument("--head-features", default=None,
+                    help="two-stage: counts|all; params-yaml key 'head_features'")
+    ap.add_argument("--bits-per-count", type=int, default=None,
+                    help="two-stage: thermometer bits cap per count column; "
+                         "params-yaml key 'bits_per_count'")
     ap.add_argument("--params-yaml", default=None,
                     help="YAML map benchmark_name -> param overrides (features,"
                          " clauses, depth, T, s, s_norm, epochs, n_thresholds,"
@@ -115,10 +128,13 @@ def main() -> int:
                          " applied per cell on top of the CLI defaults; "
                          "'__default__' key + family keys ('cls','reg') "
                          "supported. The hpopt tuned sweep uses this.")
-    ap.add_argument("--mode", choices=("eval", "mean-baseline", "shuffled"),
+    ap.add_argument("--mode", choices=("eval", "mean-baseline", "shuffled",
+                                       "shuffled-stage2"),
                     default="eval",
                     help="mean-baseline: constant mean-of-train predictor (reg). "
-                         "shuffled: shuffled-label control (all benchmarks).")
+                         "shuffled: shuffled-label control (all benchmarks). "
+                         "shuffled-stage2: two-stage control — stage 1 trains "
+                         "on real labels, only stage 2 sees permuted labels.")
     ap.add_argument("--tag", default=None, help="ledger sweep tag (source suffix)")
     ap.add_argument("--benchmarks", nargs="+", default=None,
                     help="restrict to these benchmark names")
@@ -190,6 +206,8 @@ def main() -> int:
         common.append("--mean-baseline")
     if args.mode == "shuffled":
         common.append("--shuffle-labels")
+    if args.mode == "shuffled-stage2":
+        common.append("--shuffle-stage2")
     tag = args.tag or f"{args.benchmark_set}_{args.mode}"
     env = {**os.environ, "BENCHMARK_SET": args.benchmark_set,
            "PYTHONUNBUFFERED": "1"}
@@ -212,6 +230,9 @@ def main() -> int:
             "n_thresholds": args.n_thresholds,
             "hypervector_size": args.hypervector_size,
             "max_included_literals": args.max_included_literals,
+            "head": args.head, "encoding": args.encoding,
+            "head_features": args.head_features,
+            "bits_per_count": args.bits_per_count,
         }, b)
         cmd = base_cmd + [
             "--depth", str(merged["depth"]),
@@ -227,6 +248,12 @@ def main() -> int:
             cmd += ["--hypervector-size", str(merged["hypervector_size"])]
         if merged.get("max_included_literals") is not None:
             cmd += ["--max-included-literals", str(merged["max_included_literals"])]
+        for key, flag in (("head", "--head"), ("encoding", "--encoding"),
+                          ("head_features", "--head-features")):
+            if merged.get(key) is not None:
+                cmd += [flag, str(merged[key])]
+        if merged.get("bits_per_count") is not None:
+            cmd += ["--bits-per-count", str(merged["bits_per_count"])]
         cmd += common
         return cmd + ["--benchmarks", b,
                       "--seeds", str(seed),

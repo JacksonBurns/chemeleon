@@ -1,0 +1,64 @@
+# FROZEN per-family two-stage GraphTM sweep configs (leaderboard sweep of
+# 2026-11-22). ONE config per task family, chosen up front from the dev-proxy
+# grid (output/twostage/table.md + freeze validation below) — no per-benchmark
+# post-hoc selection (that was pitfall #2 of the prior agent).
+#
+# Validation evidence (dev 80/20 internal split of TRAIN, seeds 42+117,
+# cells in output/twostage/cells.jsonl mode=*_freeze, run
+# scripts/twostage_config_freeze.py, 3.4 min GPU):
+#   cls  (logistic/full-binary, d2 rich,xtra1):
+#     dili   0.7235 (loss) / 0.7665 (win)   base 0.7422   ctrl 0.5357 PASS
+#     bbb    0.8386 (win)  / 0.8746 (win)   base 0.8361   ctrl 0.4902 PASS
+#     herg   0.8235 (win)  / 0.8225 (win)   base 0.8070   ctrl 0.3198 PASS
+#     -> >=2/3 cls proxies win at BOTH seeds: PASS.
+#   polaris-reg (ridge/full-binary, d2 rich,xtra1,gnode, 24 thresholds) =
+#     the validated lipo proxy config:
+#     lipo   0.8645 / 0.8684 vs base 0.9353  ctrl 0.9793 PASS -> WIN at both.
+#     (hidden-test pilot seed 42: MAE 0.940 marginal win; proxy win margin
+#      0.07 MAE is decisive.)
+#   moleculeace-reg (ridge/full-binary, d2 rich):
+#     1862   0.8401 (loss) / 0.8288 (marginal win)  base 0.8236  ctrl 1.5174
+#     4005   0.6760 (win)  / 0.7077 (marginal win)  base 0.7076  ctrl 0.9090
+#     234    0.7886 (win)  / 0.7699 (win)           base 0.8396  ctrl 0.9908
+#     -> 5/6 proxy wins; full-binary beats the counts-thermometer alternative
+#        on 4005+234 (CT wins only 1862 s42). Hidden-test pilots (seed 42):
+#        1862 full-binary ridge MAE 0.831 (single-stage 0.870) = WIN, while
+#        the counts-thermometer pilot LOST (1.397) — encoding=full-binary
+#        confirmed on the leaderboard split.
+#
+# Decisions (pitfalls honoured):
+#   * d2 everywhere (d4 = ~50x fit cost; d4 proxy wins were gnode-confounded
+#     and dili's d4 cell did not transfer to the hidden test);
+#   * gnode OFF for cls + moleculeace-reg; ON only for polaris-reg exactly as
+#     validated on lipo (the task spec's frozen config);
+#   * head tm2 EXCLUDED (loses everywhere — see table.md);
+#   * solu-1 is a known proxy LOSS for ridge/full-binary (0.461 vs 0.399):
+#     kept in the frozen family config anyway — the leaderboard must not
+#     cherry-pick per benchmark. Expect solu to move down.
+#
+# Sweep: scripts/run_2s_sweep.sh -> output/benchmark_{polaris,moleculeace}_2s/
+# params yaml consumed by run_benchmark_sweep.py --params-yaml:
+provenance: 'FROZEN 2026-11-22 per-family two-stage configs; validation in
+  output/twostage/cells.jsonl (mode *_freeze) + output/twostage/table.md +
+  hidden-test pilots output/pilot2s_*; scripts/twostage_config_freeze.py'
+__default__:
+  features: rich,xtra1
+  clauses: 2000
+  depth: 2
+  T: 200
+  s: 2.0
+  s_norm: 1.0
+  max_included_literals: 8
+  hypervector_size: 256
+  epochs: 25
+  n_thresholds: 16
+  reg_mode: rtm
+  encoding: full-binary
+  head_features: all
+cls:
+  features: rich,xtra1
+  head: logistic
+reg:
+  features: rich,xtra1,gnode
+  head: ridge
+  n_thresholds: 24

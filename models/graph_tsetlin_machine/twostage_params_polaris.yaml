@@ -1,0 +1,26 @@
+# Two-stage sweep params — POLARIS (frozen 2026-11-22, see
+# twostage_sweep_config.yaml for provenance + proxy validation evidence).
+# cls family: rich,xtra1 d2 2000cl T200 s2, logistic head, full-binary.
+# reg family: lipo proxy config (rich,xtra1,gnode d2 2000cl T200 24thresh,
+# ridge head, full-binary).
+__default__:
+  features: rich,xtra1
+  clauses: 2000
+  depth: 2
+  T: 200
+  s: 2.0
+  s_norm: 1.0
+  max_included_literals: 8
+  hypervector_size: 256
+  epochs: 25
+  n_thresholds: 16
+  reg_mode: rtm
+  encoding: full-binary
+  head_features: all
+cls:
+  features: rich,xtra1
+  head: logistic
+reg:
+  features: rich,xtra1,gnode
+  head: ridge
+  n_thresholds: 24

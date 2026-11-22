@@ -429,6 +429,19 @@ def params_dict(args) -> dict:
     }
 
 
+def _run_mode(args) -> str:
+    """Filename/ledger mode label: eval | shuffled (stage-1 labels) |
+    shuffled_stage2 (two-stage control: stage 2 labels only) |
+    mean_baseline."""
+    if getattr(args, "shuffle_stage2", False):
+        return "shuffled_stage2"
+    if args.shuffle_labels:
+        return "shuffled"
+    if args.mean_baseline:
+        return "mean_baseline"
+    return "eval"
+
+
 def write_per_seed_json(output_dir: Path, args, benchmark_name: str, seed: int,
                         task: str, metrics: dict) -> None:
     """In single-(benchmark,seed) subprocess mode, dump the full metric dict
@@ -439,8 +452,7 @@ def write_per_seed_json(output_dir: Path, args, benchmark_name: str, seed: int,
     ps = output_dir / "per_seed"
     ps.mkdir(parents=True, exist_ok=True)
     slug = benchmark_name.replace("/", "_")
-    mode = ("shuffled" if args.shuffle_labels
-            else "mean_baseline" if args.mean_baseline else "eval")
+    mode = _run_mode(args)
     suffix = "" if mode == "eval" else f"__{mode}"
     row = {"benchmark": benchmark_name, "seed": seed, "task": task,
            "mode": mode, "sweep_tag": args.sweep_tag,
@@ -457,8 +469,7 @@ def main() -> None:
     single_cell = bool(args.benchmarks) and len(args.benchmarks) == 1
     # control/baseline single-cell sweeps write to their own md + json files
     # so they never clobber the main eval results of the same directory.
-    mode = ("shuffled" if args.shuffle_labels
-            else "mean_baseline" if args.mean_baseline else "eval")
+    mode = _run_mode(args)
     md_name = ("train_results.md" if mode == "eval"
                else f"train_results_{mode}.md")
     _md: dict = {"f": None}

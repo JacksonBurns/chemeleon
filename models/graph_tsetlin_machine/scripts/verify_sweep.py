@@ -8,7 +8,7 @@
    (source evaluate_single:<tag>).
 3. Cross-check one ledger row's metrics against its per-seed JSON.
 
-Usage: python scripts/verify_sweep.py output/benchmark_polaris polaris polaris_eval
+Usage: python scripts/verify_sweep.py output/benchmark_polaris polaris polaris_eval [impl]
 """
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ def main() -> int:
     sweep_dir = Path(sys.argv[1])
     setname = sys.argv[2]
     tag = sys.argv[3]
-    impl = "single"
+    impl = sys.argv[4] if len(sys.argv) > 4 else "single"
 
     agg = json.loads((sweep_dir / f"results_{setname}_{impl}.json").read_text())
     per_seed = sweep_dir / "per_seed"

@@ -164,6 +164,9 @@ def main() -> int:
     params = main_json.get("params", {})
     eval_runs = collect_runs(d / "per_seed", "eval")
     shuf_runs = collect_runs(d / "per_seed", "shuffled")
+    shuf2_runs = collect_runs(d / "per_seed", "shuffled_stage2")
+    if not shuf_runs and shuf2_runs:
+        shuf_runs = shuf2_runs   # two-stage sweeps: stage-2 label shuffle control
     base_runs = collect_runs(d / "per_seed", "mean_baseline")
 
     failures: list[dict] = []

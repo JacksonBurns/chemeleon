@@ -1,0 +1,19 @@
+# Two-stage sweep params — MOLECULEACE (frozen 2026-11-22, see
+# twostage_sweep_config.yaml). All-reg suite: 1862/4005/234 proxy config =
+# rich d2 2000cl T1000 s1, ridge head, full-binary.
+__default__:
+  features: rich
+  clauses: 2000
+  depth: 2
+  T: 1000
+  s: 1.0
+  s_norm: 1.0
+  max_included_literals: 8
+  hypervector_size: 128
+  epochs: 25
+  n_thresholds: 16
+  reg_mode: rtm
+  encoding: full-binary
+  head_features: all
+reg:
+  head: ridge

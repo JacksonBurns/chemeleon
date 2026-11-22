@@ -74,21 +74,31 @@ def main() -> int:
     setname = sys.argv[2]
     out_path = Path(sys.argv[3])
     assert setname in ("polaris", "moleculeace")
+    impl = "single"
+    provenance = None
+    i = 4
+    while i < len(sys.argv):
+        if sys.argv[i] == "--impl":
+            impl = sys.argv[i + 1]
+            i += 2
+        else:
+            provenance = sys.argv[i]
+            i += 1
     runs = load_eval_runs(sweep_dir)
     seeds = sorted(runs)
     all_bench = sorted({b for r in runs.values() for b in r})
 
-    agg = json.loads((sweep_dir / f"results_{setname}_single.json").read_text())
+    agg = json.loads((sweep_dir / f"results_{setname}_{impl}.json").read_text())
     meta = {}
     if setname == "polaris":
         for b in all_bench:
             meta[b] = polaris_metric_order(b)
 
     lines: list[str] = []
-    lines.append("# Graph Tsetlin Machine Results (single impl)")
+    lines.append(f"# Graph Tsetlin Machine Results ({impl} impl)")
     lines.append("timestamp: " + __import__("datetime").datetime.now().isoformat())
-    if len(sys.argv) > 4:  # provenance line (sweep origin, config, commit)
-        for pl in sys.argv[4].split("\n"):
+    if provenance:  # provenance line (sweep origin, config, commit)
+        for pl in provenance.split("\n"):
             lines.append(pl)
 
     for seed in seeds:
