@@ -430,4 +430,5 @@ pitfall #1 honoured), and the linear readout recovers signal on ALL 30
 MoleculeACE panels (the single-stage regime where the clause vote was the
 bottleneck). Classification is now competitive with the bottom of the scaled
 panel (bbb 0.863 ~= RF-Morgan 0.867) while continuous/pkis2 regression stays
-far from RF-Morgan. Cell budget: mean 24 s (max 90 s).
+far from RF-Morgan. Cell budget: mean 18 s (max 69 s) — trivially inside the
+10-min cap.
