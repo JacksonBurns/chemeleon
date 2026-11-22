@@ -222,10 +222,23 @@ def run_proxy(proxy: str, seed: int = 42, skip_existing=True):
               f"meanfire={firing_tr.mean():.3f}", flush=True)
 
         weights = s1.get_weights()
-        for head in HEADS:
+        heads = (["tm2", "logistic"] if task == "classification"
+                 else ["tm2", "ridge"])  # ridge==Ridge reg; logistic==cls ablation
+        n_tr = len(tr_s)
+        for head in heads:
             for enc in ENCODINGS:
-                for hf in (["counts", "all"] if enc == "counts-thermometer"
-                           else ["all"]):
+                if head == "tm2":
+                    # counts-thermometer prefix is small everywhere; the
+                    # full-binary 2000-8000-col TM2 fits cost ~1-3 min per
+                    # 1000 rows (275-610 rows/s) -> only run them for
+                    # proxies whose train set fits the wall budget.
+                    hfs = ["counts"]
+                    if n_tr <= 800:
+                        hfs.append("all")
+                else:
+                    hfs = (["counts", "all"] if enc == "counts-thermometer"
+                           else ["all"])
+                for hf in hfs:
                     ck = [proxy, cfg["depth"], cfg["features"], head, enc, hf,
                           "eval"]
                     if skip_existing and json.dumps(ck, sort_keys=True) in have:

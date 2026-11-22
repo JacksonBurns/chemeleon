@@ -144,12 +144,36 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--max-included-literals", type=int, default=8)
     parser.add_argument(
         "--impl",
-        choices=("single", "reference"),
+        choices=("single", "reference", "two-stage"),
         default=os.getenv("TM_IMPL", "single"),
         help="'single' = self-contained graph_tm_single.py (classification + "
         "regression); 'reference' = installed cair GraphTsetlinMachine "
-        "(classification only).",
+        "(classification only); 'two-stage' = frozen stage-1 GraphTM clause-"
+        "firing representation + count/thermometer stage-2 head "
+        "(two_stage.py).",
     )
+    parser.add_argument("--head", default=os.getenv("TM_HEAD", "tm2"),
+                        choices=("tm2", "ridge", "logistic"),
+                        help="two-stage: stage-2 head (tm2 = classic CPU "
+                        "pyTsetlinMachine; ridge = sklearn Ridge/logistic).")
+    parser.add_argument("--encoding", default=os.getenv("TM_ENCODING", "counts-thermometer"),
+                        choices=("counts-thermometer", "full-binary"),
+                        help="two-stage: feature encoding of the clause-"
+                        "firing counts/vector.")
+    parser.add_argument("--head-features", default="counts",
+                        choices=("counts", "all"),
+                        help="two-stage: thermometer counts only (counts) "
+                        "or counts + full binary vector (all).")
+    parser.add_argument("--bits-per-count", type=int, default=64,
+                        help="two-stage: thermometer bits cap per count column.")
+    parser.add_argument("--tm2-clauses", type=int, default=2000)
+    parser.add_argument("--tm2-T", type=int, default=600)
+    parser.add_argument("--tm2-s", type=float, default=2.0)
+    parser.add_argument("--tm2-epochs", type=int, default=50)
+    parser.add_argument("--tm2-max-rows", type=int, default=4000)
+    parser.add_argument("--shuffle-stage2", action="store_true",
+                        help="two-stage control: shuffle the labels seen by "
+                        "stage 2 only (stage 1 trains on real labels).")
     parser.add_argument(
         "--seeds",
         type=int,
@@ -240,6 +264,33 @@ def make_tm(args: argparse.Namespace, task: str, seed: int):
     ``task`` is 'classification' or 'regression' (reference impl ignores it:
     classification only, guarded by the caller).
     """
+    if args.impl == "two-stage":
+        from two_stage import TwoStageGraphTM
+        s1 = dict(
+            clauses=args.clauses, T=args.T, s=args.s, s_norm=args.s_norm,
+            depth=args.depth, epochs=args.epochs,
+            hypervector_size=args.hypervector_size,
+            hypervector_bits=args.hypervector_bits, one_hot=args.one_hot,
+            message_size=args.message_size, message_bits=args.message_bits,
+            max_included_literals=args.max_included_literals,
+            features=args.features,
+        )
+        if task == "regression":
+            s1.update(reg_mode=args.reg_mode, n_thresholds=args.n_thresholds)
+        tm2_kwargs = dict(n_clauses=getattr(args, "tm2_clauses", 2000),
+                          T=getattr(args, "tm2_T", 600),
+                          s=getattr(args, "tm2_s", 2.0),
+                          epochs=getattr(args, "tm2_epochs", 50),
+                          max_rows=getattr(args, "tm2_max_rows", 4000))
+        return TwoStageGraphTM(
+            s1, encoding=getattr(args, "encoding", "counts-thermometer"),
+            head=getattr(args, "head", "tm2"), task=task, seed=seed,
+            bits_per_count=getattr(args, "bits_per_count", 64),
+            head_features=getattr(args, "head_features", "counts"),
+            tm2_kwargs=tm2_kwargs,
+            shuffle_stage2=getattr(args, "shuffle_stage2", False),
+            verbose=True,
+        )
     if args.impl == "single":
         from graph_tm_single import GraphTM
 
@@ -308,8 +359,9 @@ def train_and_score(args, train_smiles, y_train, test_smiles, seed, task="classi
     test_smiles = np.asarray(test_smiles)[keep_te]
 
     t0 = time.time()
-    if args.impl == "single":
-        m = max(1, int(getattr(args, "ensemble", 1))) if task == "regression" else 1
+    if args.impl in ("single", "two-stage"):
+        m = max(1, int(getattr(args, "ensemble", 1))) if task == "regression" \
+            and args.impl == "single" else 1
         models = []
         vocab = build_symbol_vocab(train_smiles, features=getattr(args, "features", "basic"))
         scores = None
@@ -369,6 +421,11 @@ def params_dict(args) -> dict:
         "n_thresholds": args.n_thresholds,
         "features": args.features,
         "ensemble": args.ensemble,
+        "impl_head": getattr(args, "head", None),
+        "encoding": getattr(args, "encoding", None),
+        "head_features": getattr(args, "head_features", None),
+        "bits_per_count": getattr(args, "bits_per_count", None),
+        "shuffle_stage2": getattr(args, "shuffle_stage2", False),
     }
 
 

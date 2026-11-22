@@ -440,11 +440,15 @@ class TwoStageGraphTM:
 
     # -- public API ---------------------------------------------------------
 
-    def fit(self, graphs, y):
+    def fit(self, graphs, y, vocab=None):
         """Staged fit: stage 1 full fit -> freeze -> extract train firing ->
-        fit stage 2 head on the encoded features."""
+        fit stage 2 head on the encoded features. ``vocab`` is passed to
+        stage 1 (evaluate.py driver compatibility)."""
         t0 = time.time()
-        self.stage1.fit(graphs, y)
+        if vocab is not None:
+            self.stage1.fit(graphs, y, vocab=vocab)
+        else:
+            self.stage1.fit(graphs, y)
         self.weights_ = self.stage1.get_weights()
         self.train_graphs_ = self.stage1._train_graphs
         self.timings["stage1_s"] = time.time() - t0
@@ -486,3 +490,18 @@ class TwoStageGraphTM:
     def scores(self, graphs):
         """Continuous stage-2 scores for ranking metrics (AUC / value)."""
         return self.head.scores(self.transform(graphs))
+
+    # -- evaluate.py driver aliases ----------------------------------------
+
+    def score(self, graphs):
+        """Driver-compatible score matrix: cls -> (n, 2) [neg, pos] columns
+        (as_binary_probs takes scores[:,1] - scores[:,0]); reg -> (n, 1)
+        stage-2 predicted values."""
+        s = np.asarray(self.scores(graphs), dtype=float)
+        if self.task == "regression":
+            return s.reshape(-1, 1)
+        return np.column_stack([np.zeros_like(s), s])
+
+    def predict_value(self, graphs):
+        """Regression: stage-2 predicted values (driver alias)."""
+        return self.scores(graphs)
