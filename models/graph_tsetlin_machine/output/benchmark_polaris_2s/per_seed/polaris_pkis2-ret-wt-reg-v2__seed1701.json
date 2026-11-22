@@ -1,0 +1,43 @@
+{
+  "benchmark": "polaris/pkis2-ret-wt-reg-v2",
+  "seed": 1701,
+  "task": "regression",
+  "mode": "eval",
+  "sweep_tag": "polaris_2s_eval",
+  "benchmark_set": "polaris",
+  "params": {
+    "clauses": 2000,
+    "T": 200,
+    "s": 2.0,
+    "s_norm": 1.0,
+    "depth": 2,
+    "epochs": 25,
+    "hypervector_size": 256,
+    "hypervector_bits": 2,
+    "one_hot": false,
+    "message_size": 256,
+    "message_bits": 2,
+    "max_included_literals": 8,
+    "reg_mode": "rtm",
+    "n_bins": 10,
+    "n_thresholds": 24,
+    "features": "rich,xtra1,gnode",
+    "ensemble": 1,
+    "impl_head": "ridge",
+    "encoding": "full-binary",
+    "head_features": "all",
+    "bits_per_count": 64,
+    "shuffle_stage2": false
+  },
+  "metrics": {
+    "mean_absolute_error": 23.831113233474117,
+    "pearsonr": 0.4767090908896853,
+    "spearmanr": 0.39590285443847056,
+    "explained_var": 0.21205018501271544,
+    "r2": 0.1678743672000238,
+    "mean_squared_error": 988.0702073707963,
+    "mae_mean_baseline": null,
+    "wall_s": 9.27,
+    "n_train": 534
+  }
+}

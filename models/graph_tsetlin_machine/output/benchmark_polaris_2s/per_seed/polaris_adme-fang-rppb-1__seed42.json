@@ -1,0 +1,43 @@
+{
+  "benchmark": "polaris/adme-fang-rppb-1",
+  "seed": 42,
+  "task": "regression",
+  "mode": "eval",
+  "sweep_tag": "polaris_2s_eval",
+  "benchmark_set": "polaris",
+  "params": {
+    "clauses": 2000,
+    "T": 200,
+    "s": 2.0,
+    "s_norm": 1.0,
+    "depth": 2,
+    "epochs": 25,
+    "hypervector_size": 256,
+    "hypervector_bits": 2,
+    "one_hot": false,
+    "message_size": 256,
+    "message_bits": 2,
+    "max_included_literals": 8,
+    "reg_mode": "rtm",
+    "n_bins": 10,
+    "n_thresholds": 24,
+    "features": "rich,xtra1,gnode",
+    "ensemble": 1,
+    "impl_head": "ridge",
+    "encoding": "full-binary",
+    "head_features": "all",
+    "bits_per_count": 64,
+    "shuffle_stage2": false
+  },
+  "metrics": {
+    "r2": 0.20885588550138567,
+    "spearmanr": 0.481409013337344,
+    "explained_var": 0.2271095411603007,
+    "mean_squared_error": 0.7029172934097163,
+    "mean_absolute_error": 0.6417673845385367,
+    "pearsonr": 0.5171647579357546,
+    "mae_mean_baseline": null,
+    "wall_s": 3.67,
+    "n_train": 111
+  }
+}
