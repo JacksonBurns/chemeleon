@@ -101,7 +101,7 @@ CFG_BY_PROXY = {
     # clauses, 10-15 epochs, 2-3 banks keep every fit <= ~11 min.
     "tdcommons/lipophilicity-astrazeneca": dict(n_clauses=150, epochs=10,
                                                 n_thresholds=2,
-                                                max_nodes=48),
+                                                max_nodes=36),
     "polaris/adme-fang-solu-1": dict(n_clauses=300, epochs=15,
                                      n_thresholds=3, max_nodes=32),
     "CHEMBL1862_Ki": dict(n_clauses=300, epochs=15, n_thresholds=3,
@@ -109,7 +109,7 @@ CFG_BY_PROXY = {
     "CHEMBL4005_Ki": dict(n_clauses=300, epochs=15, n_thresholds=3,
                           max_nodes=46),
     "CHEMBL234_Ki": dict(n_clauses=150, epochs=10, n_thresholds=2,
-                         max_nodes=48),
+                         max_nodes=36),
 }
 CFG_REG_DEFAULT = dict(n_clauses=300, epochs=15, n_thresholds=3,
                        max_nodes=24)
@@ -210,8 +210,12 @@ def fit_convtm(proxy: str, seed: int, mode: str, cfg: dict,
     task = proxy_task(proxy)
     if fp.exists():
         z = np.load(fp, allow_pickle=True)
-        return (z["firing_tr"], z["firing_va"], z["weights"],
-                int(z["ncls"]), float(z["wall"]),
+        weights = np.asarray(z["weights"])
+        ncls = int(z["ncls"])
+        if weights.ndim == 2:       # legacy cache: [ncls, C] -> [1, ncls, C]
+            weights = weights[None, :, :]
+        return (z["firing_tr"], z["firing_va"], weights,
+                ncls, float(z["wall"]),
                 json.loads(str(z["ystats"])))
     from gctm import GCTM
     kw = dict(n_clauses=cfg["n_clauses"], T=cfg["T"], s=cfg["s"],
@@ -230,8 +234,9 @@ def fit_convtm(proxy: str, seed: int, mode: str, cfg: dict,
     firing_tr = g.firing(X_tr)
     firing_va = g.firing(X_va)
     ncls = g.models[0].number_of_classes
-    weights = np.stack([np.asarray(g.models[b].get_state()[c][0])
-                        for b in range(len(g.models)) for c in range(ncls)])
+    weights = np.stack([np.stack([np.asarray(g.models[b].get_state()[c][0])
+                                  for c in range(ncls)])
+                        for b in range(len(g.models))])  # [banks, ncls, C]
     ystats = dict(y_min=g._y_min, y_max=g._y_max, y_mean=g._y_mean,
                   n_banks=len(g.models), ncls=ncls,
                   thresholds=[float(t) for t in
@@ -373,8 +378,11 @@ def run_cell(proxy: str, seed: int, control: str = ""):
     _t, tr_s, tr_y, va_s, va_y = load_split(proxy)
     X_tr, y_tr, X_va, y_va, est = ensure_grids(proxy, tr_s, tr_y, va_s,
                                                va_y, cfg)
+    # stage-2 controls reuse the eval ConvTM fit (labels permuted at the
+    # readout only) - identical firing matrices, no refit.
+    fit_mode = "eval" if mode == "shuffled_stage2" else mode
     firing_tr, firing_va, weights, ncls, wall, ystats = fit_convtm(
-        proxy, seed, mode, cfg, X_tr, y_tr, X_va, y_va, est)
+        proxy, seed, fit_mode, cfg, X_tr, y_tr, X_va, y_va, est)
     rows = score_variants(proxy, task, cfg, firing_tr, y_tr, firing_va,
                           y_va, weights, ncls, ystats, mode=mode, seed=seed)
     b2s = TWOSTAGE_BASELINE.get(proxy)
