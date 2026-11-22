@@ -1,5 +1,5 @@
-generated: '2026-11-21 19:32:53'
-n_trials: 44
+generated: '2026-11-21 20:01:26'
+n_trials: 96
 protocol: 'internal 80/20 train/val split of the benchmark TRAIN split only (polaris hidden test untouched);
   rank by val AUC (cls) / val MAE (reg); gain = improvement over the aeb6da1-era global default evaluated
   on the same split (AUC: auc-base; MAE: (base-mae)/base)'
@@ -19,7 +19,48 @@ baseline_on_internal_split:
   CHEMBL1862_Ki: 0.8235772980378206
   CHEMBL4005_Ki: 0.7719374283605465
   CHEMBL234_Ki: 0.8451270202698085
+  tdcommons/dili: 0.6864171864171864
+  tdcommons/bbb-martins: 0.8360714285714286
+  tdcommons/lipophilicity-astrazeneca: 0.9495601577473322
+  polaris/adme-fang-solu-1: 0.40244312414636174
 per_proxy_best:
+  tdcommons/dili:
+    config:
+      features: rich,xtra1,bondx
+      clauses: 2000
+      depth: 2
+      T: 200
+      s: 2.0
+      s_norm: 1.0
+      max_included_literals: 8
+      hypervector_size: 256
+      epochs: 15
+    family: polaris-cls
+    task: classification
+    metric_name: val_auc
+    metric: 0.7422037422037422
+    baseline: 0.6864171864171864
+    gain: 0.05578655578655578
+    n_trials: 13
+  tdcommons/bbb-martins:
+    config:
+      features: rich
+      clauses: 1000
+      depth: 2
+      T: 1000
+      s: 1.0
+      s_norm: 1.0
+      max_included_literals: 8
+      hypervector_size: 128
+      epochs: 25
+      n_thresholds: 16
+    family: polaris-cls
+    task: classification
+    metric_name: val_auc
+    metric: 0.8360714285714286
+    baseline: 0.8360714285714286
+    gain: 0.0
+    n_trials: 13
   tdcommons/herg:
     config:
       features: rich
@@ -38,6 +79,44 @@ per_proxy_best:
     baseline: 0.7580778790389395
     gain: 0.048881524440762214
     n_trials: 5
+  tdcommons/lipophilicity-astrazeneca:
+    config:
+      features: rich,xtra1
+      clauses: 2000
+      depth: 3
+      T: 200
+      s: 1.0
+      s_norm: 0.2
+      max_included_literals: 8
+      hypervector_size: 256
+      epochs: 25
+      n_thresholds: 24
+    family: polaris-reg
+    task: regression
+    metric_name: val_mae
+    metric: 0.9352525324036682
+    baseline: 0.9495601577473322
+    gain: 0.015067634448360066
+    n_trials: 13
+  polaris/adme-fang-solu-1:
+    config:
+      features: rich,xtra1,bondx
+      clauses: 2000
+      depth: 3
+      T: 200
+      s: 1.0
+      s_norm: 1.0
+      max_included_literals: 4
+      hypervector_size: 256
+      epochs: 25
+      n_thresholds: 16
+    family: polaris-reg
+    task: regression
+    metric_name: val_mae
+    metric: 0.39893123408900555
+    baseline: 0.40244312414636174
+    gain: 0.008726425789496103
+    n_trials: 13
   CHEMBL1862_Ki:
     config:
       features: rich
@@ -97,16 +176,26 @@ per_proxy_best:
     n_trials: 13
 per_family_best:
   polaris-cls:
-    features: rich
+    features: rich,xtra1,bondx
+    clauses: 2000
+    depth: 2
+    T: 200
+    s: 2.0
+    s_norm: 1.0
+    max_included_literals: 8
+    hypervector_size: 256
+    epochs: 15
+  polaris-reg:
+    features: rich,xtra1
     clauses: 2000
     depth: 3
     T: 200
     s: 1.0
     s_norm: 0.2
-    max_included_literals: 4
+    max_included_literals: 8
     hypervector_size: 256
     epochs: 25
-  polaris-reg: null
+    n_thresholds: 24
   moleculeace-reg:
     features: rich
     clauses: 8000
@@ -120,9 +209,11 @@ per_family_best:
     n_thresholds: 16
 per_family_best_detail:
   polaris-cls:
-    mean_gain: 0.0489
+    mean_gain: 0.0558
     n_top5_entries: 1
-  polaris-reg: null
+  polaris-reg:
+    mean_gain: 0.0151
+    n_top5_entries: 1
   moleculeace-reg:
     mean_gain: 0.0834
     n_top5_entries: 1
@@ -130,60 +221,232 @@ marginal_gain_by_dim:
   polaris-cls:
     features:
       rich:
-      - 0.0244
+      - 0.0122
+      - 4
+      rich,bondx:
+      - -0.0854
+      - 3
+      rich,xtra1,bondx:
+      - -0.0403
+      - 6
+      rich,xtra1:
+      - -0.0082
       - 2
+      rich,xtra1,xtra2:
+      - -0.1009
+      - 4
+      basic:
+      - -0.0867
+      - 5
+      rich,xtra2,bondx:
+      - -0.0634
+      - 2
+      rich,xtra1,xtra2,bondx:
+      - -0.0656
+      - 3
     clauses:
+      '1000':
+      - 0.0
+      - 3
       '8000':
-      - -0.116
-      - 2
+      - -0.0824
+      - 11
       '2000':
-      - 0.025
-      - 2
+      - 0.0199
+      - 7
+      '4000':
+      - -0.0956
+      - 7
+      '10000':
+      - -0.0883
+      - 3
     depth:
       '2':
-      - -0.0706
-      - 3
+      - -0.0639
+      - 16
       '3':
-      - 0.0149
-      - 2
+      - -0.0453
+      - 15
     T:
       '1000':
-      - -0.1065
-      - 2
+      - -0.0468
+      - 11
       '500':
-      - -0.009
-      - 2
+      - -0.0435
+      - 5
+      '200':
+      - -0.0926
+      - 9
+      '2000':
+      - -0.0225
+      - 6
     s:
       '1.0':
-      - 0.0077
-      - 4
+      - -0.0278
+      - 17
+      '5.0':
+      - -0.1776
+      - 5
+      '2.0':
+      - -0.038
+      - 9
     s_norm:
       '1.0':
-      - 0.0005
-      - 2
+      - -0.0308
+      - 14
       '0.2':
-      - -0.082
-      - 2
+      - -0.1326
+      - 8
+      '5.0':
+      - -0.0232
+      - 9
     max_included_literals:
       '8':
-      - -0.006
-      - 3
+      - -0.0415
+      - 15
       '4':
-      - -0.082
-      - 2
+      - -0.0862
+      - 4
+      '16':
+      - -0.0195
+      - 8
+      '6':
+      - -0.1444
+      - 4
     hypervector_size:
       '128':
-      - 0.0005
-      - 2
+      - -0.0949
+      - 11
       '256':
-      - -0.061
-      - 3
+      - -0.0329
+      - 20
     epochs:
       '25':
-      - -0.0364
+      - -0.0621
+      - 16
+      '15':
+      - -0.0472
+      - 15
+    n_thresholds:
+      '16':
+      - 0.0
+      - 3
+  polaris-reg:
+    features:
+      rich:
+      - -0.0026
+      - 6
+      basic:
+      - -0.0164
+      - 2
+      rich,xtra1,xtra2,bondx:
+      - -0.0199
       - 5
-    n_thresholds: {}
-  polaris-reg: {}
+      rich,xtra1,bondx:
+      - -0.0007
+      - 4
+      rich,xtra2:
+      - -0.0025
+      - 2
+      basic,xtra1,xtra2,ringsz,bondx:
+      - -0.0028
+      - 3
+      rich,xtra2,bondx:
+      - -0.0143
+      - 2
+    clauses:
+      '1000':
+      - 0.0
+      - 2
+      '8000':
+      - -0.0115
+      - 7
+      '2000':
+      - 0.0011
+      - 7
+      '4000':
+      - -0.0089
+      - 6
+      '10000':
+      - -0.0111
+      - 4
+    depth:
+      '2':
+      - -0.0018
+      - 8
+      '3':
+      - -0.0087
+      - 18
+    T:
+      '1000':
+      - -0.0049
+      - 10
+      '200':
+      - -0.0102
+      - 8
+      '2000':
+      - -0.0005
+      - 5
+      '500':
+      - -0.0127
+      - 3
+    s:
+      '1.0':
+      - 0.0038
+      - 10
+      '2.0':
+      - -0.0125
+      - 5
+      '5.0':
+      - -0.0133
+      - 11
+    s_norm:
+      '1.0':
+      - 0.0021
+      - 10
+      '0.2':
+      - -0.0123
+      - 11
+      '5.0':
+      - -0.0113
+      - 5
+    max_included_literals:
+      '8':
+      - -0.0036
+      - 10
+      '6':
+      - -0.0046
+      - 4
+      '16':
+      - -0.0133
+      - 7
+      '4':
+      - -0.0046
+      - 5
+    hypervector_size:
+      '128':
+      - -0.0088
+      - 15
+      '256':
+      - -0.0036
+      - 11
+    epochs:
+      '25':
+      - -0.0054
+      - 13
+      '15':
+      - -0.0077
+      - 13
+    n_thresholds:
+      '16':
+      - 0.0004
+      - 9
+      '10':
+      - -0.0122
+      - 13
+      '24':
+      - -0.0038
+      - 4
   moleculeace-reg:
     features:
       rich:
