@@ -6,7 +6,9 @@
 #  3. compare_sweeps tables (large vs tuned vs untuned)
 set -u
 cd "$(dirname "$0")/.."
+export PATH=/home/jackson/miniforge3/bin:$PATH
 ENV=graph-tm
+PY=/home/jackson/miniforge3/envs/graph-tm/bin/python
 COMMIT=$(git rev-parse --short HEAD)
 
 PROV_P="provenance: LARGE sweep (post-IMA-fix scale search), output/benchmark_polaris_large, hpopt_best_large.yaml family bests, commit ${COMMIT}"

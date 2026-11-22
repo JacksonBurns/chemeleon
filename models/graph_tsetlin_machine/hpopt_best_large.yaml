@@ -1,0 +1,372 @@
+generated: '2026-11-21 19:32:53'
+n_trials: 44
+protocol: 'internal 80/20 train/val split of the benchmark TRAIN split only (polaris hidden test untouched);
+  rank by val AUC (cls) / val MAE (reg); gain = improvement over the aeb6da1-era global default evaluated
+  on the same split (AUC: auc-base; MAE: (base-mae)/base)'
+global_default_aeb6da1:
+  features: rich
+  clauses: 1000
+  depth: 2
+  T: 1000
+  s: 1.0
+  s_norm: 1.0
+  max_included_literals: 8
+  hypervector_size: 128
+  epochs: 25
+  n_thresholds: 16
+baseline_on_internal_split:
+  tdcommons/herg: 0.7580778790389395
+  CHEMBL1862_Ki: 0.8235772980378206
+  CHEMBL4005_Ki: 0.7719374283605465
+  CHEMBL234_Ki: 0.8451270202698085
+per_proxy_best:
+  tdcommons/herg:
+    config:
+      features: rich
+      clauses: 2000
+      depth: 3
+      T: 200
+      s: 1.0
+      s_norm: 0.2
+      max_included_literals: 4
+      hypervector_size: 256
+      epochs: 25
+    family: polaris-cls
+    task: classification
+    metric_name: val_auc
+    metric: 0.8069594034797017
+    baseline: 0.7580778790389395
+    gain: 0.048881524440762214
+    n_trials: 5
+  CHEMBL1862_Ki:
+    config:
+      features: rich
+      clauses: 1000
+      depth: 2
+      T: 1000
+      s: 1.0
+      s_norm: 1.0
+      max_included_literals: 8
+      hypervector_size: 128
+      epochs: 25
+      n_thresholds: 16
+    family: moleculeace-reg
+    task: regression
+    metric_name: val_mae
+    metric: 0.8235772980378206
+    baseline: 0.8235772980378206
+    gain: 0.0
+    n_trials: 13
+  CHEMBL4005_Ki:
+    config:
+      features: rich
+      clauses: 8000
+      depth: 3
+      T: 500
+      s: 1.0
+      s_norm: 5.0
+      max_included_literals: 6
+      hypervector_size: 128
+      epochs: 25
+      n_thresholds: 16
+    family: moleculeace-reg
+    task: regression
+    metric_name: val_mae
+    metric: 0.7075787071315058
+    baseline: 0.7719374283605465
+    gain: 0.08337297670062034
+    n_trials: 13
+  CHEMBL234_Ki:
+    config:
+      features: rich,xtra2
+      clauses: 2000
+      depth: 3
+      T: 1000
+      s: 1.0
+      s_norm: 5.0
+      max_included_literals: 6
+      hypervector_size: 128
+      epochs: 15
+      n_thresholds: 10
+    family: moleculeace-reg
+    task: regression
+    metric_name: val_mae
+    metric: 0.8396049974893997
+    baseline: 0.8451270202698085
+    gain: 0.006533956018405247
+    n_trials: 13
+per_family_best:
+  polaris-cls:
+    features: rich
+    clauses: 2000
+    depth: 3
+    T: 200
+    s: 1.0
+    s_norm: 0.2
+    max_included_literals: 4
+    hypervector_size: 256
+    epochs: 25
+  polaris-reg: null
+  moleculeace-reg:
+    features: rich
+    clauses: 8000
+    depth: 3
+    T: 500
+    s: 1.0
+    s_norm: 5.0
+    max_included_literals: 6
+    hypervector_size: 128
+    epochs: 25
+    n_thresholds: 16
+per_family_best_detail:
+  polaris-cls:
+    mean_gain: 0.0489
+    n_top5_entries: 1
+  polaris-reg: null
+  moleculeace-reg:
+    mean_gain: 0.0834
+    n_top5_entries: 1
+marginal_gain_by_dim:
+  polaris-cls:
+    features:
+      rich:
+      - 0.0244
+      - 2
+    clauses:
+      '8000':
+      - -0.116
+      - 2
+      '2000':
+      - 0.025
+      - 2
+    depth:
+      '2':
+      - -0.0706
+      - 3
+      '3':
+      - 0.0149
+      - 2
+    T:
+      '1000':
+      - -0.1065
+      - 2
+      '500':
+      - -0.009
+      - 2
+    s:
+      '1.0':
+      - 0.0077
+      - 4
+    s_norm:
+      '1.0':
+      - 0.0005
+      - 2
+      '0.2':
+      - -0.082
+      - 2
+    max_included_literals:
+      '8':
+      - -0.006
+      - 3
+      '4':
+      - -0.082
+      - 2
+    hypervector_size:
+      '128':
+      - 0.0005
+      - 2
+      '256':
+      - -0.061
+      - 3
+    epochs:
+      '25':
+      - -0.0364
+      - 5
+    n_thresholds: {}
+  polaris-reg: {}
+  moleculeace-reg:
+    features:
+      rich:
+      - 0.0106
+      - 7
+      rich,ringsz:
+      - -0.038
+      - 3
+      rich,bondx:
+      - -0.0523
+      - 4
+      rich,xtra1,xtra2,bondx:
+      - -0.2224
+      - 2
+      basic,xtra1,xtra2,ringsz,bondx:
+      - -0.0405
+      - 5
+      rich,xtra2,bondx:
+      - -0.0879
+      - 3
+      rich,xtra2:
+      - -0.0208
+      - 5
+      rich,xtra1:
+      - -0.03
+      - 4
+      rich,xtra1,xtra2:
+      - -0.0109
+      - 4
+    clauses:
+      '1000':
+      - 0.0
+      - 3
+      '4000':
+      - -0.0102
+      - 11
+      '8000':
+      - -0.077
+      - 8
+      '10000':
+      - -0.0518
+      - 9
+      '2000':
+      - -0.0153
+      - 8
+    depth:
+      '2':
+      - -0.0293
+      - 17
+      '3':
+      - -0.0372
+      - 22
+    T:
+      '1000':
+      - -0.0029
+      - 13
+      '2000':
+      - -0.0291
+      - 10
+      '200':
+      - -0.0749
+      - 10
+      '500':
+      - -0.0399
+      - 6
+    s:
+      '1.0':
+      - -0.0061
+      - 15
+      '5.0':
+      - -0.046
+      - 8
+      '2.0':
+      - -0.0536
+      - 16
+    s_norm:
+      '1.0':
+      - -0.0268
+      - 12
+      '5.0':
+      - -0.0137
+      - 16
+      '0.2':
+      - -0.0706
+      - 11
+    max_included_literals:
+      '8':
+      - -0.0187
+      - 9
+      '6':
+      - -0.0315
+      - 13
+      '16':
+      - -0.017
+      - 8
+      '4':
+      - -0.067
+      - 9
+    hypervector_size:
+      '128':
+      - -0.01
+      - 21
+      '256':
+      - -0.0615
+      - 18
+    epochs:
+      '25':
+      - -0.0327
+      - 24
+      '15':
+      - -0.0354
+      - 15
+    n_thresholds:
+      '16':
+      - -0.0392
+      - 16
+      '24':
+      - -0.0265
+      - 12
+      '10':
+      - -0.0338
+      - 11
+notes:
+- 'hpopt2: clause grid opened to 2000-10000 after the CUDA IMA fix (curand state-pool OOB guard + grid
+  clamp + 64-bit offset casts; see models/graph_tsetlin_machine/CAPACITY_REPORT.md). The pre-fix hpopt
+  cap of <=1000 clauses is lifted.'
+- 's grid {1.0, 2.0, 5.0}: s=0.2 is structurally invalid (Type-I feedback probability 1/s requires s>=1.0,
+  asserted).'
+- 's_norm compiles to #define S_NORM but kernels never reference it: NO-OP dimension; its marginal spread
+  is seed noise.'
+- features grid includes the full union 'basic,rich,xtra1,xtra2,ringsz,bondx' (84 symbols); hypervector_size
+  128 is collision-safe (2-of-128).
+- 'clauses x T: at T>=2x the reachable vote sum the vote saturates; large clause banks multiply per-graph
+  fit cost (sample-by-sample loop, ~1.5-2k graphs/s at 2000-10000 clauses on the RTX 6000).'
+- s grid {0.2,1.0,5.0} requested; 0.2 is structurally invalid (kernel asserts s>=1.0 since Type-I feedback
+  prob = 1/s), so the grid is {1.0,2.0,5.0}.
+- 's_norm is compiled to #define S_NORM but the CUDA kernels never reference it: it is a NO-OP dimension;
+  its marginal spread is pure seed noise (verify in marginal_gain_by_dim).'
+- bondx features enlarge the edge-type alphabet (192 max, <= message_size 256), NOT the node hypervector
+  symbol space; atom presets add one-hot symbols (vocab 84 at full union), so hypervector_size 128 stays
+  collision-safe (2-of-128).
+- clauses kept <= 1000 (intermittent CUDA IMA above ~2000 clauses x 2000 graphs, reference/SETUP_REPORT.md
+  4.7).
+- Per-family bests are applied to every benchmark of that task family in the tuned full sweep (mapping
+  documented in hpopt_best.yaml + sweep README).
+- 'Negative family transfer (observed in the tuned full sweep): the polaris-cls best (selected on dili/bbb-martins/herg,
+  ROC-AUC main) LOSES to the untuned 1000-clause config on the PR-AUC-main pkis2 random-split benchmarks
+  (ret 0.457->0.299, kit 0.381->0.359). Proxy AUC gains do not transfer to PR-AUC on heavy-tailed random
+  splits; consider a per-main-metric family split (cls-roc vs cls-pr) in a future hpopt.'
+- 'Non-finite main metrics (spearmanr NaN from constant collapse: adme-fang-rppb-1 all seeds, tdcommons/vdss-lombardo
+  seeds 709/9001) are omitted from analysis results_dict files (ast.literal_eval cannot encode NaN); see
+  make_analysis_md WARN lines.'
+grid:
+  clauses:
+  - 2000
+  - 4000
+  - 8000
+  - 10000
+  depth:
+  - 2
+  - 3
+  T:
+  - 200
+  - 500
+  - 1000
+  - 2000
+  epochs:
+  - 15
+  - 25
+  s:
+  - 1.0
+  - 2.0
+  - 5.0
+  features:
+  - basic
+  - rich
+  - rich,xtra1
+  - rich,xtra2
+  - rich,bondx
+  - rich,xtra1,xtra2
+  - rich,xtra1,bondx
+  - rich,xtra1,xtra2,bondx
+  - rich,xtra2,bondx
+  - basic,xtra1,xtra2,ringsz,bondx
+  - rich,ringsz
+generator: scripts/hpopt2.py
