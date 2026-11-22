@@ -1,0 +1,19 @@
+{
+  "polaris/pkis2-ret-wt-reg-v2": "reg",
+  "polaris/pkis2-kit-wt-reg-v2": "reg",
+  "polaris/pkis2-egfr-wt-reg-v2": "reg",
+  "polaris/adme-fang-solu-1": "reg",
+  "polaris/adme-fang-rppb-1": "reg",
+  "polaris/adme-fang-hppb-1": "reg",
+  "polaris/adme-fang-perm-1": "reg",
+  "polaris/adme-fang-rclint-1": "reg",
+  "polaris/adme-fang-hclint-1": "reg",
+  "tdcommons/lipophilicity-astrazeneca": "reg",
+  "tdcommons/ppbr-az": "reg",
+  "tdcommons/clearance-hepatocyte-az": "reg",
+  "tdcommons/half-life-obach": "reg",
+  "tdcommons/clearance-microsome-az": "reg",
+  "tdcommons/vdss-lombardo": "reg",
+  "tdcommons/caco2-wang": "reg",
+  "tdcommons/ld50-zhu": "reg"
+}
