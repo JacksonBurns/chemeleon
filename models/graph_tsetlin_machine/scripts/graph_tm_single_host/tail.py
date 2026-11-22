@@ -1065,6 +1065,77 @@ class GraphTM:
             cuda.memcpy_dtoh(transformed_X[e, :], sample_gpu)
         return transformed_X, class_sum
 
+    def transform_clauses(self, graphs, votes=False):
+        """Per-graph BINARY clause-firing matrix, int8 (n_graphs, n_clauses).
+
+        Same forward pass as ``score``/``transform`` (full message-passing
+        depth): for each graph the final ``clause_node_output`` bitset is
+        materialised per clause by the reference ``transform`` kernel (a
+        clause FIRES if it matches any node of the graph). Unlike
+        ``transform`` this writes all rows into ONE persistent GPU buffer
+        (row pointer offset, no per-graph alloc) and does a single DtoH
+        transfer - a full train split (3.4k graphs x 2k clauses) costs
+        ~27 MB GPU + ~0.5 s.
+
+        ``votes=True`` also returns the (n_graphs, n_outputs) vote sums
+        (per-class for classification; per RTM threshold bank for
+        reg_mode='rtm'), needed by the two-stage count features.
+        """
+        _require_cuda()
+        import pycuda.driver as cuda
+        g = _coerce_graphs(graphs, init_with=self._train_graphs, features=self.features)
+        self._score_init(g)
+        test_bufs = (self.current_clause_node_output_test_gpu,
+                     self.next_clause_node_output_test_gpu,
+                     self.clause_X_int_test_gpu, self.clause_X_test_gpu,
+                     self.encoded_X_test_gpu, self.node_type_test_gpu,
+                     self.number_of_graph_node_edges_test_gpu,
+                     self.edge_test_gpu)
+        n, C = g.number_of_graphs, self.number_of_clauses
+        firing_gpu = cuda.mem_alloc(n * C * 4)
+        base_ptr = int(firing_gpu)
+        firing = np.zeros((n, C), dtype=np.int32)
+        class_sum = np.zeros((n, self.number_of_outputs), dtype=np.int32)
+        zeros = np.zeros(self.number_of_outputs, dtype=np.int32)
+        t0 = time.time()
+        for e in range(n):
+            cuda.memcpy_htod(self.class_sum_gpu, zeros)
+            current = self._evaluate(g, e, test_bufs)
+            # 'P' accepts a raw device pointer: persistent buffer + row offset
+            self.transform_gpu.prepared_call(
+                self.grid, self.block, current,
+                np.int32(g.number_of_graph_nodes[e]),
+                base_ptr + e * C * 4)
+            if votes:
+                cuda.memcpy_dtoh(class_sum[e, :], self.class_sum_gpu)
+        cuda.Context.synchronize()
+        cuda.memcpy_dtoh(firing, firing_gpu)
+        firing_gpu.free()
+        self._timings["predict_s"] += time.time() - t0
+        firing8 = firing.astype(np.int8)
+        return (firing8, class_sum) if votes else firing8
+
+    def clause_bank_counts(self, firing):
+        """RTM per-bank firing counts from a clause-firing matrix.
+
+        Clause l belongs to threshold bank ``l // clauses_per_bank``
+        (regression_kernels_rtm.cuh; tail clauses clamp to the last bank).
+        Returns (n_graphs, n_thresholds) int counts; empty for
+        non-rtm models.
+        """
+        if self.task != "regression" or self.reg_mode != "rtm":
+            return np.zeros((firing.shape[0], 0), dtype=np.int32)
+        cpb = int(self._rtm_cpb)
+        banks = np.minimum(np.arange(self.number_of_clauses) // cpb,
+                           self.number_of_outputs - 1)
+        counts = np.zeros((firing.shape[0], self.number_of_outputs),
+                          dtype=np.int32)
+        for j in range(self.number_of_outputs):
+            sel = banks == j
+            if sel.any():
+                counts[:, j] = firing[:, sel].sum(axis=1)
+        return counts
+
     def get_weights(self):
         import pycuda.driver as cuda
         w = np.empty(self.number_of_outputs * self.number_of_clauses, dtype=np.int32)

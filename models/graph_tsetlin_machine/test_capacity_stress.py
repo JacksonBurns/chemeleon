@@ -187,3 +187,39 @@ def test_gpu_10000_clause_fit_scales():
 def mg_build_vocab(smi):
     import molecule_graph as mg
     return mg.build_symbol_vocab(list(smi))
+
+
+@pytest.mark.gpu
+@pytest.mark.skipif(not _gpu(), reason="no CUDA device/pycuda")
+def test_gpu_depth4_gnode_buffers_and_outlier_safe():
+    """(b)-pattern at depth 4 + virtual global node: message TA-state lists
+    and per-fit clause_X buffers are sized depth-1 layers / per-fit maxima.
+    Train on small graphs, predict on a graph with MORE nodes than the train
+    max (the historical clause_true_node[NODES] stack-smash trigger): the
+    _score_init re-sizing (max of train/test node counts) must keep the
+    depth-4 gnode path in bounds."""
+    smi, y = _xor_data(n=160)
+    vocab = mg_build_vocab(smi)
+    tr, te = slice(0, 140), slice(140, 160)
+    tm = GraphTM(n_clauses=256, T=200, s=1.0, depth=4, epochs=10,
+                 max_included_literals=8, task="classification",
+                 features="rich,gnode", seed=42)
+    assert len(tm.message_ta_state) == tm.depth - 1 == 3
+    big = ["CC(=O)Oc1ccccc1C(=O)Oc1ccccc1C(=O)O", "CCCCCCCCCCCCCCCC"]
+    tm.fit(smi[tr], y[tr], vocab=vocab)
+    pred = tm.predict(list(smi[te]) + big)  # outlier node counts on test
+    assert pred.shape == (20 + 2,)
+    f = tm.transform_clauses(smi[te])
+    assert f.shape == (20, 256)
+
+
+def test_depth4_parameter_sizing_cpu():
+    """CPU-side: depth 4 is constructible, s broadcasts over 4 layers, and
+    the kernel parameter block grows MAX_NODES/MESSAGE defines per model."""
+    tm = GraphTM(n_clauses=128, depth=4, s=(1.0, 2.0, 3.0, 4.0),
+                 task="regression", reg_mode="rtm", n_thresholds=8,
+                 features="rich,gnode")
+    assert tm.depth == 4 and len(tm.s) == 4
+    assert len(tm.message_ta_state) == 3
+    import molecule_graph as mg
+    assert mg.resolve_features(tm.features).gnode is True

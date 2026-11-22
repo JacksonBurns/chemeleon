@@ -8,6 +8,8 @@ from rdkit import Chem
 
 from molecule_graph import (
     EDGE_TYPE_SYMBOLS,
+    GNODE_EDGE_SYMBOL,
+    GNODE_SYMBOL,
     UNK_Z_SYMBOL,
     MAX_DEGREE,
     MAX_NUM_HS,
@@ -17,6 +19,7 @@ from molecule_graph import (
     bondx_edge_vocab,
     build_symbol_vocab,
     default_symbol_vocab,
+    edge_type_vocab,
     mol_to_edges,
     mol_to_node_symbols,
     molecules_to_graph_json,
@@ -457,3 +460,44 @@ def test_feature_collisions_small_hypervector_space():
     dup2 = sum(1 for i in range(24) for j in range(i + 1, 24)
                if small[i] == small[j])
     assert dup2 <= 3  # 276 pairs, p~1/120 -> ~2 expected
+
+
+# ---------------------------------------------------------------------------
+# Virtual global hub node (preset 'gnode')
+# ---------------------------------------------------------------------------
+
+def test_gnode_preset_resolves_and_vocab_grows():
+    spec = resolve_features("rich,gnode")
+    assert spec.gnode is True
+    assert spec.atom == resolve_features("rich").atom  # no atom channels
+    v = build_symbol_vocab(["CCO", "c1ccccc1"], features="rich,gnode")
+    v0 = build_symbol_vocab(["CCO", "c1ccccc1"], features="rich")
+    assert v[-1] == GNODE_SYMBOL and len(v) == len(v0) + 1
+    assert GNODE_EDGE_SYMBOL in edge_type_vocab("rich,gnode")
+    # ablation: gnode off -> plain encoding, GLB absent
+    assert not resolve_features("rich").gnode
+    assert GNODE_SYMBOL not in build_symbol_vocab(["CCO"], features="rich")
+
+
+def test_gnode_hub_node_and_edges_present():
+    mol = Chem.MolFromSmiles(ASPIRIN)
+    n = mol.GetNumAtoms()
+    nodes = mol_to_node_symbols(mol, features="rich,gnode")
+    edges = mol_to_edges(mol, features="rich,gnode")
+    # one extra node, carrying exactly the hub symbol
+    assert len(nodes) == n + 1
+    assert nodes[-1] == [GNODE_SYMBOL]
+    # all original atom nodes unchanged
+    assert nodes[:-1] == mol_to_node_symbols(mol, features="rich")
+    # hub wired BIDIRECTIONALLY to every atom node
+    hub_out = {d for (s, d, t) in edges if s == n and t == GNODE_EDGE_SYMBOL}
+    hub_in = {s for (s, d, t) in edges if d == n and t == GNODE_EDGE_SYMBOL}
+    assert hub_out == hub_in == set(range(n))
+    # exactly 2n HUB edges; bond edges unchanged in count
+    assert sum(1 for e in edges if e[2] == GNODE_EDGE_SYMBOL) == 2 * n
+    plain = mol_to_edges(mol, features="rich")
+    assert [e for e in edges if e[2] != GNODE_EDGE_SYMBOL] == plain
+    # plain graph path carries the hub too
+    vocab = build_symbol_vocab([ASPIRIN], features="rich,gnode")
+    pg = molecules_to_plain_graphs([ASPIRIN], vocab=vocab, features="rich,gnode")[0]
+    assert len(pg.node_symbols) == n + 1 and pg.node_symbols[-1] == [GNODE_SYMBOL]

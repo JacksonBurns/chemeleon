@@ -75,6 +75,8 @@ __all__ = [
     "ATOM_CHANNELS",
     "EDGE_TYPE_SYMBOLS",
     "FeatureSpec",
+    "GNODE_EDGE_SYMBOL",
+    "GNODE_SYMBOL",
     "MAX_DEGREE",
     "MAX_NUM_HS",
     "PRESETS",
@@ -188,15 +190,25 @@ ATOM_CHANNELS: dict[str, list[str]] = {
 # Feature-set presets: preset name -> atom channels (Z is always on) + bond
 # channels (bond order is always the leading edge-type component). Selecting a
 # spec like "basic,rich,bondx" = union of the presets' channels.
-PRESETS: dict[str, dict[str, tuple[str, ...]]] = {
+PRESETS: dict[str, dict] = {
     "basic": {"atom": ("DEG", "H"), "bond": ()},
     "rich": {"atom": ("HYB", "AROM", "CHARGE", "RING"), "bond": ()},
     "xtra1": {"atom": ("RAD", "VAL", "ISO", "CHI"), "bond": ()},
     "xtra2": {"atom": ("EN", "PERIOD", "GROUP"), "bond": ()},
     "ringsz": {"atom": ("RINGSZ",), "bond": ()},
     "bondx": {"atom": (), "bond": ("CONJ", "BRING", "BAROM", "BSTEREO")},
+    # Virtual global hub node: no atom channels; handled by the gnode flag
+    # (see GNODE_SYMBOL / GNODE_EDGE_SYMBOL and resolve_features).
+    "gnode": {"atom": (), "bond": (), "gnode": True},
 }
 PRESET_NAMES = tuple(PRESETS)
+
+# Virtual global node (preset ``gnode``): one extra hub node per graph with
+# this single symbol, wired bidirectionally to EVERY atom node over edge
+# type GNODE_EDGE_SYMBOL. Lets depth>=4 message passing reach the whole
+# molecule through the hub and gives clauses a molecule-level locus.
+GNODE_SYMBOL = "GLB"
+GNODE_EDGE_SYMBOL = "HUB"
 
 # Cheap continuous-quantized atomic props (small tables, no Descriptors calls).
 _EN_TABLE = {
@@ -248,6 +260,7 @@ class FeatureSpec:
     atom: tuple[str, ...] = ("DEG", "H")
     bond: tuple[str, ...] = ()
     raw: str = "basic"
+    gnode: bool = False  # virtual global hub node (see GNODE_* constants)
 
     @property
     def needs_ringinfo(self) -> bool:
@@ -269,6 +282,14 @@ def resolve_features(spec: str | FeatureSpec) -> FeatureSpec:
       * ``ringsz`` - atom ring-size MEMBERSHIP multi-label RIN3..RIN7P.
       * ``bondx``  - bond edge-type composition: order + conjugation +
         in-ring + aromatic + stereo.
+      * ``gnode``  - VIRTUAL GLOBAL HUB NODE: one extra node per graph
+        (symbol ``GLB``, ``GNODE_SYMBOL``) wired bidirectionally to every
+        atom node with edge type ``HUB`` (``GNODE_EDGE_SYMBOL``). At
+        depth >= 4 the hub lets message passing traverse the WHOLE molecule
+        (hub -> atom -> ... -> hub) and gives clauses a molecule-level
+        locus (molecule-size / hub-scope literals). Opt-in so it can be
+        ablated; it grows the node-symbol vocab by 1 and the edge-type
+        alphabet by 1.
     Plain names ``'basic'`` and ``'rich'`` keep their historical meaning
     (byte-identical symbol lists to the pre-preset adapter).
     """
@@ -276,17 +297,22 @@ def resolve_features(spec: str | FeatureSpec) -> FeatureSpec:
         return spec
     atoms: list[str] = ["DEG", "H"]  # core channels: always on (legacy 'basic')
     bonds: list[str] = []
+    gnode = False
     for part in [p.strip() for p in str(spec).split(",") if p.strip()]:
         if part not in PRESETS:
             raise ValueError(
                 f"unknown feature preset {part!r}; choose from {PRESET_NAMES}")
+        if PRESETS[part].get("gnode"):
+            gnode = True
+            continue
         for c in PRESETS[part]["atom"]:
             if c not in atoms:
                 atoms.append(c)
         for c in PRESETS[part]["bond"]:
             if c not in bonds:
                 bonds.append(c)
-    return FeatureSpec(atom=tuple(atoms), bond=tuple(bonds), raw=str(spec))
+    return FeatureSpec(atom=tuple(atoms), bond=tuple(bonds), raw=str(spec),
+                       gnode=gnode)
 
 _HYB_NAMES = {
     Chem.HybridizationType.S: "HYB_S",
@@ -467,11 +493,17 @@ def mol_to_node_symbols(mol: Chem.Mol, vocab_set: set[str] | None = None,
     ``features``: legacy ``'basic'`` = Z/DEG/H (default, backward compatible)
     and ``'rich'`` = + HYB/AROM/Q/RING; any preset spec string
     (``'basic,rich,xtra1,bondx'`` etc., see :data:`PRESETS`) is accepted.
+    With the ``gnode`` preset the list gains a trailing VIRTUAL GLOBAL node
+    (index == mol.GetNumAtoms()) carrying only :data:`GNODE_SYMBOL` — see
+    :func:`mol_to_edges` for its bidirectional ``HUB`` edges.
     """
     spec = _resolve_spec(features)
     ri = mol.GetRingInfo() if spec.needs_ringinfo else None
-    return [atom_node_symbols(atom, vocab_set, ri, atom.GetIdx(), spec=spec)
-            for atom in mol.GetAtoms()]
+    nodes = [atom_node_symbols(atom, vocab_set, ri, atom.GetIdx(), spec=spec)
+             for atom in mol.GetAtoms()]
+    if spec.gnode:
+        nodes.append([GNODE_SYMBOL])
+    return nodes
 
 
 # Legacy bond-order edge types (basic): order -> single symbol.
@@ -541,6 +573,10 @@ def mol_to_edges(mol: Chem.Mol,
     bond order only; ``bondx`` presets compose order + conjugation + in-ring
     + aromaticity + stereo into the edge-type label. Bonds with an
     unspecified/zero order (rare; e.g. some dummies) are skipped.
+    With the ``gnode`` preset, the trailing VIRTUAL GLOBAL node (index
+    ``mol.GetNumAtoms()``, see :func:`mol_to_node_symbols`) is connected
+    bidirectionally (atom -> hub and hub -> atom) to every atom node over
+    edge type :data:`GNODE_EDGE_SYMBOL`.
     """
     spec = _resolve_spec(features)
     edges: list[tuple[int, int, str]] = []
@@ -551,6 +587,11 @@ def mol_to_edges(mol: Chem.Mol,
         a, b = bond.GetBeginAtomIdx(), bond.GetEndAtomIdx()
         edges.append((a, b, etype))
         edges.append((b, a, etype))
+    if spec.gnode:
+        hub = mol.GetNumAtoms()
+        for i in range(hub):
+            edges.append((i, hub, GNODE_EDGE_SYMBOL))
+            edges.append((hub, i, GNODE_EDGE_SYMBOL))
     return edges
 
 
@@ -585,6 +626,8 @@ def build_symbol_vocab(
     symbols.append(UNK_Z_SYMBOL)
     for channel in spec.atom:
         symbols += ATOM_CHANNELS[channel]
+    if spec.gnode:
+        symbols.append(GNODE_SYMBOL)
     return symbols
 
 
@@ -593,8 +636,11 @@ def edge_type_vocab(features: str | FeatureSpec = "basic") -> list[str]:
 
     For hypervector-space accounting: composed bond channels enlarge the
     GraphTM edge-type alphabet (message alphabet), not the node symbol
-    alphabet."""
-    return bondx_edge_vocab(_resolve_spec(features).bond)
+    alphabet. The ``gnode`` preset adds the ``HUB`` edge type."""
+    vocab = bondx_edge_vocab(_resolve_spec(features).bond)
+    if _resolve_spec(features).gnode:
+        vocab = vocab + [GNODE_EDGE_SYMBOL]
+    return vocab
 
 
 def default_symbol_vocab(features: str | FeatureSpec = "basic") -> list[str]:
@@ -605,6 +651,8 @@ def default_symbol_vocab(features: str | FeatureSpec = "basic") -> list[str]:
     spec = _resolve_spec(features)
     for channel in spec.atom:
         symbols += ATOM_CHANNELS[channel]
+    if spec.gnode:
+        symbols.append(GNODE_SYMBOL)
     return symbols
 
 
