@@ -156,10 +156,18 @@ def main() -> int:
                           or params_map.get("families") or {})
 
     # ---- task types (classification first, then regression) -------------
-    types_path = out_dir / "benchmark_types.json"
+    # Cache is keyed on the FULL benchmark list of this set: a partial run
+    # (e.g. --benchmarks subset for baselines) must not poison later phases.
+    types_path = out_dir / f"benchmark_types_{args.benchmark_set}_full.json" \
+        if not args.benchmarks else out_dir / "benchmark_types.json"
+    types = None
     if types_path.exists():
         types = json.loads(types_path.read_text())
-    else:
+        missing = [b for b in benchmarks if b not in types]
+        if missing:
+            types_path.unlink()
+            types = None
+    if types is None:
         r = subprocess.run(
             ["conda", "run", "-n", args.env, "python", "-c", PROBE,
              ",".join(benchmarks)],
