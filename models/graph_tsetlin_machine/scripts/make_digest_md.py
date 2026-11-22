@@ -60,15 +60,22 @@ def main() -> int:
 
     gp, kp, posp = rank_line(hsd, "GraphTM")
     gm, km, posm = rank_line(clf, "GraphTM")
-    # CD from the notebook cells: n = complete benchmarks (from winner-set dicts)
+    # CD from the notebook cells: n = complete benchmarks (every model scored)
     pwins, _ = polaris_winner_sets(POL_DIR)
     mwins, mcomb = mace_winner_sets()
-    cdp = norm.ppf(1 - 0.025) * np.sqrt(kp * (kp + 1) / (6.0 * len(pwins)))
-    cdm = norm.ppf(1 - 0.025) * np.sqrt(km * (km + 1) / (6.0 * len(mwins)))
-    worse_p = int(((hsd["avg rank"] - gp["avg rank"]) > cdp).sum())
-    better_p = int(((gp["avg rank"] - hsd["avg rank"]) > cdp).sum())
-    worse_m = int(((clf["avg rank"] - gm["avg rank"]) > cdm).sum())
-    better_m = int(((gm["avg rank"] - clf["avg rank"]) > cdm).sum())
+    # complete blocks: benchmarks where all k models are present
+    hsd_src = pd.read_csv(AN / "hsd" / "source_data.csv")
+    comp_p = sum(1 for b, g in hsd_src.groupby("benchmark")
+                 if g["model"].nunique() == kp)
+    clf_src = pd.read_csv(AN / "cliffs" / "source_data.csv")
+    comp_m = sum(1 for b, g in clf_src.groupby("benchmark")
+                 if g["model"].nunique() == km)
+    cdp = norm.ppf(1 - 0.025) * np.sqrt(kp * (kp + 1) / (6.0 * comp_p))
+    cdm = norm.ppf(1 - 0.025) * np.sqrt(km * (km + 1) / (6.0 * comp_m))
+    n_better_p = int(((gp["avg rank"] - hsd["avg rank"]) > cdp).sum())   # models significantly better than GraphTM
+    n_worse_p = int(((hsd["avg rank"] - gp["avg rank"]) > cdp).sum())    # models significantly worse than GraphTM
+    n_better_m = int(((gm["avg rank"] - clf["avg rank"]) > cdm).sum())
+    n_worse_m = int(((clf["avg rank"] - gm["avg rank"]) > cdm).sum())
 
     # ---------- headline metrics large vs tuned ----------
     KEYS_P = {
@@ -169,30 +176,32 @@ def main() -> int:
     A("")
     A("## Friedman + Nemenyi average ranks")
     A("")
-    A(f"### Polaris ({len(pwins)} complete benchmarks, k={kp}; Nemenyi CD = {cdp:.2f})")
+    A(f"### Polaris ({comp_p} complete benchmarks, k={kp}; Nemenyi CD = {cdp:.2f}; "
+      f"{len(pwins)} scored by GraphTM)")
     A("")
     A("| rank | model | avg rank | mean score |")
     A("|---|---|---|---|")
-    hsd_rows = hsd[["model", "avg rank", "mean score"]].values.tolist() \
-        if "mean score" in hsd.columns else \
-        hsd[["model", "avg rank", hsd.columns[1]]].values.tolist()
+    hsd_rows = hsd[["model", "avg rank", "mean score"]].values.tolist()
     for i, (mdl, ar, sc) in enumerate(hsd_rows, start=1):
         bold = "**" if mdl == "GraphTM" else ""
         A(f"| {i} | {bold}{mdl}{bold} | {bold}{float(ar):.2f}{bold} | {bold}{float(sc):.4f}{bold} |")
     A("")
     A(f"GraphTM: position {posp}/{kp}, avg rank {gp['avg rank']:.2f}, mean score {gp['mean score']:.4f}. "
-      f"Significantly worse (rank diff > CD) than {worse_p} models; significantly better than {better_p}.")
+      f"Significantly WORSE than {n_better_p} models (their avg rank is > CD better); "
+      f"significantly BETTER than {n_worse_p} models.")
     A("")
-    A(f"### MoleculeACE ({len(mwins)} complete benchmarks, k={km}; Nemenyi CD = {cdm:.2f})")
+    A(f"### MoleculeACE ({comp_m} complete benchmarks, k={km}; Nemenyi CD = {cdm:.2f})")
     A("")
     A("| rank | model | avg rank | mean RMSE |")
     A("|---|---|---|---|")
-    for i, r in enumerate(clf.itertuples(), start=1):
-        bold = "**" if r.model == "GraphTM" else ""
-        A(f"| {i} | {bold}{r.model}{bold} | {bold}{r._4:.2f}{bold} | {bold}{getattr(r, '_3', getattr(r, 'mean RMSE', float('nan'))):.4f}{bold} |")
+    rmse_col = "mean RMSE" if "mean RMSE" in clf.columns else clf.columns[1]
+    clf_rows = clf[["model", "avg rank", rmse_col]].values.tolist()
+    for i, (mdl, ar, sc) in enumerate(clf_rows, start=1):
+        bold = "**" if mdl == "GraphTM" else ""
+        A(f"| {i} | {bold}{mdl}{bold} | {bold}{float(ar):.2f}{bold} | {bold}{float(sc):.4f}{bold} |")
     A("")
     A(f"GraphTM: position {posm}/{km}, avg rank {gm['avg rank']:.2f}, mean RMSE {gm['mean RMSE']:.4f}. "
-      f"Significantly worse than {worse_m} models; significantly better than {better_m}.")
+      f"Significantly WORSE than {n_better_m} models; significantly BETTER than {n_worse_m} models.")
     A("")
     A("## Win / tie / loss per benchmark (Tukey HSD winner sets)")
     A("")
