@@ -1,11 +1,11 @@
 model,mean RMSE,avg rank,rank diff vs CheMeleon,significant vs CheMeleon (Nemenyi)
 CheMeleon,0.6614,1.93,0.0,False
-Chemprop,0.8287,11.7,9.77,True
+Chemprop,0.8287,11.8,9.87,True
 Chemprop_Mordred,0.7559,9.37,7.43,True
-GraphTM,1.0972,13.93,12.0,True
+GraphTM,0.9288,13.07,11.13,True
 MLP_PLR_Pretrained,0.7401,7.6,5.67,True
 MoLFormer,0.7414,7.6,5.67,True
-MolCLR,0.9749,13.07,11.13,True
+MolCLR,0.9749,13.83,11.9,True
 PCA_MLP,0.749,8.73,6.8,True
 PCA_MLP_Prefitted,0.7448,8.13,6.2,True
 RF,0.6985,3.73,1.8,False

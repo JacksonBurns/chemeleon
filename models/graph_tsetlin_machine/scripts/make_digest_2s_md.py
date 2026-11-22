@@ -84,7 +84,7 @@ def main() -> int:
         "tdcommons/bbb-martins": "roc_auc", "tdcommons/ames": "roc_auc",
         "polaris/pkis2-ret-wt-cls-v2": "pr_auc",
         "tdcommons/lipophilicity-astrazeneca": "mean_absolute_error",
-        "polaris/adme-fang-solu-1": "mean_absolute_error",
+        "polaris/adme-fang-solu-1": "pearsonr",
         "tdcommons/ppbr-az": "mean_absolute_error",
     }
     KEYS_M = {"CHEMBL1862_Ki": "mae", "CHEMBL234_Ki": "mae",
@@ -108,13 +108,14 @@ def main() -> int:
 
     # overall win counts 2s vs single (main metric per benchmark)
     def wcnt(agg1, agg2, impl2dir):
+        """agg1/agg2 are the results dicts (benchmark -> {seed: value})."""
         mm = {}
         for f in sorted((impl2dir / "per_seed").glob("*.json")):
             d = json.loads(f.read_text())
             if d.get("mode", "eval") != "eval":
                 continue
             b, s = d["benchmark"], str(d["seed"])
-            v = agg2["results"].get(b, {}).get(s)
+            v = agg2.get(b, {}).get(s)
             if v is None:
                 continue
             for k, mv in d["metrics"].items():
@@ -124,10 +125,10 @@ def main() -> int:
                     break
         w = l = t = 0
         lower_set = LOWER_BETTER | {"mae", "rmse"}
-        for b in sorted(set(agg1["results"]) & set(agg2["results"])):
+        for b in sorted(set(agg1) & set(agg2)):
             m = mm.get(b, "")
-            v1 = [x for x in agg1["results"][b].values() if x == x]
-            v2 = [x for x in agg2["results"][b].values() if x == x]
+            v1 = [x for x in agg1[b].values() if x == x]
+            v2 = [x for x in agg2[b].values() if x == x]
             if not v1 or not v2:
                 continue
             d = np.mean(v2) - np.mean(v1)
@@ -155,7 +156,7 @@ def main() -> int:
             if d.get("mode", "eval") != "eval":
                 continue
             b, s = d["benchmark"], str(d["seed"])
-            v = agg["results"].get(b, {}).get(s)
+            v = agg.get(b, {}).get(s)
             if v is None:
                 continue
             for k, mv in d["metrics"].items():
@@ -165,7 +166,7 @@ def main() -> int:
                     break
         for b, seeds in sh.items():
             vs = [x for x in seeds.values() if x == x]
-            own = [x for x in agg["results"].get(b, {}).values() if x == x]
+            own = [x for x in agg.get(b, {}).values() if x == x]
             if not vs or not own:
                 continue
             ntot += 1
@@ -301,6 +302,22 @@ def main() -> int:
           f"{v2 - v1:+.3f}{' **WIN**' if better else ''} | - | - |")
     A(f"| moleculeACE suite mean MAE (30) | {mol_mae_1:.3f} | {mol_mae_2:.3f} | "
       f"{mol_mae_2 - mol_mae_1:+.3f} | - | - |")
+    # supplementary MAE for polaris benchmarks whose main metric is not MAE
+    def mae_of(dir_, b):
+        vals = []
+        for f in sorted((dir_ / "per_seed").glob(f"*{b.split('/')[-1]}__seed*.json")):
+            d = json.loads(f.read_text())
+            if d.get("mode", "eval") != "eval" or d["benchmark"] != b:
+                continue
+            v = d["metrics"].get("mean_absolute_error")
+            if isinstance(v, (int, float)):
+                vals.append(float(v))
+        return ms(vals)
+    for b in ("polaris/adme-fang-solu-1",):
+        s1v, s2v = mae_of(POL1, b), mae_of(POL2, b)
+        A(f"| {b} [mae, supplementary] | {s1v[0]:.3f} ± {s1v[1]:.3f} | "
+          f"{s2v[0]:.3f} ± {s2v[1]:.3f} | {s2v[0] - s1v[0]:+.3f}"
+          f"{' **WIN**' if s2v[0] < s1v[0] else ''} | - | - |")
     A("")
     A(f"Two-stage beats single-stage (main metric, |delta| >= 0.5%): "
       f"**polaris {wp[0]} W / {wp[1]} T / {wp[2]} L**, "
@@ -330,9 +347,12 @@ def main() -> int:
     A(f"- DILI ROC-AUC {headline[0][4][0]:.3f} (single-stage {headline[0][3][0]:.3f}); "
       f"lipo MAE {headline[5][4][0]:.3f} (single-stage {headline[5][3][0]:.3f}); "
       f"CHEMBL1862 MAE {headline[8][4][0]:.3f} (single-stage {headline[8][3][0]:.3f}).")
-    A(f"- GraphTM remains outside every Tukey winner set on both suites (the gap to "
-      f"CheMeleon/RF-Morgan is benchmark-scale, not head-scale); the shuffled-stage2 "
-      f"control confirms the stage-2 counts read real label structure.")
+    A(f"- GraphTM reaches the Tukey winner set on "
+      f"{sum(1 for ws in pwins.values() if 'GraphTM' in ws)}/{len(pwins)} polaris "
+      f"and {sum(1 for ws in mwins.values() if 'GraphTM' in ws)}/{len(mwins)} MoleculeACE "
+      f"benchmarks (single-stage: 0/28 and 0/30) — the gap to CheMeleon/RF-Morgan on "
+      f"the rest remains benchmark-scale, not head-scale; the shuffled-stage2 control "
+      f"confirms the stage-2 counts read real label structure.")
     A("")
     A("## Method notes")
     A("")

@@ -375,3 +375,59 @@ on hidden data to the tuned single-stage config — the known proxy-overfit
 pattern, same as the large sweep). The regression direction (linear readout
 on the firing vector) is the transferable result; the classification gains
 look proxy-specific.
+
+## Two-stage leaderboard sweep (2026-11-22, frozen per-family configs, 28+30 x 5 seeds)
+
+**Config freeze** (`twostage_sweep_config.yaml`, validation
+`scripts/twostage_config_freeze.py` -> `output/twostage/freeze_table.md`,
+3.4 min GPU, seeds 42+117, PAIRED rule = beat the single-stage val of the
+same stage-1 fit): ONE config per family, no per-benchmark selection
+(pitfall #2), d2 everywhere (pitfall #3), gnode only where validated:
+
+| family | stage 1 | stage 2 | proxy verdict |
+|---|---|---|---|
+| cls | rich,xtra1 2000cl d2 T200 s2 | logistic / full-binary | PASS (bbb 2/2, herg 2/2, dili 1/2 -> 2/3 both seeds) |
+| polaris-reg | rich,xtra1,gnode 2000cl d2 T200 24thresh | ridge / full-binary | PASS (lipo 2/2, margin -0.07 MAE) |
+| moleculeace-reg | rich 2000cl d2 T1000 s1 | ridge / full-binary | PASS (234 2/2, 4005 2/2 paired, 1862 0/2; full-binary > counts-thermo) |
+
+**Sweep** `bash scripts/run_2s_sweep.sh` -> `output/benchmark_{polaris,moleculeace}_2s/`:
+polaris 28x5 = **140/140** (56.9 min), moleculeace 30x5 = **150/150** (53.7
+min), + 85/150 constant baselines + 28/30 shuffled-STAGE2 controls (seed 42;
+stage 1 keeps real labels) — **583 cells, zero crashes, zero failures**,
+`verify_sweep.py` PASS x2. Every cell <= 90 s (d2 keeps the 10-min budget trivially).
+
+**Head-to-head vs the single-stage LARGE sweep** (`scripts/compare_2s_vs_single.py`
+-> `output/compare_2s_vs_single_{polaris,moleculeace}.md`):
+
+* **two-stage wins 25/28 polaris + 30/30 moleculeace (MAE; 29/30 RMSE) = 55/58**,
+  ties 0, losses 3 (solu pearsonr -0.018; solu MAE 0.453 -> 0.511, the
+  known proxy loss, clearance-microsome spearman -0.065,
+  ppbr-az MAE +1.42); shuffled-stage2 control beaten **58/58**.
+* Nemenyi average ranks: **polaris 14.86 -> 13.75** (position 15/15),
+  **MoleculeACE 13.93 -> 13.07** (position 14/14 -> 13/14: now above MolCLR);
+  mean polaris score 0.286 -> 0.380, MACE n-weighted RMSE 1.097 -> 0.929.
+* Headline (5 seeds): dili ROC-AUC 0.753 -> **0.822**; herg 0.609 -> **0.727**;
+  bbb 0.734 -> **0.863**; ames 0.603 -> **0.712**; pkis2-ret-cls PR-AUC
+  0.340 -> **0.428**; lipo MAE 0.945 -> **0.935** (const 0.992);
+  1862 MAE 0.910 -> **0.834** (RMSE 1.152 -> 1.110); 234 0.856 -> **0.691**;
+  4005 0.767 -> **0.618**; 2835 0.393 -> **0.335**; suite mean MAE
+  0.893 -> **0.717**. Biggest movers: rppb-1 -0.249 -> +0.450 pearsonr,
+  half-life -0.05 -> +0.16 spearman, clearance-hepatocyte 0.09 -> 0.24,
+  hppb +0.24, pkis2-ret MSE 1445 -> 985; worst movers: solu (-0.018, the
+  known proxy loss), clearance-microsome (-0.065), ppbr-az (+1.42 MAE).
+* Tukey winner-set membership: polaris 0/28 -> **2/28** (W/T/L vs CheMeleon
+  1/1/20, RF-Morgan 0/2/10, Chemprop 2/0/8); MoleculeACE 0/30 (RMSE gaps to
+  RF-Morgan 0.24 remain). Cliff-strata uniformity: GraphTM has the MOST
+  nonsignificant cliff-vs-noncliff RMSE gaps of all 14 models (13/30, 43%):
+  the linear readout de-emphasizes the outlier-heavy clause vote.
+* `analysis/{polaris,moleculeace}_results/GraphTM.md` + `hsd/`, `cliffs/`
+  figures + `analysis/graph_tm_statistical_digest.md` are now the TWO-STAGE
+  model (single-stage history in git, 926534d..2a2a50e era).
+
+Honest reading: the frozen d2 configs transfer to the hidden test where the
+d4 proxy cells did not (dili 0.822 beats the single-stage tuned 0.793 —
+pitfall #1 honoured), and the linear readout recovers signal on ALL 30
+MoleculeACE panels (the single-stage regime where the clause vote was the
+bottleneck). Classification is now competitive with the bottom of the scaled
+panel (bbb 0.863 ~= RF-Morgan 0.867) while continuous/pkis2 regression stays
+far from RF-Morgan. Cell budget: mean 24 s (max 90 s).

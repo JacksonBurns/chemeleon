@@ -23,9 +23,9 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parents[1]     # models/graph_tsetlin_machine
-REPO = HERE.parents[2]
+REPO = HERE.parents[1]                          # repo root (chemeleon-working)
 sys.path.insert(0, str(HERE / "scripts"))
-from summarize_benchmarks import ANALYSIS, parse_baseline_md  # noqa: E402
+from summarize_benchmarks import ANALYSIS, parse_baseline_md, canon  # noqa: E402
 
 LOWER_BETTER = {"mae", "mean_absolute_error", "rmse", "mean_squared_error",
                 "root_mean_squared_error"}
@@ -53,7 +53,7 @@ def main_metric_of(dir_: Path, setname: str, impl: str) -> dict[str, str]:
 
 def seedvals(agg: dict, b: str) -> list[float]:
     return [x for x in agg["results"].get(b, {}).values()
-            if isinstance(x, (int, float))]
+            if isinstance(x, (int, float)) and x == x]
 
 
 def ctrl_mean(dir_: Path, setname: str, impl: str, mode: str) -> dict[str, float]:
@@ -63,9 +63,23 @@ def ctrl_mean(dir_: Path, setname: str, impl: str, mode: str) -> dict[str, float
     agg = json.loads(p.read_text())
     out = {}
     for b, seeds in agg["results"].items():
-        vs = [v for v in seeds if v == v]
+        vs = [v for v in seeds.values() if v == v]
         if vs:
             out[b] = float(np.mean(vs))
+    return out
+
+
+def per_seed_metric(dir_: Path, impl: str, metric: str) -> dict[str, list[float]]:
+    """benchmark -> per-seed values of a named metric (from per-seed JSONs)."""
+    out: dict[str, list[float]] = {}
+    import glob
+    for f in glob.glob(str(dir_ / "per_seed" / "*.json")):
+        d = json.loads(Path(f).read_text())
+        if d.get("mode", "eval") != "eval":
+            continue
+        v = d["metrics"].get(metric)
+        if isinstance(v, (int, float)):
+            out.setdefault(d["benchmark"], []).append(float(v))
     return out
 
 
@@ -85,6 +99,10 @@ def main() -> int:
                  for m, rel in ANALYSIS[setname].items()}
 
     common = sorted(set(b0["results"]) & set(b1["results"]))
+
+    def fmtv(mv):
+        return f"{np.mean(mv):.3f}" if mv else "-"
+
     print(f"| benchmark | type | metric | single (large) | two-stage | delta | "
           f"2s>ctrl | RF-Morgan | CheMeleon |")
     print("|---|---|---|---|---|---|---|---|---|")
@@ -113,14 +131,10 @@ def main() -> int:
             ok = (shuf2[b] > m1) if lower else (shuf2[b] < m1)
             cp = f"{shuf2[b]:.3f} {'PASS' if ok else 'FAIL'}"
             ctrl_pass += int(ok)
-        key = ("mae" if metric in ("mean_absolute_error", "mae") else
-               "rmse" if metric in ("mean_squared_error", "rmse",
-                                    "root_mean_squared_error") else
-               "roc_auc" if metric in ("roc_auc",) else
-               "pr_auc" if metric == "pr_auc" else metric)
+        key = canon(metric)
         rfm = baselines["RF-Morgan"].get(b, {})
         che = baselines["CheMeleon"].get(b, {})
-        fmtv = lambda mv: f"{np.mean(mv):.3f}" if mv else "-"
+        # (fmtv defined at top of main)
         mark = "*" if better else ("~" if tie else "")
         print(f"| `{b}` | {t} | {metric} | {m0:.3f} ± {s0:.3f} | "
               f"{m1:.3f} ± {s1:.3f} | {d:+.3f}{mark} | {cp} | "
@@ -139,6 +153,24 @@ def main() -> int:
     for rel, b, m0, m1, better in movers[:8]:
         print(f"  {b:45s} {m0:.3f} -> {m1:.3f} ({'WIN' if better else 'LOSS'} "
               f"{rel*100:.1f}%)")
+    # supplementary: overall RMSE (MoleculeACE suite convention, paper metric)
+    if setname == "moleculeace":
+        r0 = per_seed_metric(single_dir, "single", "rmse")
+        r1 = per_seed_metric(twodir, "two-stage", "rmse")
+        print("\n## Overall RMSE (MoleculeACE suite metric), mean ± std / 5 seeds\n")
+        print("| benchmark | single RMSE | two-stage RMSE | delta | RF-Morgan RMSE | CheMeleon RMSE |")
+        print("|---|---|---|---|---|---|")
+        rwins = 0
+        for b in sorted(set(r0) & set(r1)):
+            a0, a1 = [x for x in r0[b] if x == x], [x for x in r1[b] if x == x]
+            m0, m1 = float(np.mean(a0)), float(np.mean(a1))
+            d = m1 - m0
+            rwins += int(d < 0)
+            print(f"| `{b}` | {m0:.3f} ± {np.std(a0):.3f} | {m1:.3f} ± {np.std(a1):.3f} | "
+                  f"{d:+.3f}{' *' if d < 0 else ''} | "
+                  f"{fmtv(baselines['RF-Morgan'].get(b, {}).get('rmse', []))} | "
+                  f"{fmtv(baselines['CheMeleon'].get(b, {}).get('rmse', []))} |")
+        print(f"\ntwo-stage beats single on {rwins}/{len(set(r0) & set(r1))} RMSE benchmarks")
     return 0
 
 
