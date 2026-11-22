@@ -123,7 +123,7 @@ _EDGE_ORDER = {
 }
 
 MAX_NODES_DEFAULT = 64
-EPOCH_BUDGET_S_DEFAULT = 40.0
+FIT_BUDGET_S_DEFAULT = 1200.0
 # calibrated from output/gctm/time_probe.json: 52.17 s/epoch @ n=3360,S=64,
 # 500 clauses (2x2 filter) -> k = 52.17 / (3360 * 64^3)
 _PROBE_K = 52.17 / (3360.0 * 64 ** 3)
@@ -276,18 +276,20 @@ class GridEncoder:
 
     ``fit(smiles)`` freezes: element vocab (Z rows from TRAIN), node cap W
     (dataset max heavy atoms, bounded by ``max_nodes`` and auto-shrunk so
-    the predicted epoch cost ~ ``_PROBE_K * n * S^3`` fits
-    ``epoch_budget_s``), and the square side ``S = max(W, F + B)``.
+    the PREDICTED total ConvTM fit cost ~ ``epochs x n_banks x _PROBE_K x
+    n x S^3`` (clauses/500) stays inside ``fit_budget_s`` seconds), and
+    the square side ``S = W + F + B``.
     """
 
     def __init__(self, max_nodes: int = MAX_NODES_DEFAULT,
-                 epoch_budget_s: float = EPOCH_BUDGET_S_DEFAULT,
+                 fit_budget_s: float = FIT_BUDGET_S_DEFAULT,
                  n_banks: int = 1, gnode: bool = False,
-                 n_clauses: int = 500):
+                 n_clauses: int = 500, epochs: int = 1):
         self.max_nodes = int(max_nodes)
-        self.epoch_budget_s = float(epoch_budget_s)
+        self.fit_budget_s = float(fit_budget_s)
         self.n_banks = max(1, int(n_banks))
         self.n_clauses = max(1, int(n_clauses))
+        self.epochs = max(1, int(epochs))
         self.gnode = bool(gnode)
         self.vocab = GridFeatureVocab()
         self.bond_list = list(BOND_ORDER_ROWS)
@@ -306,10 +308,11 @@ class GridEncoder:
             m = Chem.MolFromSmiles(s)
             if m is not None:
                 nmax = max(nmax, m.GetNumAtoms())
-        # predicted-cost cap: k * n * S^3 * (C/500) * n_banks <= budget,
-        # S = cap + F + B (rows stack: adjacency W, features F, bonds B)
-        cost_mult = max(1.0, self.n_clauses / 500.0) * self.n_banks
-        S_bud = (self.epoch_budget_s
+        # predicted-cost cap: total fit time ~ epochs x banks x k x n x S^3
+        # (clauses scale: k was measured at 500) -> S^3 <= budget/(that)
+        cost_mult = max(1.0, self.n_clauses / 500.0) * self.n_banks \
+            * self.epochs
+        S_bud = (self.fit_budget_s
                  / (_PROBE_K * max(1, n) * cost_mult)) ** (1.0 / 3.0)
         cap = int(S_bud) - F - B
         cap = max(16, min(cap, self.max_nodes, nmax))
@@ -384,14 +387,14 @@ class GridEncoder:
                     bond_list=list(self.bond_list),
                     n_nodes=self.n_nodes, S=self.S, cap=self.cap,
                     max_nodes=self.max_nodes,
-                    epoch_budget_s=self.epoch_budget_s,
+                    fit_budget_s=self.fit_budget_s,
                     n_banks=self.n_banks, gnode=self.gnode,
-                    n_clauses=self.n_clauses)
+                    n_clauses=self.n_clauses, epochs=self.epochs)
 
     @classmethod
     def from_state(cls, st: dict) -> "GridEncoder":
         enc = cls(max_nodes=int(st["max_nodes"]),
-                  epoch_budget_s=float(st["epoch_budget_s"]),
+                  fit_budget_s=float(st["fit_budget_s"]),
                   n_banks=int(st["n_banks"]), gnode=bool(st["gnode"]),
                   n_clauses=int(st["n_clauses"]))
         enc.vocab.z_list = [int(z) for z in st["z_list"]]
@@ -534,7 +537,7 @@ class GCTM:
                  head: str = "readout", head_features: str = "all",
                  bits_per_count: int = 32, ridge_alpha: float = 1.0,
                  logistic_C: float = 1.0, max_nodes: int = MAX_NODES_DEFAULT,
-                 epoch_budget_s: float = EPOCH_BUDGET_S_DEFAULT,
+                 fit_budget_s: float = FIT_BUDGET_S_DEFAULT,
                  gnode: bool = False, n_thresholds: int = 6,
                  seed: int = 42, shuffle_labels: bool = False,
                  shuffle_stage2: bool = False, verbose: bool = False):
@@ -557,7 +560,7 @@ class GCTM:
         self.ridge_alpha = float(ridge_alpha)
         self.logistic_C = float(logistic_C)
         self.max_nodes = int(max_nodes)
-        self.epoch_budget_s = float(epoch_budget_s)
+        self.fit_budget_s = float(fit_budget_s)
         self.gnode = bool(gnode)
         self.n_thresholds = int(n_thresholds)
         self.seed = int(seed)
@@ -598,9 +601,10 @@ class GCTM:
         n_banks = self.n_thresholds if self.task == "regression" else 1
         t0 = time.time()
         self.encoder = GridEncoder(max_nodes=self.max_nodes,
-                                   epoch_budget_s=self.epoch_budget_s,
+                                   fit_budget_s=self.fit_budget_s,
                                    n_banks=n_banks, gnode=self.gnode,
-                                   n_clauses=self.n_clauses)
+                                   n_clauses=self.n_clauses,
+                                   epochs=self.epochs)
         self.encoder.fit(smiles)
         self.timings["encode_fit_s"] = time.time() - t0
         self._log(f"grid S={self.encoder.S} W={self.encoder.n_nodes} "
@@ -755,9 +759,10 @@ class GCTM:
         grid = np.linspace(0.0, 1.0, len(anchors))
         return np.interp(u, grid, anchors)
 
-    def scores(self, smiles) -> np.ndarray:
+    def scores(self, smiles):
         """cls: positive-class score (readout P1 / direct margin); reg:
-        predicted value. Unparseable rows -> 0.5 (cls) / train mean (reg)."""
+        predicted value. Rows aligned to PARSEABLE inputs (the
+        evaluate.py driver pads unparseable rows itself via keep masks)."""
         smiles = [str(s) for s in smiles]
         X, keep = self.encode(smiles)
         if self.head == "direct":
@@ -769,11 +774,7 @@ class GCTM:
                 s = p[:, 1] if p.shape[1] == 2 else p
             else:
                 s = self._readout.predict(Xf.astype(np.float64))
-        s = np.asarray(s, dtype=float)
-        out = np.full(len(smiles), 0.5 if self.task == "classification"
-                      else self._y_mean)
-        out[np.asarray(keep, dtype=bool)] = s
-        return out
+        return np.asarray(s, dtype=float)
 
     # -- driver aliases (evaluate.py; mirrors TwoStageGraphTM) ------------------
 

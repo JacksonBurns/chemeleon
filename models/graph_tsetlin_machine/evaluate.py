@@ -144,14 +144,32 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--max-included-literals", type=int, default=8)
     parser.add_argument(
         "--impl",
-        choices=("single", "reference", "two-stage"),
+        choices=("single", "reference", "two-stage", "gctm"),
         default=os.getenv("TM_IMPL", "single"),
         help="'single' = self-contained graph_tm_single.py (classification + "
         "regression); 'reference' = installed cair GraphTsetlinMachine "
         "(classification only); 'two-stage' = frozen stage-1 GraphTM clause-"
         "firing representation + count/thermometer stage-2 head "
-        "(two_stage.py).",
+        "(two_stage.py); 'gctm' = Graph Convolutional Tsetlin Machine "
+        "(gctm.py: graph -> 2D adjacency+feature grid -> CPU ConvolutionalTM"
+        " + direct/readout head).",
     )
+    parser.add_argument("--gctm-head", default=os.getenv("TM_GCTM_HEAD",
+                                                         "readout"),
+                        choices=("direct", "readout"),
+                        help="gctm: head path (direct = ConvTM class-vote "
+                        "margin; readout = frozen clause-firing -> "
+                        "logistic/ridge, the two-stage pattern).")
+    parser.add_argument("--gctm-patch", type=int, default=int(
+        os.getenv("TM_GCTM_PATCH", 2)),
+        help="gctm: convolution filter (patch) size, square.")
+    parser.add_argument("--gctm-max-nodes", type=int, default=int(
+        os.getenv("TM_GCTM_W", 64)),
+        help="gctm: grid node cap W (columns); graphs wider are pruned "
+        "(largest connected component + heaviest atoms, canonical).")
+    parser.add_argument("--gnode", action="store_true",
+                        help="gctm: append the virtual global hub node "
+                        "(fully-connected node) to every grid.")
     parser.add_argument("--head", default=os.getenv("TM_HEAD", "tm2"),
                         choices=("tm2", "ridge", "logistic"),
                         help="two-stage: stage-2 head (tm2 = classic CPU "
@@ -264,6 +282,20 @@ def make_tm(args: argparse.Namespace, task: str, seed: int):
     ``task`` is 'classification' or 'regression' (reference impl ignores it:
     classification only, guarded by the caller).
     """
+    if args.impl == "gctm":
+        from gctm import GCTM
+        kw = dict(task=task, seed=seed, verbose=True,
+                  n_clauses=args.clauses, T=args.T, s=args.s,
+                  epochs=args.epochs,
+                  max_included_literals=args.max_included_literals,
+                  head=getattr(args, "gctm_head", "readout"),
+                  head_features=getattr(args, "head_features", "all"),
+                  patch_dim=(args.gctm_patch, args.gctm_patch),
+                  max_nodes=args.gctm_max_nodes,
+                  gnode=bool(args.gnode))
+        if task == "regression":
+            kw["n_thresholds"] = args.n_thresholds
+        return GCTM(**kw)
     if args.impl == "two-stage":
         from two_stage import TwoStageGraphTM
         s1 = dict(
@@ -359,6 +391,13 @@ def train_and_score(args, train_smiles, y_train, test_smiles, seed, task="classi
     test_smiles = np.asarray(test_smiles)[keep_te]
 
     t0 = time.time()
+    if args.impl == "gctm":
+        tm = make_tm(args, task, seed)
+        tm.fit(train_smiles, y_train)
+        sc = tm.score(test_smiles)
+        _last_tm[0] = tm
+        _last_models[0] = [tm]
+        return sc, time.time() - t0, keep_te
     if args.impl in ("single", "two-stage"):
         m = max(1, int(getattr(args, "ensemble", 1))) if task == "regression" \
             and args.impl == "single" else 1

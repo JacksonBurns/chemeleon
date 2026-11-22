@@ -26,7 +26,7 @@ SMALL = ["CCO", "c1ccccc1C(=O)O", "CC(=O)Oc1ccccc1C(=O)O",
 
 
 def _enc(max_nodes=16):
-    return GridEncoder(max_nodes=max_nodes, epoch_budget_s=1e12).fit(SMALL)
+    return GridEncoder(max_nodes=max_nodes, fit_budget_s=1e12).fit(SMALL)
 
 
 # ---------------------------------------------------------------------------
@@ -175,7 +175,7 @@ def test_transform_pooling_shapes():
     smi = ["C" * (3 + i % 5) + ("O" if i % 2 else "") for i in range(24)]
     y = np.array([i % 2 for i in range(24)])
     m = GCTM(task="classification", n_clauses=8, epochs=5, head="readout",
-             max_nodes=10, epoch_budget_s=1e12, seed=42)
+             max_nodes=10, fit_budget_s=1e12, seed=42)
     m.fit(smi, y)
     X, _ = m.encode(smi)
     F = m.firing(X)
@@ -211,7 +211,7 @@ def test_toy_api_roundtrip_cls_learns():
     """Toy classification: direct head separates the O-motif perfectly."""
     smi, y = _toy_cls()
     m = GCTM(task="classification", n_clauses=32, epochs=20, head="direct",
-             max_nodes=12, epoch_budget_s=1e12, seed=42)
+             max_nodes=12, fit_budget_s=1e12, seed=42)
     m.fit(smi[:90], y[:90])
     sc_tr, sc_te = m.scores(smi[:90]), m.scores(smi[90:])
     assert ((sc_tr > 0).astype(int) == y[:90]).mean() == 1.0
@@ -225,7 +225,7 @@ def test_toy_api_roundtrip_reg_molwt_like():
     smi, _ = _toy_cls(60, seed=11)
     y = np.array([12.011 * s.count("C") + 15.999 * s.count("O") for s in smi])
     m = GCTM(task="regression", n_clauses=16, epochs=15, head="readout",
-             max_nodes=12, epoch_budget_s=1e12, n_thresholds=4, seed=42)
+             max_nodes=12, fit_budget_s=1e12, n_thresholds=4, seed=42)
     m.fit(smi[:45], y[:45])
     pred = m.predict_value(smi[45:])
     mae = float(np.abs(pred - y[45:]).mean())
@@ -239,19 +239,19 @@ def test_shuffle_label_control_plumbing():
     (toy with O-labelling: labels permuted -> train acc ~ chance)."""
     smi, y = _toy_cls(120, seed=7)
     clean = GCTM(task="classification", n_clauses=32, epochs=20,
-                 head="direct", max_nodes=12, epoch_budget_s=1e12, seed=42)
+                 head="direct", max_nodes=12, fit_budget_s=1e12, seed=42)
     clean.fit(smi[:90], y[:90])
     shuf = GCTM(task="classification", n_clauses=32, epochs=20,
-                head="direct", max_nodes=12, epoch_budget_s=1e12, seed=42,
+                head="direct", max_nodes=12, fit_budget_s=1e12, seed=42,
                 shuffle_labels=True)
     shuf.fit(smi[:90], y[:90])
     acc_c = ((clean.scores(smi[:90]) > 0).astype(int) == y[:90]).mean()
     # shuffled control: stage 2 (readout) sees permuted labels
     ro_c = GCTM(task="classification", n_clauses=32, epochs=20,
-                head="readout", max_nodes=12, epoch_budget_s=1e12, seed=42)
+                head="readout", max_nodes=12, fit_budget_s=1e12, seed=42)
     ro_c.fit(smi[:90], y[:90])
     ro_s = GCTM(task="classification", n_clauses=32, epochs=20,
-                head="readout", max_nodes=12, epoch_budget_s=1e12, seed=42,
+                head="readout", max_nodes=12, fit_budget_s=1e12, seed=42,
                 shuffle_stage2=True)
     ro_s.fit(smi[:90], y[:90])
     p_c = (ro_c.scores(smi[:90]) > 0.5).astype(int) == y[:90]
@@ -266,7 +266,7 @@ def test_unparseable_rows_padded():
     """Unparseable test SMILES: keep mask -> neutral 0.5 / mean padding."""
     smi, y = _toy_cls(40, seed=3)
     m = GCTM(task="classification", n_clauses=8, epochs=5, head="readout",
-             max_nodes=10, epoch_budget_s=1e12, seed=42)
+             max_nodes=10, fit_budget_s=1e12, seed=42)
     m.fit(smi[:30], y[:30])
     out = m.scores(smi[:5] + ["not a molecule!!"])
     assert out.shape == (6,)
@@ -277,7 +277,7 @@ def test_explain_clause_motifs():
     """Interpretability: top clauses render as readable literal lists."""
     smi, y = _toy_cls(120, seed=7)
     m = GCTM(task="classification", n_clauses=32, epochs=20, head="direct",
-             max_nodes=12, epoch_budget_s=1e12, seed=42)
+             max_nodes=12, fit_budget_s=1e12, seed=42)
     m.fit(smi[:90], y[:90])
     top = m.explain(n=3, cls=1)
     assert len(top) == 3
