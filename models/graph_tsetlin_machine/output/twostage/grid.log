@@ -1,0 +1,1173 @@
+/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/authlib/integrations/httpx_client/assertion_client.py:5: AuthlibDeprecationWarning: The httpx module is deprecated; please use httpx2 instead.
+  from ._compat import httpx2
+[2026-11-22 09:01:08] INFO     The version of Polaris that was   _artifact.py:96
+                               used to create the artifact (dev)                
+                               is different from the currently                  
+                               installed version of Polaris                     
+                               (0.13.0).                                        
+                      INFO     To verify the checksum, we need   _checksum.py:67
+                               to recompute it. This can be slow                
+                               for large datasets.                              
+[09:01:08]  Success: Fetching dataset                              context.py:53
+                      INFO     The version of Polaris that was   _artifact.py:96
+                               used to create the artifact (dev)                
+                               is different from the currently                  
+                               installed version of Polaris                     
+                               (0.13.0).                                        
+                      WARNING  No checksum to verify against.    _checksum.py:60
+                               Specify either the md5sum                        
+                               parameter or store the checksum                  
+                               in the dataset.md5sum attribute.                 
+            Success: Fetching benchmark                            context.py:53
+
+[2s] tdcommons/dili task=classification train=303 val=76
+[2s] tdcommons/dili d2 g0 SINGLE val_auc=0.7263 (cache=True)
+[2s] tdcommons/dili d2 g0 tm2/counts-thermometer/counts val_auc=0.3375 (feat 228) 13.0s
+[2s] tdcommons/dili d2 g0 tm2/full-binary/all val_auc=0.3815 (feat 2000) 97.6s
+[2s] tdcommons/dili d2 g1 SINGLE val_auc=0.7297 (cache=True)
+[2s] tdcommons/dili d2 g1 tm2/counts-thermometer/counts val_auc=0.5107 (feat 235) 11.3s
+[2s] tdcommons/dili d2 g1 tm2/full-binary/all val_auc=0.5904 (feat 2000) 97.4s
+[2s] tdcommons/dili d2 g1 logistic/counts-thermometer/counts val_auc=0.7526 (feat 235) 0.0s
+[2s] tdcommons/dili d2 g1 logistic/counts-thermometer/all val_auc=0.7484 (feat 2235) 0.0s
+[2s] tdcommons/dili d2 g1 logistic/full-binary/all val_auc=0.7672 (feat 2000) 0.0s
+[2s] tdcommons/dili d4 g0 SINGLE val_auc=0.7030 (cache=False)
+[2s] tdcommons/dili d4 g0 tm2/counts-thermometer/counts val_auc=0.3812 (feat 148) 9.7s
+[2s] tdcommons/dili d4 g0 tm2/full-binary/all val_auc=0.6067 (feat 2000) 112.6s
+[2s] tdcommons/dili d4 g0 logistic/counts-thermometer/counts val_auc=0.7190 (feat 148) 0.0s
+[2s] tdcommons/dili d4 g0 logistic/counts-thermometer/all val_auc=0.7609 (feat 2148) 0.0s
+[2s] tdcommons/dili d4 g0 logistic/full-binary/all val_auc=0.7297 (feat 2000) 0.0s
+[2s] tdcommons/dili d4 g1 SINGLE val_auc=0.7013 (cache=False)
+[2s] tdcommons/dili d4 g1 tm2/counts-thermometer/counts val_auc=0.4414 (feat 150) 9.3s
+[2s] tdcommons/dili d4 g1 tm2/full-binary/all val_auc=0.3340 (feat 2000) 113.2s
+[2s] tdcommons/dili d4 g1 logistic/counts-thermometer/counts val_auc=0.7893 (feat 150) 0.0s
+[2s] tdcommons/dili d4 g1 logistic/counts-thermometer/all val_auc=0.7602 (feat 2150) 0.0s
+[2s] tdcommons/dili d4 g1 logistic/full-binary/all val_auc=0.7408 (feat 2000) 0.0s
+/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/authlib/integrations/httpx_client/assertion_client.py:5: AuthlibDeprecationWarning: The httpx module is deprecated; please use httpx2 instead.
+  from ._compat import httpx2
+[2026-11-22 09:09:07] INFO     The version of Polaris that was   _artifact.py:96
+                               used to create the artifact (dev)                
+                               is different from the currently                  
+                               installed version of Polaris                     
+                               (0.13.0).                                        
+                      INFO     To verify the checksum, we need   _checksum.py:67
+                               to recompute it. This can be slow                
+                               for large datasets.                              
+[09:09:07]  Success: Fetching dataset                              context.py:53
+                      INFO     The version of Polaris that was   _artifact.py:96
+                               used to create the artifact (dev)                
+                               is different from the currently                  
+                               installed version of Polaris                     
+                               (0.13.0).                                        
+                      WARNING  No checksum to verify against.    _checksum.py:60
+                               Specify either the md5sum                        
+                               parameter or store the checksum                  
+                               in the dataset.md5sum attribute.                 
+            Success: Fetching benchmark                            context.py:53
+
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[2s] tdcommons/bbb-martins task=classification train=1299 val=325
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:08] WARNING: not removing hydrogen atom without neighbors
+[09:09:09] WARNING: not removing hydrogen atom without neighbors
+[09:09:09] WARNING: not removing hydrogen atom without neighbors
+[09:09:09] WARNING: not removing hydrogen atom without neighbors
+[09:09:09] WARNING: not removing hydrogen atom without neighbors
+[09:09:09] WARNING: not removing hydrogen atom without neighbors
+[09:09:09] WARNING: not removing hydrogen atom without neighbors
+[09:09:09] WARNING: not removing hydrogen atom without neighbors
+[09:09:09] WARNING: not removing hydrogen atom without neighbors
+[09:09:09] WARNING: not removing hydrogen atom without neighbors
+[09:09:09] WARNING: not removing hydrogen atom without neighbors
+[09:09:09] WARNING: not removing hydrogen atom without neighbors
+[09:09:09] WARNING: not removing hydrogen atom without neighbors
+[09:09:09] WARNING: not removing hydrogen atom without neighbors
+[09:09:09] WARNING: not removing hydrogen atom without neighbors
+[09:09:09] WARNING: not removing hydrogen atom without neighbors
+[09:09:09] WARNING: not removing hydrogen atom without neighbors
+[09:09:09] WARNING: not removing hydrogen atom without neighbors
+[09:09:09] WARNING: not removing hydrogen atom without neighbors
+[09:09:09] WARNING: not removing hydrogen atom without neighbors
+[09:09:09] WARNING: not removing hydrogen atom without neighbors
+[09:09:09] WARNING: not removing hydrogen atom without neighbors
+[09:09:09] WARNING: not removing hydrogen atom without neighbors
+[09:09:09] WARNING: not removing hydrogen atom without neighbors
+[09:09:09] WARNING: not removing hydrogen atom without neighbors
+[09:09:09] WARNING: not removing hydrogen atom without neighbors
+[09:09:09] WARNING: not removing hydrogen atom without neighbors
+[09:09:09] WARNING: not removing hydrogen atom without neighbors
+[09:09:09] WARNING: not removing hydrogen atom without neighbors
+[09:09:20] WARNING: not removing hydrogen atom without neighbors
+[09:09:20] WARNING: not removing hydrogen atom without neighbors
+[09:09:20] WARNING: not removing hydrogen atom without neighbors
+[09:09:20] WARNING: not removing hydrogen atom without neighbors
+[09:09:20] WARNING: not removing hydrogen atom without neighbors
+[09:09:20] WARNING: not removing hydrogen atom without neighbors
+[09:09:20] WARNING: not removing hydrogen atom without neighbors
+[09:09:20] WARNING: not removing hydrogen atom without neighbors
+[09:09:20] WARNING: not removing hydrogen atom without neighbors
+[09:09:20] WARNING: not removing hydrogen atom without neighbors
+[09:09:20] WARNING: not removing hydrogen atom without neighbors
+[09:09:20] WARNING: not removing hydrogen atom without neighbors
+[09:09:21] WARNING: not removing hydrogen atom without neighbors
+[09:09:21] WARNING: not removing hydrogen atom without neighbors
+[09:09:21] WARNING: not removing hydrogen atom without neighbors
+[09:09:21] WARNING: not removing hydrogen atom without neighbors
+[09:09:21] WARNING: not removing hydrogen atom without neighbors
+[09:09:21] WARNING: not removing hydrogen atom without neighbors
+[09:09:21] WARNING: not removing hydrogen atom without neighbors
+[09:09:21] WARNING: not removing hydrogen atom without neighbors
+[09:09:21] WARNING: not removing hydrogen atom without neighbors
+[09:09:21] WARNING: not removing hydrogen atom without neighbors
+[09:09:21] WARNING: not removing hydrogen atom without neighbors
+[09:09:21] WARNING: not removing hydrogen atom without neighbors
+[09:09:21] WARNING: not removing hydrogen atom without neighbors
+[09:09:21] WARNING: not removing hydrogen atom without neighbors
+[09:09:21] WARNING: not removing hydrogen atom without neighbors
+[09:09:21] WARNING: not removing hydrogen atom without neighbors
+[09:09:21] WARNING: not removing hydrogen atom without neighbors
+[09:09:21] WARNING: not removing hydrogen atom without neighbors
+[09:09:21] WARNING: not removing hydrogen atom without neighbors
+[09:09:21] WARNING: not removing hydrogen atom without neighbors
+[09:09:21] WARNING: not removing hydrogen atom without neighbors
+[09:09:21] WARNING: not removing hydrogen atom without neighbors
+[09:09:21] WARNING: not removing hydrogen atom without neighbors
+[09:09:21] WARNING: not removing hydrogen atom without neighbors
+[09:09:21] WARNING: not removing hydrogen atom without neighbors
+[09:09:21] WARNING: not removing hydrogen atom without neighbors
+[09:09:21] WARNING: not removing hydrogen atom without neighbors
+[09:09:21] WARNING: not removing hydrogen atom without neighbors
+[09:09:21] WARNING: not removing hydrogen atom without neighbors
+[09:09:21] WARNING: not removing hydrogen atom without neighbors
+[09:09:21] WARNING: not removing hydrogen atom without neighbors
+[09:09:21] WARNING: not removing hydrogen atom without neighbors
+[09:09:21] WARNING: not removing hydrogen atom without neighbors
+[09:09:21] WARNING: not removing hydrogen atom without neighbors
+[09:09:21] WARNING: not removing hydrogen atom without neighbors
+[09:09:21] WARNING: not removing hydrogen atom without neighbors
+[09:09:21] WARNING: not removing hydrogen atom without neighbors
+[09:09:21] WARNING: not removing hydrogen atom without neighbors
+[09:09:21] WARNING: not removing hydrogen atom without neighbors
+[09:09:21] WARNING: not removing hydrogen atom without neighbors
+[09:09:21] WARNING: not removing hydrogen atom without neighbors
+[09:09:21] WARNING: not removing hydrogen atom without neighbors
+[09:09:21] WARNING: not removing hydrogen atom without neighbors
+[09:09:21] WARNING: not removing hydrogen atom without neighbors
+[09:09:21] WARNING: not removing hydrogen atom without neighbors
+[09:09:21] WARNING: not removing hydrogen atom without neighbors
+[09:09:21] WARNING: not removing hydrogen atom without neighbors
+[09:09:21] WARNING: not removing hydrogen atom without neighbors
+[09:09:21] WARNING: not removing hydrogen atom without neighbors
+[09:09:21] WARNING: not removing hydrogen atom without neighbors
+[09:09:21] WARNING: not removing hydrogen atom without neighbors
+[09:09:21] WARNING: not removing hydrogen atom without neighbors
+[09:09:21] WARNING: not removing hydrogen atom without neighbors
+[09:09:21] WARNING: not removing hydrogen atom without neighbors
+[09:09:22] WARNING: not removing hydrogen atom without neighbors
+[09:09:22] WARNING: not removing hydrogen atom without neighbors
+[09:09:22] WARNING: not removing hydrogen atom without neighbors
+[09:09:22] WARNING: not removing hydrogen atom without neighbors
+[09:09:22] WARNING: not removing hydrogen atom without neighbors
+[09:09:22] WARNING: not removing hydrogen atom without neighbors
+[09:09:22] WARNING: not removing hydrogen atom without neighbors
+[09:09:22] WARNING: not removing hydrogen atom without neighbors
+[2s] tdcommons/bbb-martins d2 g0 SINGLE val_auc=0.8616 (cache=False)
+[2s] tdcommons/bbb-martins d2 g0 tm2/counts-thermometer/counts val_auc=0.6400 (feat 256) 46.1s
+[2s] tdcommons/bbb-martins d2 g0 logistic/counts-thermometer/counts val_auc=0.8591 (feat 256) 0.0s
+[2s] tdcommons/bbb-martins d2 g0 logistic/counts-thermometer/all val_auc=0.8641 (feat 2256) 0.9s
+[2s] tdcommons/bbb-martins d2 g0 logistic/full-binary/all val_auc=0.8574 (feat 2000) 0.7s
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:11] WARNING: not removing hydrogen atom without neighbors
+[09:10:12] WARNING: not removing hydrogen atom without neighbors
+[09:10:12] WARNING: not removing hydrogen atom without neighbors
+[09:10:23] WARNING: not removing hydrogen atom without neighbors
+[09:10:23] WARNING: not removing hydrogen atom without neighbors
+[09:10:23] WARNING: not removing hydrogen atom without neighbors
+[09:10:23] WARNING: not removing hydrogen atom without neighbors
+[09:10:23] WARNING: not removing hydrogen atom without neighbors
+[09:10:23] WARNING: not removing hydrogen atom without neighbors
+[09:10:23] WARNING: not removing hydrogen atom without neighbors
+[09:10:23] WARNING: not removing hydrogen atom without neighbors
+[09:10:23] WARNING: not removing hydrogen atom without neighbors
+[09:10:23] WARNING: not removing hydrogen atom without neighbors
+[09:10:23] WARNING: not removing hydrogen atom without neighbors
+[09:10:23] WARNING: not removing hydrogen atom without neighbors
+[09:10:23] WARNING: not removing hydrogen atom without neighbors
+[09:10:23] WARNING: not removing hydrogen atom without neighbors
+[09:10:23] WARNING: not removing hydrogen atom without neighbors
+[09:10:23] WARNING: not removing hydrogen atom without neighbors
+[09:10:23] WARNING: not removing hydrogen atom without neighbors
+[09:10:23] WARNING: not removing hydrogen atom without neighbors
+[09:10:24] WARNING: not removing hydrogen atom without neighbors
+[09:10:24] WARNING: not removing hydrogen atom without neighbors
+[09:10:24] WARNING: not removing hydrogen atom without neighbors
+[09:10:24] WARNING: not removing hydrogen atom without neighbors
+[09:10:24] WARNING: not removing hydrogen atom without neighbors
+[09:10:24] WARNING: not removing hydrogen atom without neighbors
+[09:10:24] WARNING: not removing hydrogen atom without neighbors
+[09:10:24] WARNING: not removing hydrogen atom without neighbors
+[09:10:24] WARNING: not removing hydrogen atom without neighbors
+[09:10:24] WARNING: not removing hydrogen atom without neighbors
+[09:10:24] WARNING: not removing hydrogen atom without neighbors
+[09:10:24] WARNING: not removing hydrogen atom without neighbors
+[09:10:24] WARNING: not removing hydrogen atom without neighbors
+[09:10:24] WARNING: not removing hydrogen atom without neighbors
+[09:10:24] WARNING: not removing hydrogen atom without neighbors
+[09:10:24] WARNING: not removing hydrogen atom without neighbors
+[09:10:24] WARNING: not removing hydrogen atom without neighbors
+[09:10:24] WARNING: not removing hydrogen atom without neighbors
+[09:10:24] WARNING: not removing hydrogen atom without neighbors
+[09:10:24] WARNING: not removing hydrogen atom without neighbors
+[09:10:24] WARNING: not removing hydrogen atom without neighbors
+[09:10:24] WARNING: not removing hydrogen atom without neighbors
+[09:10:24] WARNING: not removing hydrogen atom without neighbors
+[09:10:24] WARNING: not removing hydrogen atom without neighbors
+[09:10:24] WARNING: not removing hydrogen atom without neighbors
+[09:10:24] WARNING: not removing hydrogen atom without neighbors
+[09:10:24] WARNING: not removing hydrogen atom without neighbors
+[09:10:24] WARNING: not removing hydrogen atom without neighbors
+[09:10:24] WARNING: not removing hydrogen atom without neighbors
+[09:10:24] WARNING: not removing hydrogen atom without neighbors
+[09:10:24] WARNING: not removing hydrogen atom without neighbors
+[09:10:24] WARNING: not removing hydrogen atom without neighbors
+[09:10:24] WARNING: not removing hydrogen atom without neighbors
+[09:10:24] WARNING: not removing hydrogen atom without neighbors
+[09:10:24] WARNING: not removing hydrogen atom without neighbors
+[09:10:24] WARNING: not removing hydrogen atom without neighbors
+[09:10:24] WARNING: not removing hydrogen atom without neighbors
+[09:10:24] WARNING: not removing hydrogen atom without neighbors
+[09:10:24] WARNING: not removing hydrogen atom without neighbors
+[09:10:24] WARNING: not removing hydrogen atom without neighbors
+[09:10:24] WARNING: not removing hydrogen atom without neighbors
+[09:10:24] WARNING: not removing hydrogen atom without neighbors
+[09:10:24] WARNING: not removing hydrogen atom without neighbors
+[09:10:24] WARNING: not removing hydrogen atom without neighbors
+[09:10:24] WARNING: not removing hydrogen atom without neighbors
+[09:10:24] WARNING: not removing hydrogen atom without neighbors
+[09:10:24] WARNING: not removing hydrogen atom without neighbors
+[09:10:24] WARNING: not removing hydrogen atom without neighbors
+[09:10:25] WARNING: not removing hydrogen atom without neighbors
+[09:10:25] WARNING: not removing hydrogen atom without neighbors
+[09:10:25] WARNING: not removing hydrogen atom without neighbors
+[09:10:25] WARNING: not removing hydrogen atom without neighbors
+[09:10:25] WARNING: not removing hydrogen atom without neighbors
+[09:10:25] WARNING: not removing hydrogen atom without neighbors
+[09:10:25] WARNING: not removing hydrogen atom without neighbors
+[09:10:25] WARNING: not removing hydrogen atom without neighbors
+[2s] tdcommons/bbb-martins d2 g1 SINGLE val_auc=0.8590 (cache=False)
+[2s] tdcommons/bbb-martins d2 g1 tm2/counts-thermometer/counts val_auc=0.4255 (feat 256) 46.4s
+[2s] tdcommons/bbb-martins d2 g1 logistic/counts-thermometer/counts val_auc=0.8308 (feat 256) 0.0s
+[2s] tdcommons/bbb-martins d2 g1 logistic/counts-thermometer/all val_auc=0.8408 (feat 2256) 1.0s
+[2s] tdcommons/bbb-martins d2 g1 logistic/full-binary/all val_auc=0.8487 (feat 2000) 0.8s
+[09:11:14] WARNING: not removing hydrogen atom without neighbors
+[09:11:14] WARNING: not removing hydrogen atom without neighbors
+[09:11:14] WARNING: not removing hydrogen atom without neighbors
+[09:11:14] WARNING: not removing hydrogen atom without neighbors
+[09:11:14] WARNING: not removing hydrogen atom without neighbors
+[09:11:14] WARNING: not removing hydrogen atom without neighbors
+[09:11:14] WARNING: not removing hydrogen atom without neighbors
+[09:11:14] WARNING: not removing hydrogen atom without neighbors
+[09:11:14] WARNING: not removing hydrogen atom without neighbors
+[09:11:14] WARNING: not removing hydrogen atom without neighbors
+[09:11:14] WARNING: not removing hydrogen atom without neighbors
+[09:11:14] WARNING: not removing hydrogen atom without neighbors
+[09:11:14] WARNING: not removing hydrogen atom without neighbors
+[09:11:14] WARNING: not removing hydrogen atom without neighbors
+[09:11:14] WARNING: not removing hydrogen atom without neighbors
+[09:11:14] WARNING: not removing hydrogen atom without neighbors
+[09:11:14] WARNING: not removing hydrogen atom without neighbors
+[09:11:14] WARNING: not removing hydrogen atom without neighbors
+[09:11:14] WARNING: not removing hydrogen atom without neighbors
+[09:11:14] WARNING: not removing hydrogen atom without neighbors
+[09:11:14] WARNING: not removing hydrogen atom without neighbors
+[09:11:14] WARNING: not removing hydrogen atom without neighbors
+[09:11:14] WARNING: not removing hydrogen atom without neighbors
+[09:11:14] WARNING: not removing hydrogen atom without neighbors
+[09:11:14] WARNING: not removing hydrogen atom without neighbors
+[09:11:14] WARNING: not removing hydrogen atom without neighbors
+[09:11:14] WARNING: not removing hydrogen atom without neighbors
+[09:11:14] WARNING: not removing hydrogen atom without neighbors
+[09:11:14] WARNING: not removing hydrogen atom without neighbors
+[09:11:14] WARNING: not removing hydrogen atom without neighbors
+[09:11:14] WARNING: not removing hydrogen atom without neighbors
+[09:11:14] WARNING: not removing hydrogen atom without neighbors
+[09:11:14] WARNING: not removing hydrogen atom without neighbors
+[09:11:14] WARNING: not removing hydrogen atom without neighbors
+[09:11:14] WARNING: not removing hydrogen atom without neighbors
+[09:11:14] WARNING: not removing hydrogen atom without neighbors
+[09:11:14] WARNING: not removing hydrogen atom without neighbors
+[09:11:14] WARNING: not removing hydrogen atom without neighbors
+[09:11:14] WARNING: not removing hydrogen atom without neighbors
+[09:11:14] WARNING: not removing hydrogen atom without neighbors
+[09:11:14] WARNING: not removing hydrogen atom without neighbors
+[09:11:14] WARNING: not removing hydrogen atom without neighbors
+[09:11:14] WARNING: not removing hydrogen atom without neighbors
+[09:11:14] WARNING: not removing hydrogen atom without neighbors
+[09:11:14] WARNING: not removing hydrogen atom without neighbors
+[09:11:14] WARNING: not removing hydrogen atom without neighbors
+[09:11:14] WARNING: not removing hydrogen atom without neighbors
+[09:11:14] WARNING: not removing hydrogen atom without neighbors
+[09:11:14] WARNING: not removing hydrogen atom without neighbors
+[09:11:14] WARNING: not removing hydrogen atom without neighbors
+[09:11:14] WARNING: not removing hydrogen atom without neighbors
+[09:11:15] WARNING: not removing hydrogen atom without neighbors
+[09:11:15] WARNING: not removing hydrogen atom without neighbors
+[09:11:15] WARNING: not removing hydrogen atom without neighbors
+[09:11:15] WARNING: not removing hydrogen atom without neighbors
+[09:11:15] WARNING: not removing hydrogen atom without neighbors
+[09:11:15] WARNING: not removing hydrogen atom without neighbors
+[09:11:15] WARNING: not removing hydrogen atom without neighbors
+[09:11:15] WARNING: not removing hydrogen atom without neighbors
+[09:11:15] WARNING: not removing hydrogen atom without neighbors
+[09:11:15] WARNING: not removing hydrogen atom without neighbors
+[09:11:15] WARNING: not removing hydrogen atom without neighbors
+[09:11:15] WARNING: not removing hydrogen atom without neighbors
+[09:11:15] WARNING: not removing hydrogen atom without neighbors
+[09:11:15] WARNING: not removing hydrogen atom without neighbors
+[09:11:15] WARNING: not removing hydrogen atom without neighbors
+[09:11:15] WARNING: not removing hydrogen atom without neighbors
+[09:11:15] WARNING: not removing hydrogen atom without neighbors
+[09:11:15] WARNING: not removing hydrogen atom without neighbors
+[09:11:15] WARNING: not removing hydrogen atom without neighbors
+[09:11:15] WARNING: not removing hydrogen atom without neighbors
+[09:11:15] WARNING: not removing hydrogen atom without neighbors
+[09:11:15] WARNING: not removing hydrogen atom without neighbors
+[09:11:15] WARNING: not removing hydrogen atom without neighbors
+[09:11:15] WARNING: not removing hydrogen atom without neighbors
+[09:11:15] WARNING: not removing hydrogen atom without neighbors
+[09:11:15] WARNING: not removing hydrogen atom without neighbors
+[09:11:15] WARNING: not removing hydrogen atom without neighbors
+[09:11:15] WARNING: not removing hydrogen atom without neighbors
+[09:11:15] WARNING: not removing hydrogen atom without neighbors
+[09:11:15] WARNING: not removing hydrogen atom without neighbors
+[09:11:15] WARNING: not removing hydrogen atom without neighbors
+[09:11:15] WARNING: not removing hydrogen atom without neighbors
+[09:11:15] WARNING: not removing hydrogen atom without neighbors
+[09:11:15] WARNING: not removing hydrogen atom without neighbors
+[09:11:15] WARNING: not removing hydrogen atom without neighbors
+[09:11:15] WARNING: not removing hydrogen atom without neighbors
+[09:11:36] WARNING: not removing hydrogen atom without neighbors
+[09:11:36] WARNING: not removing hydrogen atom without neighbors
+[09:11:36] WARNING: not removing hydrogen atom without neighbors
+[09:11:36] WARNING: not removing hydrogen atom without neighbors
+[09:11:36] WARNING: not removing hydrogen atom without neighbors
+[09:11:36] WARNING: not removing hydrogen atom without neighbors
+[09:11:36] WARNING: not removing hydrogen atom without neighbors
+[09:11:36] WARNING: not removing hydrogen atom without neighbors
+[09:11:36] WARNING: not removing hydrogen atom without neighbors
+[09:11:36] WARNING: not removing hydrogen atom without neighbors
+[09:11:36] WARNING: not removing hydrogen atom without neighbors
+[09:11:36] WARNING: not removing hydrogen atom without neighbors
+[09:11:36] WARNING: not removing hydrogen atom without neighbors
+[09:11:36] WARNING: not removing hydrogen atom without neighbors
+[09:11:36] WARNING: not removing hydrogen atom without neighbors
+[09:11:36] WARNING: not removing hydrogen atom without neighbors
+[09:11:36] WARNING: not removing hydrogen atom without neighbors
+[09:11:36] WARNING: not removing hydrogen atom without neighbors
+[09:11:37] WARNING: not removing hydrogen atom without neighbors
+[09:11:37] WARNING: not removing hydrogen atom without neighbors
+[09:11:37] WARNING: not removing hydrogen atom without neighbors
+[09:11:37] WARNING: not removing hydrogen atom without neighbors
+[09:11:37] WARNING: not removing hydrogen atom without neighbors
+[09:11:37] WARNING: not removing hydrogen atom without neighbors
+[09:11:37] WARNING: not removing hydrogen atom without neighbors
+[09:11:37] WARNING: not removing hydrogen atom without neighbors
+[09:11:37] WARNING: not removing hydrogen atom without neighbors
+[09:11:37] WARNING: not removing hydrogen atom without neighbors
+[09:11:37] WARNING: not removing hydrogen atom without neighbors
+[09:11:37] WARNING: not removing hydrogen atom without neighbors
+[09:11:37] WARNING: not removing hydrogen atom without neighbors
+[09:11:37] WARNING: not removing hydrogen atom without neighbors
+[09:11:37] WARNING: not removing hydrogen atom without neighbors
+[09:11:37] WARNING: not removing hydrogen atom without neighbors
+[09:11:37] WARNING: not removing hydrogen atom without neighbors
+[09:11:37] WARNING: not removing hydrogen atom without neighbors
+[09:11:37] WARNING: not removing hydrogen atom without neighbors
+[09:11:37] WARNING: not removing hydrogen atom without neighbors
+[09:11:37] WARNING: not removing hydrogen atom without neighbors
+[09:11:37] WARNING: not removing hydrogen atom without neighbors
+[09:11:37] WARNING: not removing hydrogen atom without neighbors
+[09:11:37] WARNING: not removing hydrogen atom without neighbors
+[09:11:37] WARNING: not removing hydrogen atom without neighbors
+[09:11:37] WARNING: not removing hydrogen atom without neighbors
+[09:11:37] WARNING: not removing hydrogen atom without neighbors
+[09:11:37] WARNING: not removing hydrogen atom without neighbors
+[09:11:37] WARNING: not removing hydrogen atom without neighbors
+[09:11:37] WARNING: not removing hydrogen atom without neighbors
+[09:11:37] WARNING: not removing hydrogen atom without neighbors
+[09:11:37] WARNING: not removing hydrogen atom without neighbors
+[09:11:37] WARNING: not removing hydrogen atom without neighbors
+[09:11:37] WARNING: not removing hydrogen atom without neighbors
+[09:11:37] WARNING: not removing hydrogen atom without neighbors
+[09:11:37] WARNING: not removing hydrogen atom without neighbors
+[09:11:37] WARNING: not removing hydrogen atom without neighbors
+[09:11:37] WARNING: not removing hydrogen atom without neighbors
+[09:11:37] WARNING: not removing hydrogen atom without neighbors
+[09:11:37] WARNING: not removing hydrogen atom without neighbors
+[09:11:37] WARNING: not removing hydrogen atom without neighbors
+[09:11:37] WARNING: not removing hydrogen atom without neighbors
+[09:11:37] WARNING: not removing hydrogen atom without neighbors
+[09:11:37] WARNING: not removing hydrogen atom without neighbors
+[09:11:37] WARNING: not removing hydrogen atom without neighbors
+[09:11:37] WARNING: not removing hydrogen atom without neighbors
+[09:11:37] WARNING: not removing hydrogen atom without neighbors
+[09:11:37] WARNING: not removing hydrogen atom without neighbors
+[09:11:38] WARNING: not removing hydrogen atom without neighbors
+[09:11:38] WARNING: not removing hydrogen atom without neighbors
+[09:11:38] WARNING: not removing hydrogen atom without neighbors
+[09:11:38] WARNING: not removing hydrogen atom without neighbors
+[09:11:38] WARNING: not removing hydrogen atom without neighbors
+[09:11:38] WARNING: not removing hydrogen atom without neighbors
+[09:11:39] WARNING: not removing hydrogen atom without neighbors
+[09:11:39] WARNING: not removing hydrogen atom without neighbors
+[2s] tdcommons/bbb-martins d4 g0 SINGLE val_auc=0.8635 (cache=False)
+[2s] tdcommons/bbb-martins d4 g0 tm2/counts-thermometer/counts val_auc=0.4184 (feat 256) 46.7s
+[2s] tdcommons/bbb-martins d4 g0 logistic/counts-thermometer/counts val_auc=0.8212 (feat 256) 0.0s
+[2s] tdcommons/bbb-martins d4 g0 logistic/counts-thermometer/all val_auc=0.8696 (feat 2256) 0.9s
+[2s] tdcommons/bbb-martins d4 g0 logistic/full-binary/all val_auc=0.8697 (feat 2000) 0.8s
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:28] WARNING: not removing hydrogen atom without neighbors
+[09:12:50] WARNING: not removing hydrogen atom without neighbors
+[09:12:50] WARNING: not removing hydrogen atom without neighbors
+[09:12:50] WARNING: not removing hydrogen atom without neighbors
+[09:12:50] WARNING: not removing hydrogen atom without neighbors
+[09:12:50] WARNING: not removing hydrogen atom without neighbors
+[09:12:50] WARNING: not removing hydrogen atom without neighbors
+[09:12:50] WARNING: not removing hydrogen atom without neighbors
+[09:12:50] WARNING: not removing hydrogen atom without neighbors
+[09:12:51] WARNING: not removing hydrogen atom without neighbors
+[09:12:51] WARNING: not removing hydrogen atom without neighbors
+[09:12:51] WARNING: not removing hydrogen atom without neighbors
+[09:12:51] WARNING: not removing hydrogen atom without neighbors
+[09:12:51] WARNING: not removing hydrogen atom without neighbors
+[09:12:51] WARNING: not removing hydrogen atom without neighbors
+[09:12:51] WARNING: not removing hydrogen atom without neighbors
+[09:12:51] WARNING: not removing hydrogen atom without neighbors
+[09:12:51] WARNING: not removing hydrogen atom without neighbors
+[09:12:51] WARNING: not removing hydrogen atom without neighbors
+[09:12:51] WARNING: not removing hydrogen atom without neighbors
+[09:12:51] WARNING: not removing hydrogen atom without neighbors
+[09:12:51] WARNING: not removing hydrogen atom without neighbors
+[09:12:51] WARNING: not removing hydrogen atom without neighbors
+[09:12:51] WARNING: not removing hydrogen atom without neighbors
+[09:12:51] WARNING: not removing hydrogen atom without neighbors
+[09:12:51] WARNING: not removing hydrogen atom without neighbors
+[09:12:51] WARNING: not removing hydrogen atom without neighbors
+[09:12:51] WARNING: not removing hydrogen atom without neighbors
+[09:12:51] WARNING: not removing hydrogen atom without neighbors
+[09:12:51] WARNING: not removing hydrogen atom without neighbors
+[09:12:51] WARNING: not removing hydrogen atom without neighbors
+[09:12:51] WARNING: not removing hydrogen atom without neighbors
+[09:12:51] WARNING: not removing hydrogen atom without neighbors
+[09:12:51] WARNING: not removing hydrogen atom without neighbors
+[09:12:51] WARNING: not removing hydrogen atom without neighbors
+[09:12:51] WARNING: not removing hydrogen atom without neighbors
+[09:12:51] WARNING: not removing hydrogen atom without neighbors
+[09:12:51] WARNING: not removing hydrogen atom without neighbors
+[09:12:51] WARNING: not removing hydrogen atom without neighbors
+[09:12:51] WARNING: not removing hydrogen atom without neighbors
+[09:12:51] WARNING: not removing hydrogen atom without neighbors
+[09:12:51] WARNING: not removing hydrogen atom without neighbors
+[09:12:51] WARNING: not removing hydrogen atom without neighbors
+[09:12:51] WARNING: not removing hydrogen atom without neighbors
+[09:12:51] WARNING: not removing hydrogen atom without neighbors
+[09:12:51] WARNING: not removing hydrogen atom without neighbors
+[09:12:51] WARNING: not removing hydrogen atom without neighbors
+[09:12:51] WARNING: not removing hydrogen atom without neighbors
+[09:12:51] WARNING: not removing hydrogen atom without neighbors
+[09:12:51] WARNING: not removing hydrogen atom without neighbors
+[09:12:51] WARNING: not removing hydrogen atom without neighbors
+[09:12:51] WARNING: not removing hydrogen atom without neighbors
+[09:12:51] WARNING: not removing hydrogen atom without neighbors
+[09:12:51] WARNING: not removing hydrogen atom without neighbors
+[09:12:51] WARNING: not removing hydrogen atom without neighbors
+[09:12:51] WARNING: not removing hydrogen atom without neighbors
+[09:12:51] WARNING: not removing hydrogen atom without neighbors
+[09:12:51] WARNING: not removing hydrogen atom without neighbors
+[09:12:51] WARNING: not removing hydrogen atom without neighbors
+[09:12:51] WARNING: not removing hydrogen atom without neighbors
+[09:12:51] WARNING: not removing hydrogen atom without neighbors
+[09:12:51] WARNING: not removing hydrogen atom without neighbors
+[09:12:51] WARNING: not removing hydrogen atom without neighbors
+[09:12:51] WARNING: not removing hydrogen atom without neighbors
+[09:12:51] WARNING: not removing hydrogen atom without neighbors
+[09:12:51] WARNING: not removing hydrogen atom without neighbors
+[09:12:51] WARNING: not removing hydrogen atom without neighbors
+[09:12:53] WARNING: not removing hydrogen atom without neighbors
+[09:12:53] WARNING: not removing hydrogen atom without neighbors
+[09:12:53] WARNING: not removing hydrogen atom without neighbors
+[09:12:53] WARNING: not removing hydrogen atom without neighbors
+[09:12:53] WARNING: not removing hydrogen atom without neighbors
+[09:12:53] WARNING: not removing hydrogen atom without neighbors
+[09:12:53] WARNING: not removing hydrogen atom without neighbors
+[09:12:53] WARNING: not removing hydrogen atom without neighbors
+[2s] tdcommons/bbb-martins d4 g1 SINGLE val_auc=0.8621 (cache=False)
+[2s] tdcommons/bbb-martins d4 g1 tm2/counts-thermometer/counts val_auc=0.6074 (feat 256) 46.7s
+[2s] tdcommons/bbb-martins d4 g1 logistic/counts-thermometer/counts val_auc=0.8373 (feat 256) 0.0s
+[2s] tdcommons/bbb-martins d4 g1 logistic/counts-thermometer/all val_auc=0.8619 (feat 2256) 0.9s
+[2s] tdcommons/bbb-martins d4 g1 logistic/full-binary/all val_auc=0.8673 (feat 2000) 1.0s
+/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/authlib/integrations/httpx_client/assertion_client.py:5: AuthlibDeprecationWarning: The httpx module is deprecated; please use httpx2 instead.
+  from ._compat import httpx2
+[2026-11-22 09:13:46] INFO     The version of Polaris that was   _artifact.py:96
+                               used to create the artifact (dev)                
+                               is different from the currently                  
+                               installed version of Polaris                     
+                               (0.13.0).                                        
+                      INFO     To verify the checksum, we need   _checksum.py:67
+                               to recompute it. This can be slow                
+                               for large datasets.                              
+[09:13:46]  Success: Fetching dataset                              context.py:53
+                      INFO     The version of Polaris that was   _artifact.py:96
+                               used to create the artifact (dev)                
+                               is different from the currently                  
+                               installed version of Polaris                     
+                               (0.13.0).                                        
+                      WARNING  No checksum to verify against.    _checksum.py:60
+                               Specify either the md5sum                        
+                               parameter or store the checksum                  
+                               in the dataset.md5sum attribute.                 
+            Success: Fetching benchmark                            context.py:53
+
+[09:13:46] WARNING: not removing hydrogen atom without neighbors
+[09:13:46] WARNING: not removing hydrogen atom without neighbors
+[2s] tdcommons/herg task=classification train=418 val=105
+[09:13:46] WARNING: not removing hydrogen atom without neighbors
+[09:13:46] WARNING: not removing hydrogen atom without neighbors
+[09:13:46] WARNING: not removing hydrogen atom without neighbors
+[09:13:46] WARNING: not removing hydrogen atom without neighbors
+[09:13:46] WARNING: not removing hydrogen atom without neighbors
+[09:13:46] WARNING: not removing hydrogen atom without neighbors
+[09:13:51] WARNING: not removing hydrogen atom without neighbors
+[09:13:51] WARNING: not removing hydrogen atom without neighbors
+[09:13:51] WARNING: not removing hydrogen atom without neighbors
+[09:13:51] WARNING: not removing hydrogen atom without neighbors
+[2s] tdcommons/herg d2 g0 SINGLE val_auc=0.8034 (cache=False)
+[2s] tdcommons/herg d2 g0 tm2/counts-thermometer/counts val_auc=0.5497 (feat 256) 16.9s
+[2s] tdcommons/herg d2 g0 tm2/full-binary/all val_auc=0.6050 (feat 2000) 52.1s
+[2s] tdcommons/herg d2 g0 logistic/counts-thermometer/counts val_auc=0.7457 (feat 256) 0.0s
+[2s] tdcommons/herg d2 g0 logistic/counts-thermometer/all val_auc=0.8074 (feat 2256) 0.2s
+[2s] tdcommons/herg d2 g0 logistic/full-binary/all val_auc=0.8206 (feat 2000) 0.1s
+[09:15:02] WARNING: not removing hydrogen atom without neighbors
+[09:15:02] WARNING: not removing hydrogen atom without neighbors
+[09:15:02] WARNING: not removing hydrogen atom without neighbors
+[09:15:02] WARNING: not removing hydrogen atom without neighbors
+[09:15:02] WARNING: not removing hydrogen atom without neighbors
+[09:15:02] WARNING: not removing hydrogen atom without neighbors
+[09:15:07] WARNING: not removing hydrogen atom without neighbors
+[09:15:07] WARNING: not removing hydrogen atom without neighbors
+[09:15:07] WARNING: not removing hydrogen atom without neighbors
+[09:15:07] WARNING: not removing hydrogen atom without neighbors
+[2s] tdcommons/herg d2 g1 SINGLE val_auc=0.8036 (cache=False)
+[2s] tdcommons/herg d2 g1 tm2/counts-thermometer/counts val_auc=0.5162 (feat 256) 18.1s
+[2s] tdcommons/herg d2 g1 tm2/full-binary/all val_auc=0.4577 (feat 2000) 70.0s
+[2s] tdcommons/herg d2 g1 logistic/counts-thermometer/counts val_auc=0.7069 (feat 256) 0.0s
+[2s] tdcommons/herg d2 g1 logistic/counts-thermometer/all val_auc=0.8165 (feat 2256) 0.2s
+[2s] tdcommons/herg d2 g1 logistic/full-binary/all val_auc=0.8119 (feat 2000) 0.1s
+[09:16:36] WARNING: not removing hydrogen atom without neighbors
+[09:16:36] WARNING: not removing hydrogen atom without neighbors
+[09:16:36] WARNING: not removing hydrogen atom without neighbors
+[09:16:36] WARNING: not removing hydrogen atom without neighbors
+[09:16:36] WARNING: not removing hydrogen atom without neighbors
+[09:16:36] WARNING: not removing hydrogen atom without neighbors
+[09:16:44] WARNING: not removing hydrogen atom without neighbors
+[09:16:44] WARNING: not removing hydrogen atom without neighbors
+[09:16:44] WARNING: not removing hydrogen atom without neighbors
+[09:16:44] WARNING: not removing hydrogen atom without neighbors
+[2s] tdcommons/herg d4 g0 SINGLE val_auc=0.8121 (cache=False)
+[2s] tdcommons/herg d4 g0 tm2/counts-thermometer/counts val_auc=0.6297 (feat 256) 16.9s
+[2s] tdcommons/herg d4 g0 tm2/full-binary/all val_auc=0.5120 (feat 2000) 63.9s
+[2s] tdcommons/herg d4 g0 logistic/counts-thermometer/counts val_auc=0.7483 (feat 256) 0.0s
+[2s] tdcommons/herg d4 g0 logistic/counts-thermometer/all val_auc=0.7927 (feat 2256) 0.2s
+[2s] tdcommons/herg d4 g0 logistic/full-binary/all val_auc=0.7898 (feat 2000) 0.2s
+[09:18:06] WARNING: not removing hydrogen atom without neighbors
+[09:18:06] WARNING: not removing hydrogen atom without neighbors
+[09:18:06] WARNING: not removing hydrogen atom without neighbors
+[09:18:06] WARNING: not removing hydrogen atom without neighbors
+[09:18:06] WARNING: not removing hydrogen atom without neighbors
+[09:18:06] WARNING: not removing hydrogen atom without neighbors
+[09:18:14] WARNING: not removing hydrogen atom without neighbors
+[09:18:14] WARNING: not removing hydrogen atom without neighbors
+[09:18:14] WARNING: not removing hydrogen atom without neighbors
+[09:18:14] WARNING: not removing hydrogen atom without neighbors
+[2s] tdcommons/herg d4 g1 SINGLE val_auc=0.8007 (cache=False)
+[2s] tdcommons/herg d4 g1 tm2/counts-thermometer/counts val_auc=0.3175 (feat 256) 19.4s
+[2s] tdcommons/herg d4 g1 tm2/full-binary/all val_auc=0.3266 (feat 2000) 71.8s
+[2s] tdcommons/herg d4 g1 logistic/counts-thermometer/counts val_auc=0.7579 (feat 256) 0.0s
+[2s] tdcommons/herg d4 g1 logistic/counts-thermometer/all val_auc=0.8548 (feat 2256) 0.2s
+[2s] tdcommons/herg d4 g1 logistic/full-binary/all val_auc=0.8386 (feat 2000) 0.1s
+/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/authlib/integrations/httpx_client/assertion_client.py:5: AuthlibDeprecationWarning: The httpx module is deprecated; please use httpx2 instead.
+  from ._compat import httpx2
+[2026-11-22 09:19:50] INFO     The version of Polaris that was   _artifact.py:96
+                               used to create the artifact (dev)                
+                               is different from the currently                  
+                               installed version of Polaris                     
+                               (0.13.0).                                        
+                      INFO     To verify the checksum, we need   _checksum.py:67
+                               to recompute it. This can be slow                
+                               for large datasets.                              
+[09:19:50]  Success: Fetching dataset                              context.py:53
+                      INFO     The version of Polaris that was   _artifact.py:96
+                               used to create the artifact (dev)                
+                               is different from the currently                  
+                               installed version of Polaris                     
+                               (0.13.0).                                        
+                      WARNING  No checksum to verify against.    _checksum.py:60
+                               Specify either the md5sum                        
+                               parameter or store the checksum                  
+                               in the dataset.md5sum attribute.                 
+            Success: Fetching benchmark                            context.py:53
+
+[2s] tdcommons/lipophilicity-astrazeneca task=regression train=2688 val=672
+[2s] tdcommons/lipophilicity-astrazeneca d2 g0 SINGLE val_mae=0.9346 (cache=False)
+[2s] tdcommons/lipophilicity-astrazeneca d2 g0 tm2/counts-thermometer/counts val_mae=3.5735 (feat 349) 13.9s
+[2s] tdcommons/lipophilicity-astrazeneca d2 g0 ridge/counts-thermometer/counts val_mae=0.9042 (feat 349) 0.0s
+[2s] tdcommons/lipophilicity-astrazeneca d2 g0 ridge/counts-thermometer/all val_mae=0.8683 (feat 2349) 0.4s
+[2s] tdcommons/lipophilicity-astrazeneca d2 g0 ridge/full-binary/all val_mae=0.8919 (feat 2000) 0.2s
+[2s] tdcommons/lipophilicity-astrazeneca d2 g1 SINGLE val_mae=0.9307 (cache=False)
+[2s] tdcommons/lipophilicity-astrazeneca d2 g1 tm2/counts-thermometer/counts val_mae=3.5401 (feat 360) 14.2s
+[2s] tdcommons/lipophilicity-astrazeneca d2 g1 ridge/counts-thermometer/counts val_mae=0.9009 (feat 360) 0.0s
+[2s] tdcommons/lipophilicity-astrazeneca d2 g1 ridge/counts-thermometer/all val_mae=0.8909 (feat 2360) 0.3s
+[2s] tdcommons/lipophilicity-astrazeneca d2 g1 ridge/full-binary/all val_mae=0.8645 (feat 2000) 0.2s
+[2s] tdcommons/lipophilicity-astrazeneca d4 g0 SINGLE val_mae=0.9404 (cache=False)
+[2s] tdcommons/lipophilicity-astrazeneca d4 g0 tm2/counts-thermometer/counts val_mae=3.5516 (feat 378) 15.0s
+[2s] tdcommons/lipophilicity-astrazeneca d4 g0 ridge/counts-thermometer/counts val_mae=0.8985 (feat 378) 0.0s
+[2s] tdcommons/lipophilicity-astrazeneca d4 g0 ridge/counts-thermometer/all val_mae=0.9027 (feat 2378) 0.3s
+[2s] tdcommons/lipophilicity-astrazeneca d4 g0 ridge/full-binary/all val_mae=0.8829 (feat 2000) 0.2s
+[2s] tdcommons/lipophilicity-astrazeneca d4 g1 SINGLE val_mae=0.9299 (cache=False)
+[2s] tdcommons/lipophilicity-astrazeneca d4 g1 tm2/counts-thermometer/counts val_mae=3.5562 (feat 370) 14.9s
+[2s] tdcommons/lipophilicity-astrazeneca d4 g1 ridge/counts-thermometer/counts val_mae=0.9194 (feat 370) 0.0s
+[2s] tdcommons/lipophilicity-astrazeneca d4 g1 ridge/counts-thermometer/all val_mae=0.9110 (feat 2370) 0.3s
+[2s] tdcommons/lipophilicity-astrazeneca d4 g1 ridge/full-binary/all val_mae=0.8849 (feat 2000) 0.2s
+/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/authlib/integrations/httpx_client/assertion_client.py:5: AuthlibDeprecationWarning: The httpx module is deprecated; please use httpx2 instead.
+  from ._compat import httpx2
+[2026-11-22 09:24:41] INFO     The version of Polaris that was   _artifact.py:96
+                               used to create the artifact                      
+                               (0.0.0) is different from the                    
+                               currently installed version of                   
+                               Polaris (0.13.0).                                
+                      INFO     To verify the checksum, we need   _checksum.py:67
+                               to recompute it. This can be slow                
+                               for large datasets.                              
+[09:24:41]  Success: Fetching dataset                              context.py:53
+                      INFO     The version of Polaris that was   _artifact.py:96
+                               used to create the artifact                      
+                               (0.0.0) is different from the                    
+                               currently installed version of                   
+                               Polaris (0.13.0).                                
+                      WARNING  No checksum to verify against.    _checksum.py:60
+                               Specify either the md5sum                        
+                               parameter or store the checksum                  
+                               in the dataset.md5sum attribute.                 
+            Success: Fetching benchmark                            context.py:53
+
+[2s] polaris/adme-fang-solu-1 task=regression train=1262 val=316
+[2s] polaris/adme-fang-solu-1 d2 g0 SINGLE val_mae=0.4016 (cache=False)
+[2s] polaris/adme-fang-solu-1 d2 g0 tm2/counts-thermometer/counts val_mae=2.2384 (feat 218) 4.4s
+[2s] polaris/adme-fang-solu-1 d2 g0 ridge/counts-thermometer/counts val_mae=0.4825 (feat 218) 0.0s
+[2s] polaris/adme-fang-solu-1 d2 g0 ridge/counts-thermometer/all val_mae=0.4941 (feat 2218) 0.1s
+[2s] polaris/adme-fang-solu-1 d2 g0 ridge/full-binary/all val_mae=0.4700 (feat 2000) 0.1s
+[2s] polaris/adme-fang-solu-1 d2 g1 SINGLE val_mae=0.3989 (cache=False)
+[2s] polaris/adme-fang-solu-1 d2 g1 tm2/counts-thermometer/counts val_mae=2.2501 (feat 233) 4.7s
+[2s] polaris/adme-fang-solu-1 d2 g1 ridge/counts-thermometer/counts val_mae=0.4785 (feat 233) 0.0s
+[2s] polaris/adme-fang-solu-1 d2 g1 ridge/counts-thermometer/all val_mae=0.4759 (feat 2233) 0.1s
+[2s] polaris/adme-fang-solu-1 d2 g1 ridge/full-binary/all val_mae=0.4609 (feat 2000) 0.1s
+[2s] polaris/adme-fang-solu-1 d4 g0 SINGLE val_mae=0.3962 (cache=False)
+[2s] polaris/adme-fang-solu-1 d4 g0 tm2/counts-thermometer/counts val_mae=2.2432 (feat 156) 3.5s
+[2s] polaris/adme-fang-solu-1 d4 g0 ridge/counts-thermometer/counts val_mae=0.4912 (feat 156) 0.0s
+[2s] polaris/adme-fang-solu-1 d4 g0 ridge/counts-thermometer/all val_mae=0.4736 (feat 2156) 0.1s
+[2s] polaris/adme-fang-solu-1 d4 g0 ridge/full-binary/all val_mae=0.4620 (feat 2000) 0.1s
+[2s] polaris/adme-fang-solu-1 d4 g1 SINGLE val_mae=0.4011 (cache=False)
+[2s] polaris/adme-fang-solu-1 d4 g1 tm2/counts-thermometer/counts val_mae=2.2215 (feat 223) 4.5s
+[2s] polaris/adme-fang-solu-1 d4 g1 ridge/counts-thermometer/counts val_mae=0.4818 (feat 223) 0.0s
+[2s] polaris/adme-fang-solu-1 d4 g1 ridge/counts-thermometer/all val_mae=0.4848 (feat 2223) 0.1s
+[2s] polaris/adme-fang-solu-1 d4 g1 ridge/full-binary/all val_mae=0.4683 (feat 2000) 0.1s
+[2s] CHEMBL1862_Ki task=regression train=506 val=127
+[2s] CHEMBL1862_Ki d2 g0 SINGLE val_mae=0.8112 (cache=False)
+[2s] CHEMBL1862_Ki d2 g0 tm2/counts-thermometer/counts val_mae=2.3986 (feat 380) 2.1s
+[2s] CHEMBL1862_Ki d2 g0 tm2/full-binary/all val_mae=2.5652 (feat 2000) 8.0s
+[2s] CHEMBL1862_Ki d2 g0 ridge/counts-thermometer/counts val_mae=0.7971 (feat 380) 0.0s
+[2s] CHEMBL1862_Ki d2 g0 ridge/counts-thermometer/all val_mae=0.8442 (feat 2380) 0.0s
+[2s] CHEMBL1862_Ki d2 g0 ridge/full-binary/all val_mae=0.8401 (feat 2000) 0.0s
+[2s] CHEMBL1862_Ki d2 g1 SINGLE val_mae=0.8234 (cache=False)
+[2s] CHEMBL1862_Ki d2 g1 tm2/counts-thermometer/counts val_mae=2.3714 (feat 408) 2.2s
+[2s] CHEMBL1862_Ki d2 g1 tm2/full-binary/all val_mae=2.4699 (feat 2000) 8.1s
+[2s] CHEMBL1862_Ki d2 g1 ridge/counts-thermometer/counts val_mae=0.9021 (feat 408) 0.0s
+[2s] CHEMBL1862_Ki d2 g1 ridge/counts-thermometer/all val_mae=0.8719 (feat 2408) 0.0s
+[2s] CHEMBL1862_Ki d2 g1 ridge/full-binary/all val_mae=0.8573 (feat 2000) 0.0s
+[2s] CHEMBL1862_Ki d4 g0 SINGLE val_mae=0.8626 (cache=False)
+[2s] CHEMBL1862_Ki d4 g0 tm2/counts-thermometer/counts val_mae=2.2808 (feat 335) 1.8s
+[2s] CHEMBL1862_Ki d4 g0 tm2/full-binary/all val_mae=2.6283 (feat 2000) 8.3s
+[2s] CHEMBL1862_Ki d4 g0 ridge/counts-thermometer/counts val_mae=0.8666 (feat 335) 0.0s
+[2s] CHEMBL1862_Ki d4 g0 ridge/counts-thermometer/all val_mae=0.8663 (feat 2335) 0.0s
+[2s] CHEMBL1862_Ki d4 g0 ridge/full-binary/all val_mae=0.8808 (feat 2000) 0.0s
+[2s] CHEMBL1862_Ki d4 g1 SINGLE val_mae=0.8602 (cache=False)
+[2s] CHEMBL1862_Ki d4 g1 tm2/counts-thermometer/counts val_mae=2.3497 (feat 406) 2.2s
+[2s] CHEMBL1862_Ki d4 g1 tm2/full-binary/all val_mae=2.6321 (feat 2000) 8.1s
+[2s] CHEMBL1862_Ki d4 g1 ridge/counts-thermometer/counts val_mae=0.8810 (feat 406) 0.0s
+[2s] CHEMBL1862_Ki d4 g1 ridge/counts-thermometer/all val_mae=0.9100 (feat 2406) 0.0s
+[2s] CHEMBL1862_Ki d4 g1 ridge/full-binary/all val_mae=0.8925 (feat 2000) 0.0s
+[2s] CHEMBL4005_Ki task=regression train=613 val=154
+[2s] CHEMBL4005_Ki d2 g0 SINGLE val_mae=0.7304 (cache=False)
+[2s] CHEMBL4005_Ki d2 g0 tm2/counts-thermometer/counts val_mae=2.5058 (feat 344) 2.5s
+[2s] CHEMBL4005_Ki d2 g0 tm2/full-binary/all val_mae=2.4557 (feat 2000) 10.2s
+[2s] CHEMBL4005_Ki d2 g0 ridge/counts-thermometer/counts val_mae=0.7280 (feat 344) 0.0s
+[2s] CHEMBL4005_Ki d2 g0 ridge/counts-thermometer/all val_mae=0.7593 (feat 2344) 0.0s
+[2s] CHEMBL4005_Ki d2 g0 ridge/full-binary/all val_mae=0.6760 (feat 2000) 0.0s
+[2s] CHEMBL4005_Ki d2 g1 SINGLE val_mae=0.7376 (cache=False)
+[2s] CHEMBL4005_Ki d2 g1 tm2/counts-thermometer/counts val_mae=2.4509 (feat 379) 2.6s
+[2s] CHEMBL4005_Ki d2 g1 tm2/full-binary/all val_mae=2.5691 (feat 2000) 10.6s
+[2s] CHEMBL4005_Ki d2 g1 ridge/counts-thermometer/counts val_mae=0.8094 (feat 379) 0.0s
+[2s] CHEMBL4005_Ki d2 g1 ridge/counts-thermometer/all val_mae=0.8068 (feat 2379) 0.0s
+[2s] CHEMBL4005_Ki d2 g1 ridge/full-binary/all val_mae=0.7250 (feat 2000) 0.0s
+[2s] CHEMBL4005_Ki d4 g0 SINGLE val_mae=0.7432 (cache=False)
+[2s] CHEMBL4005_Ki d4 g0 tm2/counts-thermometer/counts val_mae=2.5080 (feat 329) 2.4s
+[2s] CHEMBL4005_Ki d4 g0 tm2/full-binary/all val_mae=2.5269 (feat 2000) 10.3s
+[2s] CHEMBL4005_Ki d4 g0 ridge/counts-thermometer/counts val_mae=0.7003 (feat 329) 0.0s
+[2s] CHEMBL4005_Ki d4 g0 ridge/counts-thermometer/all val_mae=0.7533 (feat 2329) 0.0s
+[2s] CHEMBL4005_Ki d4 g0 ridge/full-binary/all val_mae=0.6782 (feat 2000) 0.0s
+[2s] CHEMBL4005_Ki d4 g1 SINGLE val_mae=0.7432 (cache=False)
+[2s] CHEMBL4005_Ki d4 g1 tm2/counts-thermometer/counts val_mae=2.4833 (feat 383) 2.6s
+[2s] CHEMBL4005_Ki d4 g1 tm2/full-binary/all val_mae=2.5932 (feat 2000) 10.8s
+[2s] CHEMBL4005_Ki d4 g1 ridge/counts-thermometer/counts val_mae=0.7396 (feat 383) 0.0s
+[2s] CHEMBL4005_Ki d4 g1 ridge/counts-thermometer/all val_mae=0.8119 (feat 2383) 0.0s
+[2s] CHEMBL4005_Ki d4 g1 ridge/full-binary/all val_mae=0.7128 (feat 2000) 0.0s
+[2s] CHEMBL234_Ki task=regression train=2339 val=585
+[2s] CHEMBL234_Ki d2 g0 SINGLE val_mae=0.8426 (cache=False)
+[2s] CHEMBL234_Ki d2 g0 tm2/counts-thermometer/counts val_mae=3.0604 (feat 313) 9.5s
+[2s] CHEMBL234_Ki d2 g0 ridge/counts-thermometer/counts val_mae=0.8278 (feat 313) 0.0s
+[2s] CHEMBL234_Ki d2 g0 ridge/counts-thermometer/all val_mae=0.7655 (feat 2313) 0.3s
+[2s] CHEMBL234_Ki d2 g0 ridge/full-binary/all val_mae=0.7725 (feat 2000) 0.2s
+[2s] CHEMBL234_Ki d2 g1 SINGLE val_mae=0.8293 (cache=False)
+[2s] CHEMBL234_Ki d2 g1 tm2/counts-thermometer/counts val_mae=3.0441 (feat 339) 9.7s
+[2s] CHEMBL234_Ki d2 g1 ridge/counts-thermometer/counts val_mae=0.8181 (feat 339) 0.0s
+[2s] CHEMBL234_Ki d2 g1 ridge/counts-thermometer/all val_mae=0.7874 (feat 2339) 0.3s
+[2s] CHEMBL234_Ki d2 g1 ridge/full-binary/all val_mae=0.7626 (feat 2000) 0.3s
+[2s] CHEMBL234_Ki d4 g0 SINGLE val_mae=0.8394 (cache=False)
+[2s] CHEMBL234_Ki d4 g0 tm2/counts-thermometer/counts val_mae=3.0767 (feat 255) 7.8s
+[2s] CHEMBL234_Ki d4 g0 ridge/counts-thermometer/counts val_mae=0.8072 (feat 255) 0.0s
+[2s] CHEMBL234_Ki d4 g0 ridge/counts-thermometer/all val_mae=0.7965 (feat 2255) 0.2s
+[2s] CHEMBL234_Ki d4 g0 ridge/full-binary/all val_mae=0.7966 (feat 2000) 0.2s
+[2s] CHEMBL234_Ki d4 g1 SINGLE val_mae=0.8384 (cache=False)
+[2s] CHEMBL234_Ki d4 g1 tm2/counts-thermometer/counts val_mae=3.0815 (feat 301) 9.1s
+[2s] CHEMBL234_Ki d4 g1 ridge/counts-thermometer/counts val_mae=0.8283 (feat 301) 0.0s
+[2s] CHEMBL234_Ki d4 g1 ridge/counts-thermometer/all val_mae=0.7732 (feat 2301) 0.2s
+[2s] CHEMBL234_Ki d4 g1 ridge/full-binary/all val_mae=0.7539 (feat 2000) 0.2s
+GRID-RC=0
+[2s] tdcommons/dili winner: d4 f=rich,xtra1,bondx,gnode logistic/counts-thermometer/counts val=0.789328
+/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/authlib/integrations/httpx_client/assertion_client.py:5: AuthlibDeprecationWarning: The httpx module is deprecated; please use httpx2 instead.
+  from ._compat import httpx2
+[2026-11-22 09:32:42] INFO     The version of Polaris that was   _artifact.py:96
+                               used to create the artifact (dev)                
+                               is different from the currently                  
+                               installed version of Polaris                     
+                               (0.13.0).                                        
+                      INFO     To verify the checksum, we need   _checksum.py:67
+                               to recompute it. This can be slow                
+                               for large datasets.                              
+[09:32:42]  Success: Fetching dataset                              context.py:53
+                      INFO     The version of Polaris that was   _artifact.py:96
+                               used to create the artifact (dev)                
+                               is different from the currently                  
+                               installed version of Polaris                     
+                               (0.13.0).                                        
+                      WARNING  No checksum to verify against.    _checksum.py:60
+                               Specify either the md5sum                        
+                               parameter or store the checksum                  
+                               in the dataset.md5sum attribute.                 
+            Success: Fetching benchmark                            context.py:53
+
+[2s] tdcommons/dili SHUFFLED-CONTROL val_auc=0.3895 (winner real=0.7893)
+[2s] tdcommons/bbb-martins winner: d4 f=rich logistic/full-binary/all val=0.869694
+/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/authlib/integrations/httpx_client/assertion_client.py:5: AuthlibDeprecationWarning: The httpx module is deprecated; please use httpx2 instead.
+  from ._compat import httpx2
+[2026-11-22 09:32:45] INFO     The version of Polaris that was   _artifact.py:96
+                               used to create the artifact (dev)                
+                               is different from the currently                  
+                               installed version of Polaris                     
+                               (0.13.0).                                        
+                      INFO     To verify the checksum, we need   _checksum.py:67
+                               to recompute it. This can be slow                
+                               for large datasets.                              
+[09:32:45]  Success: Fetching dataset                              context.py:53
+                      INFO     The version of Polaris that was   _artifact.py:96
+                               used to create the artifact (dev)                
+                               is different from the currently                  
+                               installed version of Polaris                     
+                               (0.13.0).                                        
+                      WARNING  No checksum to verify against.    _checksum.py:60
+                               Specify either the md5sum                        
+                               parameter or store the checksum                  
+                               in the dataset.md5sum attribute.                 
+            Success: Fetching benchmark                            context.py:53
+
+[09:32:45] WARNING: not removing hydrogen atom without neighbors
+[09:32:45] WARNING: not removing hydrogen atom without neighbors
+[09:32:45] WARNING: not removing hydrogen atom without neighbors
+[09:32:45] WARNING: not removing hydrogen atom without neighbors
+[09:32:45] WARNING: not removing hydrogen atom without neighbors
+[09:32:45] WARNING: not removing hydrogen atom without neighbors
+[09:32:45] WARNING: not removing hydrogen atom without neighbors
+[09:32:45] WARNING: not removing hydrogen atom without neighbors
+[09:32:45] WARNING: not removing hydrogen atom without neighbors
+[09:32:45] WARNING: not removing hydrogen atom without neighbors
+[09:32:45] WARNING: not removing hydrogen atom without neighbors
+[09:32:45] WARNING: not removing hydrogen atom without neighbors
+[09:32:45] WARNING: not removing hydrogen atom without neighbors
+[09:32:45] WARNING: not removing hydrogen atom without neighbors
+[09:32:45] WARNING: not removing hydrogen atom without neighbors
+[09:32:45] WARNING: not removing hydrogen atom without neighbors
+[09:32:45] WARNING: not removing hydrogen atom without neighbors
+[09:32:45] WARNING: not removing hydrogen atom without neighbors
+[09:32:45] WARNING: not removing hydrogen atom without neighbors
+[09:32:45] WARNING: not removing hydrogen atom without neighbors
+[09:32:45] WARNING: not removing hydrogen atom without neighbors
+[09:32:45] WARNING: not removing hydrogen atom without neighbors
+[09:32:45] WARNING: not removing hydrogen atom without neighbors
+[09:32:45] WARNING: not removing hydrogen atom without neighbors
+[09:32:45] WARNING: not removing hydrogen atom without neighbors
+[09:32:45] WARNING: not removing hydrogen atom without neighbors
+[09:32:45] WARNING: not removing hydrogen atom without neighbors
+[09:32:45] WARNING: not removing hydrogen atom without neighbors
+[09:32:45] WARNING: not removing hydrogen atom without neighbors
+[09:32:45] WARNING: not removing hydrogen atom without neighbors
+[09:32:45] WARNING: not removing hydrogen atom without neighbors
+[09:32:45] WARNING: not removing hydrogen atom without neighbors
+[09:32:45] WARNING: not removing hydrogen atom without neighbors
+[2s] tdcommons/bbb-martins SHUFFLED-CONTROL val_auc=0.5865 (winner real=0.8697)
+[2s] tdcommons/herg winner: d4 f=rich,gnode logistic/counts-thermometer/all val=0.854805
+/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/authlib/integrations/httpx_client/assertion_client.py:5: AuthlibDeprecationWarning: The httpx module is deprecated; please use httpx2 instead.
+  from ._compat import httpx2
+[2026-11-22 09:32:49] INFO     The version of Polaris that was   _artifact.py:96
+                               used to create the artifact (dev)                
+                               is different from the currently                  
+                               installed version of Polaris                     
+                               (0.13.0).                                        
+                      INFO     To verify the checksum, we need   _checksum.py:67
+                               to recompute it. This can be slow                
+                               for large datasets.                              
+[09:32:49]  Success: Fetching dataset                              context.py:53
+                      INFO     The version of Polaris that was   _artifact.py:96
+                               used to create the artifact (dev)                
+                               is different from the currently                  
+                               installed version of Polaris                     
+                               (0.13.0).                                        
+                      WARNING  No checksum to verify against.    _checksum.py:60
+                               Specify either the md5sum                        
+                               parameter or store the checksum                  
+                               in the dataset.md5sum attribute.                 
+            Success: Fetching benchmark                            context.py:53
+
+[09:32:49] WARNING: not removing hydrogen atom without neighbors
+[09:32:49] WARNING: not removing hydrogen atom without neighbors
+[2s] tdcommons/herg SHUFFLED-CONTROL val_auc=0.4302 (winner real=0.8548)
+[2s] tdcommons/lipophilicity-astrazeneca winner: d2 f=rich,xtra1,gnode ridge/full-binary/all val=0.864495
+/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/authlib/integrations/httpx_client/assertion_client.py:5: AuthlibDeprecationWarning: The httpx module is deprecated; please use httpx2 instead.
+  from ._compat import httpx2
+[2026-11-22 09:32:52] INFO     The version of Polaris that was   _artifact.py:96
+                               used to create the artifact (dev)                
+                               is different from the currently                  
+                               installed version of Polaris                     
+                               (0.13.0).                                        
+                      INFO     To verify the checksum, we need   _checksum.py:67
+                               to recompute it. This can be slow                
+                               for large datasets.                              
+[09:32:52]  Success: Fetching dataset                              context.py:53
+                      INFO     The version of Polaris that was   _artifact.py:96
+                               used to create the artifact (dev)                
+                               is different from the currently                  
+                               installed version of Polaris                     
+                               (0.13.0).                                        
+                      WARNING  No checksum to verify against.    _checksum.py:60
+                               Specify either the md5sum                        
+                               parameter or store the checksum                  
+                               in the dataset.md5sum attribute.                 
+            Success: Fetching benchmark                            context.py:53
+
+[2s] tdcommons/lipophilicity-astrazeneca SHUFFLED-CONTROL val_mae=0.9793 (winner real=0.8645)
+[2s] polaris/adme-fang-solu-1 winner: d2 f=rich,xtra1,bondx,gnode ridge/full-binary/all val=0.460888
+/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/authlib/integrations/httpx_client/assertion_client.py:5: AuthlibDeprecationWarning: The httpx module is deprecated; please use httpx2 instead.
+  from ._compat import httpx2
+[2026-11-22 09:32:56] INFO     The version of Polaris that was   _artifact.py:96
+                               used to create the artifact                      
+                               (0.0.0) is different from the                    
+                               currently installed version of                   
+                               Polaris (0.13.0).                                
+                      INFO     To verify the checksum, we need   _checksum.py:67
+                               to recompute it. This can be slow                
+                               for large datasets.                              
+[09:32:56]  Success: Fetching dataset                              context.py:53
+                      INFO     The version of Polaris that was   _artifact.py:96
+                               used to create the artifact                      
+                               (0.0.0) is different from the                    
+                               currently installed version of                   
+                               Polaris (0.13.0).                                
+                      WARNING  No checksum to verify against.    _checksum.py:60
+                               Specify either the md5sum                        
+                               parameter or store the checksum                  
+                               in the dataset.md5sum attribute.                 
+            Success: Fetching benchmark                            context.py:53
+
+[2s] polaris/adme-fang-solu-1 SHUFFLED-CONTROL val_mae=0.5060 (winner real=0.4609)
+[2s] CHEMBL1862_Ki winner: d2 f=rich ridge/counts-thermometer/counts val=0.797084
+[2s] CHEMBL1862_Ki SHUFFLED-CONTROL val_mae=1.4738 (winner real=0.7971)
+[2s] CHEMBL4005_Ki winner: d2 f=rich ridge/full-binary/all val=0.676015
+[2s] CHEMBL4005_Ki SHUFFLED-CONTROL val_mae=0.9090 (winner real=0.6760)
+[2s] CHEMBL234_Ki winner: d4 f=rich,xtra2,gnode ridge/full-binary/all val=0.753899
+[2s] CHEMBL234_Ki SHUFFLED-CONTROL val_mae=0.9865 (winner real=0.7539)
+ALLDONE

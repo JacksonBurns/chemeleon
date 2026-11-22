@@ -315,3 +315,63 @@ kit 0.381→0.359) — family transfer to PR-AUC tasks is negative, documented i
 `hpopt_best.yaml`. RMSE on MoleculeACE (0.60-1.31) remains above published
 RF-Morgan (0.39-0.80) on all 30; MAE beats the constant baseline on 30/30.
 
+
+## Two-stage validation results (2026-11-22, dev proxies, seed 42)
+
+`scripts/two_stage_validate.py --all` (188 cells, `output/twostage/cells.jsonl`,
+firing caches in `output/twostage/*.npz`) on the 8 hpopt proxies, hpopt
+protocol (internal 80/20 of TRAIN, polaris hidden test untouched). Stage 1 =
+hpopt_best_large family features at 2000 clauses x depth {2,4} x gnode
+{on,off}; stage-2 heads tm2 (classic CPU pyTsetlinMachine, 2000 clauses,
+T 600, s 2, 50 epochs, <=4000 rows) / ridge / logistic; encodings
+counts-thermometer (64 bits/count; head_features counts|all) and
+full-binary. Baseline = single-stage family-best val (hpopt_best_large
+per_proxy_best); live single-stage val of each stage-1 fit in
+`output/twostage/table.md`. **Verdict: 7/8 proxies beat the single-stage
+baseline; all 8 shuffled-stage2 controls pass (real >> shuffled).**
+
+| proxy | metric | single-stage baseline | two-stage best | Δ | shuffled control |
+|---|---|---|---|---|---|
+| dili | val_auc | 0.7422 | **0.7893** (logistic, counts, d4/gnode) | +0.047 | 0.3895 PASS |
+| bbb-martins | val_auc | 0.8361 | **0.8697** (logistic, full-binary, d4) | +0.034 | 0.5865 PASS |
+| herg | val_auc | 0.8070 | **0.8548** (logistic, counts+binary all, d4/gnode) | +0.048 | 0.4302 PASS |
+| lipo | val_mae | 0.9353 | **0.8645** (ridge, full-binary, d2/gnode) | -0.071 | 0.9793 PASS |
+| solu-1 | val_mae | 0.3989 | 0.4609 (ridge, full-binary, d2/gnode) | +0.062 LOSS | 0.5060 PASS |
+| 1862 | val_mae | 0.8236 | **0.7971** (ridge, counts, d2) | -0.027 | 1.4738 PASS |
+| 4005 | val_mae | 0.7076 | **0.6760** (ridge, full-binary, d2) | -0.032 | 0.9090 PASS |
+| 234 | val_mae | 0.8396 | **0.7539** (ridge, full-binary, d4/gnode) | -0.086 | 0.9865 PASS |
+
+Honest reading of the grid:
+
+* **The TM2 stage-2 head is a LOSER everywhere** (val_auc 0.33-0.64 cls,
+  val_mae 2.2-3.5 reg — at/below chance on cls after the signed-weight fix):
+  a CPU TM on ~150-2400 thermometer/binary bits relearns nothing useful from
+  the counts; the "second TM" leg of the idea fails on this data.
+* **What wins is the LINEAR readout on the frozen stage-1 patterns**:
+  logistic on (thermometer) clause-count features beats the single-stage TM
+  head on all 3 classification proxies (the TM's T-clipped signed vote loses
+  monotone information a linear head restores); ridge on the full 2000-dim
+  firing vector beats the rtm head on 4/5 regression proxies (lipo -0.071,
+  234 -0.086, 4005 -0.032, 1862 -0.027 via counts). solu-1 is the loss: its
+  rtm head was already strong (0.399) and the unregularized ridge over 2000
+  firing dims overfits.
+* gnode/depth-4: depth 4 helps 2/3 cls (dili best cell d4, herg best d4);
+  gnode is a wash-to-slightly-positive; d4 costs ~50x fit time (see
+  CAPACITY_REPORT.md §6).
+
+Hidden-test pilots (`--impl two-stage` through evaluate.py, seed 42, ledger
+sources `evaluate_two-stage:2s_*`, dirs `output/pilot2s_*`):
+
+| pilot | hidden metric | single-stage (same seed) | two-stage | shuffled-stage2 control |
+|---|---|---|---|---|
+| dili (family-best cfg d4/gnode logistic/counts) | ROC-AUC | 0.793 (tuned, 5-seed; 0.830 seed42) | 0.738 | 0.525 PASS |
+| lipo (d2/gnode ridge/full-binary) | MAE | 0.955 (tuned seed42; 0.947 5-seed) | 0.940 | 1.017 PASS |
+| 1862 (d2 ridge/counts) | MAE | 0.889 (tuned seed42; ~0.87 5-seed) | **0.839** | 1.397 PASS |
+
+Transfer is MIXED: the lipo/1862 regression proxies transfer (1862 clearly,
+0.839 beats the best single-stage hidden number), dili does NOT (the
+proxy-selected d4/gnode/logistic-counts cell is the proxy winner but loses
+on hidden data to the tuned single-stage config — the known proxy-overfit
+pattern, same as the large sweep). The regression direction (linear readout
+on the firing vector) is the transferable result; the classification gains
+look proxy-specific.

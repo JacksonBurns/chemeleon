@@ -189,6 +189,11 @@ def mg_build_vocab(smi):
     return mg.build_symbol_vocab(list(smi))
 
 
+def mg_build_vocab_rich_gnode(smi):
+    import molecule_graph as mg
+    return mg.build_symbol_vocab(list(smi), features="rich,gnode")
+
+
 @pytest.mark.gpu
 @pytest.mark.skipif(not _gpu(), reason="no CUDA device/pycuda")
 def test_gpu_depth4_gnode_buffers_and_outlier_safe():
@@ -199,7 +204,7 @@ def test_gpu_depth4_gnode_buffers_and_outlier_safe():
     _score_init re-sizing (max of train/test node counts) must keep the
     depth-4 gnode path in bounds."""
     smi, y = _xor_data(n=160)
-    vocab = mg_build_vocab(smi)
+    vocab = mg_build_vocab_rich_gnode(smi)
     tr, te = slice(0, 140), slice(140, 160)
     tm = GraphTM(n_clauses=256, T=200, s=1.0, depth=4, epochs=10,
                  max_included_literals=8, task="classification",

@@ -1,0 +1,58 @@
+/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/authlib/integrations/httpx_client/assertion_client.py:5: AuthlibDeprecationWarning: The httpx module is deprecated; please use httpx2 instead.
+  from ._compat import httpx2
+Running benchmark set moleculeace
+# Graph Tsetlin Machine Results (two-stage impl)
+timestamp: 2026-11-22 09:39:40.128743
+impl=two-stage clauses=2000 T=1000 s=1.0 s_norm=1.0 depth=2
+epochs=25 hypervector_size=128
+hypervector_bits=2 one_hot=False
+message_size=256 message_bits=2
+max_included_literals=8
+
+## Random Seed 42
+
+[CHEMBL1862_Ki] regression train=633 test=161
+[graph_tm_single] epoch 1/25 fit 0.21s (633 graphs)
+[graph_tm_single] epoch 2/25 fit 0.21s (633 graphs)
+[graph_tm_single] epoch 3/25 fit 0.20s (633 graphs)
+[graph_tm_single] epoch 4/25 fit 0.20s (633 graphs)
+[graph_tm_single] epoch 5/25 fit 0.20s (633 graphs)
+[graph_tm_single] epoch 6/25 fit 0.20s (633 graphs)
+[graph_tm_single] epoch 7/25 fit 0.20s (633 graphs)
+[graph_tm_single] epoch 8/25 fit 0.20s (633 graphs)
+[graph_tm_single] epoch 9/25 fit 0.20s (633 graphs)
+[graph_tm_single] epoch 10/25 fit 0.20s (633 graphs)
+[graph_tm_single] epoch 11/25 fit 0.20s (633 graphs)
+[graph_tm_single] epoch 12/25 fit 0.20s (633 graphs)
+[graph_tm_single] epoch 13/25 fit 0.20s (633 graphs)
+[graph_tm_single] epoch 14/25 fit 0.20s (633 graphs)
+[graph_tm_single] epoch 15/25 fit 0.20s (633 graphs)
+[graph_tm_single] epoch 16/25 fit 0.20s (633 graphs)
+[graph_tm_single] epoch 17/25 fit 0.20s (633 graphs)
+[graph_tm_single] epoch 18/25 fit 0.20s (633 graphs)
+[graph_tm_single] epoch 19/25 fit 0.20s (633 graphs)
+[graph_tm_single] epoch 20/25 fit 0.20s (633 graphs)
+[graph_tm_single] epoch 21/25 fit 0.20s (633 graphs)
+[graph_tm_single] epoch 22/25 fit 0.20s (633 graphs)
+[graph_tm_single] epoch 23/25 fit 0.20s (633 graphs)
+[graph_tm_single] epoch 24/25 fit 0.20s (633 graphs)
+[graph_tm_single] epoch 25/25 fit 0.20s (633 graphs)
+[two_stage] stage1 fitted in 6.7s
+[two_stage] stage2 (ridge,counts-thermometer,counts) fitted on (633, 452) in 0.0s shuffle=True
+
+### `CHEMBL1862_Ki`
+
+Fit time: 8.3s (633 graphs x 25 epochs) task=regression
+
+| metric            |     score |
+|:------------------|----------:|
+| mae               | 1.39703   |
+| rmse              | 1.72593   |
+| mae_mean_baseline | 1.24648   |
+| spearman          | 0.0801866 |
+| cliff_rmse        | 1.434     |
+| noncliff_rmse     | 1.90692   |
+
+
+
+metrics JSON written to output/pilot2s_1862/results_moleculeace_two-stage.json

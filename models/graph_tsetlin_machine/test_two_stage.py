@@ -192,7 +192,8 @@ def test_transform_clauses_shape_and_agreement():
     # rtms: bank counts partition the row sums
     tmr = GraphTM(n_clauses=32, T=100, depth=2, epochs=3, task="regression",
                   reg_mode="rtm", n_thresholds=4, features="rich", seed=42)
-    tmr.fit(smiles, np.arange(12, dtype=float), vocab=mg.build_symbol_vocab(smiles))
+    vocab_rich = mg.build_symbol_vocab(smiles, features="rich")
+    tmr.fit(smiles, np.arange(12, dtype=float), vocab=vocab_rich)
     fr = tmr.transform_clauses(smiles)
     bc = tmr.clause_bank_counts(fr)
     assert bc.shape == (12, 4)

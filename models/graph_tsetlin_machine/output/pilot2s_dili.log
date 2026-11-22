@@ -1,0 +1,70 @@
+/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/authlib/integrations/httpx_client/assertion_client.py:5: AuthlibDeprecationWarning: The httpx module is deprecated; please use httpx2 instead.
+  from ._compat import httpx2
+Running benchmark set polaris
+# Graph Tsetlin Machine Results (two-stage impl)
+timestamp: 2026-11-22 09:38:58.631983
+impl=two-stage clauses=2000 T=200 s=2.0 s_norm=1.0 depth=4
+epochs=15 hypervector_size=256
+hypervector_bits=2 one_hot=False
+message_size=256 message_bits=2
+max_included_literals=8
+
+## Random Seed 42
+
+[2026-11-22 09:38:59] INFO     The version of Polaris that was   _artifact.py:96
+                               used to create the artifact (dev)                
+                               is different from the currently                  
+                               installed version of Polaris                     
+                               (0.13.0).                                        
+                      INFO     To verify the checksum, we need   _checksum.py:67
+                               to recompute it. This can be slow                
+                               for large datasets.                              
+[09:38:59]  Success: Fetching dataset                              context.py:53
+                      INFO     The version of Polaris that was   _artifact.py:96
+                               used to create the artifact (dev)                
+                               is different from the currently                  
+                               installed version of Polaris                     
+                               (0.13.0).                                        
+                      WARNING  No checksum to verify against.    _checksum.py:60
+                               Specify either the md5sum                        
+                               parameter or store the checksum                  
+                               in the dataset.md5sum attribute.                 
+            Success: Fetching benchmark                            context.py:53
+
+[tdcommons/dili] classification train=379 test=96
+[graph_tm_single] epoch 1/15 fit 0.27s (379 graphs)
+[graph_tm_single] epoch 2/15 fit 0.26s (379 graphs)
+[graph_tm_single] epoch 3/15 fit 0.27s (379 graphs)
+[graph_tm_single] epoch 4/15 fit 0.28s (379 graphs)
+[graph_tm_single] epoch 5/15 fit 0.27s (379 graphs)
+[graph_tm_single] epoch 6/15 fit 0.28s (379 graphs)
+[graph_tm_single] epoch 7/15 fit 0.27s (379 graphs)
+[graph_tm_single] epoch 8/15 fit 0.28s (379 graphs)
+[graph_tm_single] epoch 9/15 fit 0.28s (379 graphs)
+[graph_tm_single] epoch 10/15 fit 0.28s (379 graphs)
+[graph_tm_single] epoch 11/15 fit 0.28s (379 graphs)
+[graph_tm_single] epoch 12/15 fit 0.28s (379 graphs)
+[graph_tm_single] epoch 13/15 fit 0.27s (379 graphs)
+[graph_tm_single] epoch 14/15 fit 0.28s (379 graphs)
+[graph_tm_single] epoch 15/15 fit 0.28s (379 graphs)
+[two_stage] stage1 fitted in 7.0s
+[two_stage] stage2 (logistic,counts-thermometer,counts) fitted on (379, 160) in 0.0s shuffle=False
+
+### `tdcommons/dili` polaris table
+
+|    | Test set   | Target label   | Metric   |    Score |
+|---:|:-----------|:---------------|:---------|---------:|
+|  0 | test       | Y              | roc_auc  | 0.738043 |
+
+
+### `tdcommons/dili`
+
+Fit time: 8.3s (379 graphs x 15 epochs) task=classification
+
+| metric   |    score |
+|:---------|---------:|
+| roc_auc  | 0.738043 |
+
+
+
+metrics JSON written to output/pilot2s_dili/results_polaris_two-stage.json

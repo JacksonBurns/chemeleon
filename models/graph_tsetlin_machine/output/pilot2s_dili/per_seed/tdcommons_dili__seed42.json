@@ -1,0 +1,37 @@
+{
+  "benchmark": "tdcommons/dili",
+  "seed": 42,
+  "task": "classification",
+  "mode": "eval",
+  "sweep_tag": "2s_dili_shuf",
+  "benchmark_set": "polaris",
+  "params": {
+    "clauses": 2000,
+    "T": 200,
+    "s": 2.0,
+    "s_norm": 1.0,
+    "depth": 4,
+    "epochs": 15,
+    "hypervector_size": 256,
+    "hypervector_bits": 2,
+    "one_hot": false,
+    "message_size": 256,
+    "message_bits": 2,
+    "max_included_literals": 8,
+    "reg_mode": "rtm",
+    "n_bins": 10,
+    "n_thresholds": 16,
+    "features": "rich,xtra1,bondx,gnode",
+    "ensemble": 1,
+    "impl_head": "logistic",
+    "encoding": "counts-thermometer",
+    "head_features": "counts",
+    "bits_per_count": 64,
+    "shuffle_stage2": true
+  },
+  "metrics": {
+    "roc_auc": 0.525,
+    "wall_s": 6.78,
+    "n_train": 379
+  }
+}
