@@ -1,0 +1,37 @@
+provenance: 'per-task-family hpopt bests from hpopt_best_large.yaml (internal 80/20
+  val on proxies); family assignment: polaris cls -> polaris-cls, polaris reg -> polaris-reg,
+  moleculeace -> moleculeace-reg; __default__ = aeb6da1-era global config'
+__default__:
+  features: rich
+  clauses: 1000
+  depth: 2
+  T: 1000
+  s: 1.0
+  s_norm: 1.0
+  max_included_literals: 8
+  hypervector_size: 128
+  epochs: 25
+  n_thresholds: 16
+  reg_mode: rtm
+cls:
+  features: rich,xtra1,bondx
+  clauses: 2000
+  depth: 2
+  T: 200
+  s: 2.0
+  s_norm: 1.0
+  max_included_literals: 8
+  hypervector_size: 256
+  epochs: 15
+reg:
+  features: rich,xtra1
+  clauses: 2000
+  depth: 3
+  T: 200
+  s: 1.0
+  s_norm: 0.2
+  max_included_literals: 8
+  hypervector_size: 256
+  epochs: 25
+  n_thresholds: 24
+  reg_mode: rtm

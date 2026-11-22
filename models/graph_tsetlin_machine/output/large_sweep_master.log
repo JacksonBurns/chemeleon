@@ -1,0 +1,337 @@
+=== 1/6 polaris eval (large tuned per-family params, 28x5) ===
+Traceback (most recent call last):
+  File "/home/jackson/chemeleon-working/models/graph_tsetlin_machine/scripts/run_benchmark_sweep.py", line 302, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/jackson/chemeleon-working/models/graph_tsetlin_machine/scripts/run_benchmark_sweep.py", line 151, in main
+    params_map = yaml.safe_load(Path(args.params_yaml).read_text())
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/pathlib.py", line 1058, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/pathlib.py", line 1044, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'output/tuned_params_large.yaml'
+=== 2/6 moleculeace eval (large tuned, 30x5) ===
+Traceback (most recent call last):
+  File "/home/jackson/chemeleon-working/models/graph_tsetlin_machine/scripts/run_benchmark_sweep.py", line 302, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/jackson/chemeleon-working/models/graph_tsetlin_machine/scripts/run_benchmark_sweep.py", line 151, in main
+    params_map = yaml.safe_load(Path(args.params_yaml).read_text())
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/pathlib.py", line 1058, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/pathlib.py", line 1044, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'output/tuned_params_large_moleculeace.yaml'
+=== 3/6 polaris mean/median-constant baselines (regression only) ===
+[2026-11-21 19:33:12] SWEEP START set=polaris mode=mean-baseline benchmarks=17 seeds=[42, 117, 709, 1701, 9001] clauses=1000 depth=2 epochs=25 features=rich reg-mode=rtm total_cells=85 resumed_done=0 tag=polaris_large_meanbase
+[2026-11-21 19:33:17] OK   polaris/adme-fang-hclint-1 [reg] seed=42 5s value=nan
+[2026-11-21 19:33:21] OK   polaris/adme-fang-hclint-1 [reg] seed=117 5s value=nan
+[2026-11-21 19:33:26] OK   polaris/adme-fang-hclint-1 [reg] seed=709 5s value=nan
+[2026-11-21 19:33:32] OK   polaris/adme-fang-hclint-1 [reg] seed=1701 6s value=nan
+[2026-11-21 19:33:37] OK   polaris/adme-fang-hclint-1 [reg] seed=9001 5s value=nan
+[2026-11-21 19:33:41] OK   polaris/adme-fang-hppb-1 [reg] seed=42 4s value=nan
+[2026-11-21 19:33:45] OK   polaris/adme-fang-hppb-1 [reg] seed=117 4s value=nan
+[2026-11-21 19:33:48] OK   polaris/adme-fang-hppb-1 [reg] seed=709 4s value=nan
+[2026-11-21 19:33:52] OK   polaris/adme-fang-hppb-1 [reg] seed=1701 4s value=nan
+[2026-11-21 19:33:56] OK   polaris/adme-fang-hppb-1 [reg] seed=9001 4s value=nan
+[2026-11-21 19:34:00] OK   polaris/adme-fang-perm-1 [reg] seed=42 4s value=nan
+[2026-11-21 19:34:05] OK   polaris/adme-fang-perm-1 [reg] seed=117 4s value=nan
+[2026-11-21 19:34:09] OK   polaris/adme-fang-perm-1 [reg] seed=709 4s value=nan
+[2026-11-21 19:34:14] OK   polaris/adme-fang-perm-1 [reg] seed=1701 4s value=nan
+[2026-11-21 19:34:18] OK   polaris/adme-fang-perm-1 [reg] seed=9001 5s value=nan
+[2026-11-21 19:34:23] OK   polaris/adme-fang-rclint-1 [reg] seed=42 5s value=nan
+[2026-11-21 19:34:28] OK   polaris/adme-fang-rclint-1 [reg] seed=117 5s value=nan
+[2026-11-21 19:34:32] OK   polaris/adme-fang-rclint-1 [reg] seed=709 5s value=nan
+[2026-11-21 19:34:37] OK   polaris/adme-fang-rclint-1 [reg] seed=1701 5s value=nan
+[2026-11-21 19:34:41] OK   polaris/adme-fang-rclint-1 [reg] seed=9001 5s value=nan
+[2026-11-21 19:34:45] OK   polaris/adme-fang-rppb-1 [reg] seed=42 4s value=nan
+[2026-11-21 19:34:49] OK   polaris/adme-fang-rppb-1 [reg] seed=117 4s value=nan
+[2026-11-21 19:34:53] OK   polaris/adme-fang-rppb-1 [reg] seed=709 4s value=nan
+[2026-11-21 19:34:57] OK   polaris/adme-fang-rppb-1 [reg] seed=1701 4s value=nan
+[2026-11-21 19:35:00] OK   polaris/adme-fang-rppb-1 [reg] seed=9001 4s value=nan
+[2026-11-21 19:35:05] OK   polaris/adme-fang-solu-1 [reg] seed=42 4s value=nan
+[2026-11-21 19:35:09] OK   polaris/adme-fang-solu-1 [reg] seed=117 4s value=nan
+[2026-11-21 19:35:13] OK   polaris/adme-fang-solu-1 [reg] seed=709 4s value=nan
+[2026-11-21 19:35:17] OK   polaris/adme-fang-solu-1 [reg] seed=1701 4s value=nan
+[2026-11-21 19:35:22] OK   polaris/adme-fang-solu-1 [reg] seed=9001 4s value=nan
+[2026-11-21 19:35:25] OK   polaris/pkis2-egfr-wt-reg-v2 [reg] seed=42 4s value=805.8632724802452
+[2026-11-21 19:35:29] OK   polaris/pkis2-egfr-wt-reg-v2 [reg] seed=117 4s value=805.8632724802452
+[2026-11-21 19:35:33] OK   polaris/pkis2-egfr-wt-reg-v2 [reg] seed=709 4s value=805.8632724802452
+[2026-11-21 19:35:37] OK   polaris/pkis2-egfr-wt-reg-v2 [reg] seed=1701 4s value=805.8632724802452
+[2026-11-21 19:35:40] OK   polaris/pkis2-egfr-wt-reg-v2 [reg] seed=9001 4s value=805.8632724802452
+[2026-11-21 19:35:44] OK   polaris/pkis2-kit-wt-reg-v2 [reg] seed=42 4s value=1209.4587161396432
+[2026-11-21 19:35:48] OK   polaris/pkis2-kit-wt-reg-v2 [reg] seed=117 4s value=1209.4587161396432
+[2026-11-21 19:35:52] OK   polaris/pkis2-kit-wt-reg-v2 [reg] seed=709 4s value=1209.4587161396432
+[2026-11-21 19:35:56] OK   polaris/pkis2-kit-wt-reg-v2 [reg] seed=1701 4s value=1209.4587161396432
+[2026-11-21 19:36:00] OK   polaris/pkis2-kit-wt-reg-v2 [reg] seed=9001 4s value=1209.4587161396432
+[2026-11-21 19:36:04] OK   polaris/pkis2-ret-wt-reg-v2 [reg] seed=42 4s value=1257.9767195427225
+[2026-11-21 19:36:08] OK   polaris/pkis2-ret-wt-reg-v2 [reg] seed=117 4s value=1257.9767195427225
+[2026-11-21 19:36:11] OK   polaris/pkis2-ret-wt-reg-v2 [reg] seed=709 4s value=1257.9767195427225
+[2026-11-21 19:36:15] OK   polaris/pkis2-ret-wt-reg-v2 [reg] seed=1701 4s value=1257.9767195427225
+[2026-11-21 19:36:19] OK   polaris/pkis2-ret-wt-reg-v2 [reg] seed=9001 4s value=1257.9767195427225
+[2026-11-21 19:36:23] OK   tdcommons/caco2-wang [reg] seed=42 4s value=0.565484193146963
+[2026-11-21 19:36:26] OK   tdcommons/caco2-wang [reg] seed=117 4s value=0.565484193146963
+[2026-11-21 19:36:30] OK   tdcommons/caco2-wang [reg] seed=709 4s value=0.565484193146963
+[2026-11-21 19:36:34] OK   tdcommons/caco2-wang [reg] seed=1701 4s value=0.565484193146963
+[2026-11-21 19:36:38] OK   tdcommons/caco2-wang [reg] seed=9001 4s value=0.565484193146963
+[2026-11-21 19:36:41] OK   tdcommons/clearance-hepatocyte-az [reg] seed=42 4s value=nan
+[2026-11-21 19:36:45] OK   tdcommons/clearance-hepatocyte-az [reg] seed=117 4s value=nan
+[2026-11-21 19:36:49] OK   tdcommons/clearance-hepatocyte-az [reg] seed=709 4s value=nan
+[2026-11-21 19:36:53] OK   tdcommons/clearance-hepatocyte-az [reg] seed=1701 4s value=nan
+[2026-11-21 19:36:56] OK   tdcommons/clearance-hepatocyte-az [reg] seed=9001 4s value=nan
+[2026-11-21 19:37:00] OK   tdcommons/clearance-microsome-az [reg] seed=42 4s value=nan
+[2026-11-21 19:37:04] OK   tdcommons/clearance-microsome-az [reg] seed=117 4s value=nan
+[2026-11-21 19:37:08] OK   tdcommons/clearance-microsome-az [reg] seed=709 4s value=nan
+[2026-11-21 19:37:11] OK   tdcommons/clearance-microsome-az [reg] seed=1701 4s value=nan
+[2026-11-21 19:37:15] OK   tdcommons/clearance-microsome-az [reg] seed=9001 4s value=nan
+[2026-11-21 19:37:19] OK   tdcommons/half-life-obach [reg] seed=42 4s value=nan
+[2026-11-21 19:37:22] OK   tdcommons/half-life-obach [reg] seed=117 4s value=nan
+[2026-11-21 19:37:26] OK   tdcommons/half-life-obach [reg] seed=709 4s value=nan
+[2026-11-21 19:37:30] OK   tdcommons/half-life-obach [reg] seed=1701 4s value=nan
+[2026-11-21 19:37:33] OK   tdcommons/half-life-obach [reg] seed=9001 4s value=nan
+[2026-11-21 19:37:38] OK   tdcommons/ld50-zhu [reg] seed=42 5s value=0.8118720275914014
+[2026-11-21 19:37:44] OK   tdcommons/ld50-zhu [reg] seed=117 5s value=0.8118720275914014
+[2026-11-21 19:37:49] OK   tdcommons/ld50-zhu [reg] seed=709 5s value=0.8118720275914014
+[2026-11-21 19:37:54] OK   tdcommons/ld50-zhu [reg] seed=1701 5s value=0.8118720275914014
+[2026-11-21 19:38:00] OK   tdcommons/ld50-zhu [reg] seed=9001 5s value=0.8118720275914014
+[2026-11-21 19:38:04] OK   tdcommons/lipophilicity-astrazeneca [reg] seed=42 5s value=0.9922771329365081
+[2026-11-21 19:38:09] OK   tdcommons/lipophilicity-astrazeneca [reg] seed=117 5s value=0.9922771329365081
+[2026-11-21 19:38:14] OK   tdcommons/lipophilicity-astrazeneca [reg] seed=709 5s value=0.9922771329365081
+[2026-11-21 19:38:18] OK   tdcommons/lipophilicity-astrazeneca [reg] seed=1701 5s value=0.9922771329365081
+[2026-11-21 19:38:23] OK   tdcommons/lipophilicity-astrazeneca [reg] seed=9001 5s value=0.9922771329365081
+[2026-11-21 19:38:27] OK   tdcommons/ppbr-az [reg] seed=42 4s value=11.860473639856021
+[2026-11-21 19:38:32] OK   tdcommons/ppbr-az [reg] seed=117 4s value=11.860473639856021
+[2026-11-21 19:38:36] OK   tdcommons/ppbr-az [reg] seed=709 4s value=11.860473639856021
+[2026-11-21 19:38:40] OK   tdcommons/ppbr-az [reg] seed=1701 4s value=11.860473639856021
+[2026-11-21 19:38:44] OK   tdcommons/ppbr-az [reg] seed=9001 4s value=11.860473639856021
+[2026-11-21 19:38:48] OK   tdcommons/vdss-lombardo [reg] seed=42 4s value=nan
+[2026-11-21 19:38:51] OK   tdcommons/vdss-lombardo [reg] seed=117 4s value=nan
+[2026-11-21 19:38:55] OK   tdcommons/vdss-lombardo [reg] seed=709 4s value=nan
+[2026-11-21 19:38:59] OK   tdcommons/vdss-lombardo [reg] seed=1701 4s value=nan
+[2026-11-21 19:39:03] OK   tdcommons/vdss-lombardo [reg] seed=9001 4s value=nan
+[2026-11-21 19:39:03] SWEEP DONE set=polaris mode=mean-baseline ok=85 failed=0 resumed_skip=0 wall=5.8 min
+
+SUMMARY ok=85 failed=0 skipped_resume=0 wall=5.8 min
+=== 4/6 moleculeace mean/median-constant baselines ===
+[2026-11-21 19:39:05] SWEEP START set=moleculeace mode=mean-baseline benchmarks=30 seeds=[42, 117, 709, 1701, 9001] clauses=1000 depth=2 epochs=25 features=rich reg-mode=rtm total_cells=150 resumed_done=0 tag=molace_large_meanbase
+[2026-11-21 19:39:08] OK   CHEMBL1862_Ki [reg] seed=42 3s value=1.2464787302034188
+[2026-11-21 19:39:11] OK   CHEMBL1862_Ki [reg] seed=117 3s value=1.2464787302034188
+[2026-11-21 19:39:14] OK   CHEMBL1862_Ki [reg] seed=709 3s value=1.2464787302034188
+[2026-11-21 19:39:17] OK   CHEMBL1862_Ki [reg] seed=1701 3s value=1.2464787302034188
+[2026-11-21 19:39:20] OK   CHEMBL1862_Ki [reg] seed=9001 3s value=1.2464787302034188
+[2026-11-21 19:39:23] OK   CHEMBL1871_Ki [reg] seed=42 3s value=0.9122672192936001
+[2026-11-21 19:39:26] OK   CHEMBL1871_Ki [reg] seed=117 3s value=0.9122672192936001
+[2026-11-21 19:39:28] OK   CHEMBL1871_Ki [reg] seed=709 3s value=0.9122672192936001
+[2026-11-21 19:39:31] OK   CHEMBL1871_Ki [reg] seed=1701 3s value=0.9122672192936001
+[2026-11-21 19:39:34] OK   CHEMBL1871_Ki [reg] seed=9001 3s value=0.9122672192936001
+[2026-11-21 19:39:37] OK   CHEMBL2034_Ki [reg] seed=42 3s value=0.8282915145933224
+[2026-11-21 19:39:40] OK   CHEMBL2034_Ki [reg] seed=117 3s value=0.8282915145933224
+[2026-11-21 19:39:43] OK   CHEMBL2034_Ki [reg] seed=709 3s value=0.8282915145933224
+[2026-11-21 19:39:46] OK   CHEMBL2034_Ki [reg] seed=1701 3s value=0.8282915145933224
+[2026-11-21 19:39:49] OK   CHEMBL2034_Ki [reg] seed=9001 3s value=0.8282915145933224
+[2026-11-21 19:39:52] OK   CHEMBL2047_EC50 [reg] seed=42 3s value=0.7762846899955966
+[2026-11-21 19:39:55] OK   CHEMBL2047_EC50 [reg] seed=117 3s value=0.7762846899955966
+[2026-11-21 19:39:58] OK   CHEMBL2047_EC50 [reg] seed=709 3s value=0.7762846899955966
+[2026-11-21 19:40:01] OK   CHEMBL2047_EC50 [reg] seed=1701 3s value=0.7762846899955966
+[2026-11-21 19:40:03] OK   CHEMBL2047_EC50 [reg] seed=9001 3s value=0.7762846899955966
+[2026-11-21 19:40:07] OK   CHEMBL204_Ki [reg] seed=42 3s value=1.2840051227093383
+[2026-11-21 19:40:10] OK   CHEMBL204_Ki [reg] seed=117 3s value=1.2840051227093383
+[2026-11-21 19:40:13] OK   CHEMBL204_Ki [reg] seed=709 3s value=1.2840051227093383
+[2026-11-21 19:40:16] OK   CHEMBL204_Ki [reg] seed=1701 3s value=1.2840051227093383
+[2026-11-21 19:40:20] OK   CHEMBL204_Ki [reg] seed=9001 3s value=1.2840051227093383
+[2026-11-21 19:40:23] OK   CHEMBL2147_Ki [reg] seed=42 3s value=1.799131307162032
+[2026-11-21 19:40:26] OK   CHEMBL2147_Ki [reg] seed=117 3s value=1.799131307162032
+[2026-11-21 19:40:28] OK   CHEMBL2147_Ki [reg] seed=709 3s value=1.799131307162032
+[2026-11-21 19:40:31] OK   CHEMBL2147_Ki [reg] seed=1701 3s value=1.799131307162032
+[2026-11-21 19:40:34] OK   CHEMBL2147_Ki [reg] seed=9001 3s value=1.799131307162032
+[2026-11-21 19:40:38] OK   CHEMBL214_Ki [reg] seed=42 3s value=0.9357558747506313
+[2026-11-21 19:40:41] OK   CHEMBL214_Ki [reg] seed=117 3s value=0.9357558747506313
+[2026-11-21 19:40:44] OK   CHEMBL214_Ki [reg] seed=709 3s value=0.9357558747506313
+[2026-11-21 19:40:47] OK   CHEMBL214_Ki [reg] seed=1701 3s value=0.9357558747506313
+[2026-11-21 19:40:50] OK   CHEMBL214_Ki [reg] seed=9001 3s value=0.9357558747506313
+[2026-11-21 19:40:53] OK   CHEMBL218_EC50 [reg] seed=42 3s value=0.8632553951604677
+[2026-11-21 19:40:56] OK   CHEMBL218_EC50 [reg] seed=117 3s value=0.8632553951604677
+[2026-11-21 19:40:59] OK   CHEMBL218_EC50 [reg] seed=709 3s value=0.8632553951604677
+[2026-11-21 19:41:02] OK   CHEMBL218_EC50 [reg] seed=1701 3s value=0.8632553951604677
+[2026-11-21 19:41:06] OK   CHEMBL218_EC50 [reg] seed=9001 3s value=0.8632553951604677
+[2026-11-21 19:41:09] OK   CHEMBL219_Ki [reg] seed=42 3s value=0.8746411958397184
+[2026-11-21 19:41:12] OK   CHEMBL219_Ki [reg] seed=117 3s value=0.8746411958397184
+[2026-11-21 19:41:15] OK   CHEMBL219_Ki [reg] seed=709 3s value=0.8746411958397184
+[2026-11-21 19:41:18] OK   CHEMBL219_Ki [reg] seed=1701 3s value=0.8746411958397184
+[2026-11-21 19:41:22] OK   CHEMBL219_Ki [reg] seed=9001 3s value=0.8746411958397184
+[2026-11-21 19:41:25] OK   CHEMBL228_Ki [reg] seed=42 3s value=0.9860287943564154
+[2026-11-21 19:41:28] OK   CHEMBL228_Ki [reg] seed=117 3s value=0.9860287943564154
+[2026-11-21 19:41:31] OK   CHEMBL228_Ki [reg] seed=709 3s value=0.9860287943564154
+[2026-11-21 19:41:34] OK   CHEMBL228_Ki [reg] seed=1701 3s value=0.9860287943564154
+[2026-11-21 19:41:37] OK   CHEMBL228_Ki [reg] seed=9001 3s value=0.9860287943564154
+[2026-11-21 19:41:40] OK   CHEMBL231_Ki [reg] seed=42 3s value=1.1077446822630377
+[2026-11-21 19:41:42] OK   CHEMBL231_Ki [reg] seed=117 3s value=1.1077446822630377
+[2026-11-21 19:41:45] OK   CHEMBL231_Ki [reg] seed=709 3s value=1.1077446822630377
+[2026-11-21 19:41:48] OK   CHEMBL231_Ki [reg] seed=1701 3s value=1.1077446822630377
+[2026-11-21 19:41:51] OK   CHEMBL231_Ki [reg] seed=9001 3s value=1.1077446822630377
+[2026-11-21 19:41:55] OK   CHEMBL233_Ki [reg] seed=42 3s value=1.0733854170966446
+[2026-11-21 19:41:58] OK   CHEMBL233_Ki [reg] seed=117 3s value=1.0733854170966446
+[2026-11-21 19:42:01] OK   CHEMBL233_Ki [reg] seed=709 3s value=1.0733854170966446
+[2026-11-21 19:42:05] OK   CHEMBL233_Ki [reg] seed=1701 3s value=1.0733854170966446
+[2026-11-21 19:42:08] OK   CHEMBL233_Ki [reg] seed=9001 3s value=1.0733854170966446
+[2026-11-21 19:42:11] OK   CHEMBL234_Ki [reg] seed=42 3s value=0.9449657799829881
+[2026-11-21 19:42:15] OK   CHEMBL234_Ki [reg] seed=117 3s value=0.9449657799829881
+[2026-11-21 19:42:18] OK   CHEMBL234_Ki [reg] seed=709 3s value=0.9449657799829881
+[2026-11-21 19:42:21] OK   CHEMBL234_Ki [reg] seed=1701 3s value=0.9449657799829881
+[2026-11-21 19:42:24] OK   CHEMBL234_Ki [reg] seed=9001 3s value=0.9449657799829881
+[2026-11-21 19:42:28] OK   CHEMBL235_EC50 [reg] seed=42 3s value=0.8740559603186748
+[2026-11-21 19:42:31] OK   CHEMBL235_EC50 [reg] seed=117 3s value=0.8740559603186748
+[2026-11-21 19:42:34] OK   CHEMBL235_EC50 [reg] seed=709 3s value=0.8740559603186748
+[2026-11-21 19:42:37] OK   CHEMBL235_EC50 [reg] seed=1701 3s value=0.8740559603186748
+[2026-11-21 19:42:40] OK   CHEMBL235_EC50 [reg] seed=9001 3s value=0.8740559603186748
+[2026-11-21 19:42:43] OK   CHEMBL236_Ki [reg] seed=42 3s value=1.0990948191988348
+[2026-11-21 19:42:46] OK   CHEMBL236_Ki [reg] seed=117 3s value=1.0990948191988348
+[2026-11-21 19:42:50] OK   CHEMBL236_Ki [reg] seed=709 3s value=1.0990948191988348
+[2026-11-21 19:42:53] OK   CHEMBL236_Ki [reg] seed=1701 3s value=1.0990948191988348
+[2026-11-21 19:42:56] OK   CHEMBL236_Ki [reg] seed=9001 3s value=1.0990948191988348
+[2026-11-21 19:42:59] OK   CHEMBL237_EC50 [reg] seed=42 3s value=1.2103358817008487
+[2026-11-21 19:43:02] OK   CHEMBL237_EC50 [reg] seed=117 3s value=1.2103358817008487
+[2026-11-21 19:43:05] OK   CHEMBL237_EC50 [reg] seed=709 3s value=1.2103358817008487
+[2026-11-21 19:43:08] OK   CHEMBL237_EC50 [reg] seed=1701 3s value=1.2103358817008487
+[2026-11-21 19:43:11] OK   CHEMBL237_EC50 [reg] seed=9001 3s value=1.2103358817008487
+[2026-11-21 19:43:15] OK   CHEMBL237_Ki [reg] seed=42 4s value=1.1129539644600195
+[2026-11-21 19:43:18] OK   CHEMBL237_Ki [reg] seed=117 3s value=1.1129539644600195
+[2026-11-21 19:43:21] OK   CHEMBL237_Ki [reg] seed=709 3s value=1.1129539644600195
+[2026-11-21 19:43:25] OK   CHEMBL237_Ki [reg] seed=1701 3s value=1.1129539644600195
+[2026-11-21 19:43:28] OK   CHEMBL237_Ki [reg] seed=9001 3s value=1.1129539644600195
+[2026-11-21 19:43:31] OK   CHEMBL238_Ki [reg] seed=42 3s value=1.002607743760077
+[2026-11-21 19:43:34] OK   CHEMBL238_Ki [reg] seed=117 3s value=1.002607743760077
+[2026-11-21 19:43:37] OK   CHEMBL238_Ki [reg] seed=709 3s value=1.002607743760077
+[2026-11-21 19:43:40] OK   CHEMBL238_Ki [reg] seed=1701 3s value=1.002607743760077
+[2026-11-21 19:43:43] OK   CHEMBL238_Ki [reg] seed=9001 3s value=1.002607743760077
+[2026-11-21 19:43:46] OK   CHEMBL239_EC50 [reg] seed=42 3s value=0.9050015191451769
+[2026-11-21 19:43:49] OK   CHEMBL239_EC50 [reg] seed=117 3s value=0.9050015191451769
+[2026-11-21 19:43:52] OK   CHEMBL239_EC50 [reg] seed=709 3s value=0.9050015191451769
+[2026-11-21 19:43:55] OK   CHEMBL239_EC50 [reg] seed=1701 3s value=0.9050015191451769
+[2026-11-21 19:43:58] OK   CHEMBL239_EC50 [reg] seed=9001 3s value=0.9050015191451769
+[2026-11-21 19:44:02] OK   CHEMBL244_Ki [reg] seed=42 4s value=1.3859468653927631
+[2026-11-21 19:44:05] OK   CHEMBL244_Ki [reg] seed=117 3s value=1.3859468653927631
+[2026-11-21 19:44:08] OK   CHEMBL244_Ki [reg] seed=709 3s value=1.3859468653927631
+[2026-11-21 19:44:12] OK   CHEMBL244_Ki [reg] seed=1701 3s value=1.3859468653927631
+[2026-11-21 19:44:15] OK   CHEMBL244_Ki [reg] seed=9001 3s value=1.3859468653927631
+[2026-11-21 19:44:18] OK   CHEMBL262_Ki [reg] seed=42 3s value=0.9117294836323058
+[2026-11-21 19:44:21] OK   CHEMBL262_Ki [reg] seed=117 3s value=0.9117294836323058
+[2026-11-21 19:44:24] OK   CHEMBL262_Ki [reg] seed=709 3s value=0.9117294836323058
+[2026-11-21 19:44:27] OK   CHEMBL262_Ki [reg] seed=1701 3s value=0.9117294836323058
+[2026-11-21 19:44:30] OK   CHEMBL262_Ki [reg] seed=9001 3s value=0.9117294836323058
+[2026-11-21 19:44:33] OK   CHEMBL264_Ki [reg] seed=42 3s value=0.8856512579132888
+[2026-11-21 19:44:37] OK   CHEMBL264_Ki [reg] seed=117 3s value=0.8856512579132888
+[2026-11-21 19:44:40] OK   CHEMBL264_Ki [reg] seed=709 3s value=0.8856512579132888
+[2026-11-21 19:44:43] OK   CHEMBL264_Ki [reg] seed=1701 3s value=0.8856512579132888
+[2026-11-21 19:44:46] OK   CHEMBL264_Ki [reg] seed=9001 3s value=0.8856512579132888
+[2026-11-21 19:44:49] OK   CHEMBL2835_Ki [reg] seed=42 3s value=0.7383059526563927
+[2026-11-21 19:44:52] OK   CHEMBL2835_Ki [reg] seed=117 3s value=0.7383059526563927
+[2026-11-21 19:44:55] OK   CHEMBL2835_Ki [reg] seed=709 3s value=0.7383059526563927
+[2026-11-21 19:44:58] OK   CHEMBL2835_Ki [reg] seed=1701 3s value=0.7383059526563927
+[2026-11-21 19:45:01] OK   CHEMBL2835_Ki [reg] seed=9001 3s value=0.7383059526563927
+[2026-11-21 19:45:04] OK   CHEMBL287_Ki [reg] seed=42 3s value=0.8550383613854317
+[2026-11-21 19:45:07] OK   CHEMBL287_Ki [reg] seed=117 3s value=0.8550383613854317
+[2026-11-21 19:45:10] OK   CHEMBL287_Ki [reg] seed=709 3s value=0.8550383613854317
+[2026-11-21 19:45:13] OK   CHEMBL287_Ki [reg] seed=1701 3s value=0.8550383613854317
+[2026-11-21 19:45:16] OK   CHEMBL287_Ki [reg] seed=9001 3s value=0.8550383613854317
+[2026-11-21 19:45:19] OK   CHEMBL2971_Ki [reg] seed=42 3s value=1.240277803603603
+[2026-11-21 19:45:22] OK   CHEMBL2971_Ki [reg] seed=117 3s value=1.240277803603603
+[2026-11-21 19:45:25] OK   CHEMBL2971_Ki [reg] seed=709 3s value=1.240277803603603
+[2026-11-21 19:45:28] OK   CHEMBL2971_Ki [reg] seed=1701 3s value=1.240277803603603
+[2026-11-21 19:45:31] OK   CHEMBL2971_Ki [reg] seed=9001 3s value=1.240277803603603
+[2026-11-21 19:45:34] OK   CHEMBL3979_EC50 [reg] seed=42 3s value=0.9675809265703557
+[2026-11-21 19:45:37] OK   CHEMBL3979_EC50 [reg] seed=117 3s value=0.9675809265703557
+[2026-11-21 19:45:40] OK   CHEMBL3979_EC50 [reg] seed=709 3s value=0.9675809265703557
+[2026-11-21 19:45:43] OK   CHEMBL3979_EC50 [reg] seed=1701 3s value=0.9675809265703557
+[2026-11-21 19:45:46] OK   CHEMBL3979_EC50 [reg] seed=9001 3s value=0.9675809265703557
+[2026-11-21 19:45:49] OK   CHEMBL4005_Ki [reg] seed=42 3s value=0.8730974498618422
+[2026-11-21 19:45:52] OK   CHEMBL4005_Ki [reg] seed=117 3s value=0.8730974498618422
+[2026-11-21 19:45:55] OK   CHEMBL4005_Ki [reg] seed=709 3s value=0.8730974498618422
+[2026-11-21 19:45:58] OK   CHEMBL4005_Ki [reg] seed=1701 3s value=0.8730974498618422
+[2026-11-21 19:46:01] OK   CHEMBL4005_Ki [reg] seed=9001 3s value=0.8730974498618422
+[2026-11-21 19:46:04] OK   CHEMBL4203_Ki [reg] seed=42 3s value=0.8585075987715699
+[2026-11-21 19:46:07] OK   CHEMBL4203_Ki [reg] seed=117 3s value=0.8585075987715699
+[2026-11-21 19:46:10] OK   CHEMBL4203_Ki [reg] seed=709 3s value=0.8585075987715699
+[2026-11-21 19:46:13] OK   CHEMBL4203_Ki [reg] seed=1701 3s value=0.8585075987715699
+[2026-11-21 19:46:16] OK   CHEMBL4203_Ki [reg] seed=9001 3s value=0.8585075987715699
+[2026-11-21 19:46:19] OK   CHEMBL4616_EC50 [reg] seed=42 3s value=0.7689992215987919
+[2026-11-21 19:46:22] OK   CHEMBL4616_EC50 [reg] seed=117 3s value=0.7689992215987919
+[2026-11-21 19:46:25] OK   CHEMBL4616_EC50 [reg] seed=709 3s value=0.7689992215987919
+[2026-11-21 19:46:28] OK   CHEMBL4616_EC50 [reg] seed=1701 3s value=0.7689992215987919
+[2026-11-21 19:46:31] OK   CHEMBL4616_EC50 [reg] seed=9001 3s value=0.7689992215987919
+[2026-11-21 19:46:34] OK   CHEMBL4792_Ki [reg] seed=42 3s value=0.9624198022461492
+[2026-11-21 19:46:38] OK   CHEMBL4792_Ki [reg] seed=117 3s value=0.9624198022461492
+[2026-11-21 19:46:41] OK   CHEMBL4792_Ki [reg] seed=709 3s value=0.9624198022461492
+[2026-11-21 19:46:44] OK   CHEMBL4792_Ki [reg] seed=1701 3s value=0.9624198022461492
+[2026-11-21 19:46:47] OK   CHEMBL4792_Ki [reg] seed=9001 3s value=0.9624198022461492
+[2026-11-21 19:46:47] SWEEP DONE set=moleculeace mode=mean-baseline ok=150 failed=0 resumed_skip=0 wall=7.7 min
+
+SUMMARY ok=150 failed=0 skipped_resume=0 wall=7.7 min
+=== 5/6 shuffled-label control polaris (seed 42; prior-sweep budget policy) ===
+Traceback (most recent call last):
+  File "/home/jackson/chemeleon-working/models/graph_tsetlin_machine/scripts/run_benchmark_sweep.py", line 302, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/jackson/chemeleon-working/models/graph_tsetlin_machine/scripts/run_benchmark_sweep.py", line 151, in main
+    params_map = yaml.safe_load(Path(args.params_yaml).read_text())
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/pathlib.py", line 1058, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/pathlib.py", line 1044, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'output/tuned_params_large.yaml'
+=== 6/6 shuffled-label control moleculeace (all 5 seeds) ===
+Traceback (most recent call last):
+  File "/home/jackson/chemeleon-working/models/graph_tsetlin_machine/scripts/run_benchmark_sweep.py", line 302, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/jackson/chemeleon-working/models/graph_tsetlin_machine/scripts/run_benchmark_sweep.py", line 151, in main
+    params_map = yaml.safe_load(Path(args.params_yaml).read_text())
+                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/pathlib.py", line 1058, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/pathlib.py", line 1044, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'output/tuned_params_large_moleculeace.yaml'
+=== VERIFY + SUMMARIZE ===
+Traceback (most recent call last):
+  File "/home/jackson/chemeleon-working/models/graph_tsetlin_machine/scripts/verify_sweep.py", line 130, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/jackson/chemeleon-working/models/graph_tsetlin_machine/scripts/verify_sweep.py", line 34, in main
+    agg = json.loads((sweep_dir / f"results_{setname}_{impl}.json").read_text())
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/pathlib.py", line 1058, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/pathlib.py", line 1044, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'output/benchmark_polaris_large/results_polaris_single.json'
+Traceback (most recent call last):
+  File "/home/jackson/chemeleon-working/models/graph_tsetlin_machine/scripts/verify_sweep.py", line 130, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/jackson/chemeleon-working/models/graph_tsetlin_machine/scripts/verify_sweep.py", line 34, in main
+    agg = json.loads((sweep_dir / f"results_{setname}_{impl}.json").read_text())
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/pathlib.py", line 1058, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/pathlib.py", line 1044, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'output/benchmark_moleculeace_large/results_moleculeace_single.json'
+ERROR: output/benchmark_polaris_large/results_polaris_single.json not found
+ERROR: output/benchmark_moleculeace_large/results_moleculeace_single.json not found
+=== LARGE SWEEP DRIVER DONE ===

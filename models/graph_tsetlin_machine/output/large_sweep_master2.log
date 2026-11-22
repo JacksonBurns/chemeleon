@@ -1,0 +1,43 @@
+=== 1/6 polaris eval (large tuned per-family params, 28x5) ===
+Traceback (most recent call last):
+  File "/home/jackson/chemeleon-working/models/graph_tsetlin_machine/scripts/run_benchmark_sweep.py", line 302, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/jackson/chemeleon-working/models/graph_tsetlin_machine/scripts/run_benchmark_sweep.py", line 173, in main
+    benchmarks.sort(key=lambda b: (types[b] == "reg", b))
+  File "/home/jackson/chemeleon-working/models/graph_tsetlin_machine/scripts/run_benchmark_sweep.py", line 173, in <lambda>
+    benchmarks.sort(key=lambda b: (types[b] == "reg", b))
+                                   ~~~~~^^^
+KeyError: 'polaris/pkis2-ret-wt-cls-v2'
+=== 2/6 moleculeace eval (large tuned, 30x5) ===
+[2026-11-21 20:01:56] SWEEP START set=moleculeace mode=eval benchmarks=30 seeds=[42, 117, 709, 1701, 9001] clauses=2000 depth=2 epochs=25 features=rich reg-mode=rtm total_cells=150 resumed_done=0 tag=molace_large_eval
+[2026-11-21 20:02:13] OK   CHEMBL1862_Ki [reg] seed=42 17s value=0.9180004341643271
+[2026-11-21 20:02:29] OK   CHEMBL1862_Ki [reg] seed=117 16s value=0.9122737000452468
+[2026-11-21 20:02:44] OK   CHEMBL1862_Ki [reg] seed=709 16s value=0.9050763619782446
+[2026-11-21 20:03:00] OK   CHEMBL1862_Ki [reg] seed=1701 16s value=0.9096251569116104
+[2026-11-21 20:03:15] OK   CHEMBL1862_Ki [reg] seed=9001 16s value=0.9037862989822761
+[2026-11-21 20:03:31] OK   CHEMBL1871_Ki [reg] seed=42 16s value=0.7820055952197783
+[2026-11-21 20:03:46] OK   CHEMBL1871_Ki [reg] seed=117 14s value=0.7858337548032491
+[2026-11-21 20:04:00] OK   CHEMBL1871_Ki [reg] seed=709 14s value=0.74290411209344
+[2026-11-21 20:04:15] OK   CHEMBL1871_Ki [reg] seed=1701 14s value=0.7448471469631185
+[2026-11-21 20:04:29] OK   CHEMBL1871_Ki [reg] seed=9001 14s value=0.7578989283233065
+[2026-11-21 20:04:47] OK   CHEMBL2034_Ki [reg] seed=42 18s value=0.7317481116356989
+[2026-11-21 20:05:03] OK   CHEMBL2034_Ki [reg] seed=117 16s value=0.7197354466842273
+[2026-11-21 20:05:19] OK   CHEMBL2034_Ki [reg] seed=709 16s value=0.7307852281363185
+[2026-11-21 20:05:35] OK   CHEMBL2034_Ki [reg] seed=1701 16s value=0.7334788170025212
+[2026-11-21 20:05:51] OK   CHEMBL2034_Ki [reg] seed=9001 16s value=0.7110024343319531
+[2026-11-21 20:06:05] OK   CHEMBL2047_EC50 [reg] seed=42 14s value=0.7694426505175772
+[2026-11-21 20:06:19] OK   CHEMBL2047_EC50 [reg] seed=117 14s value=0.7774561097497622
+[2026-11-21 20:06:33] OK   CHEMBL2047_EC50 [reg] seed=709 14s value=0.7771767995639134
+[2026-11-21 20:06:47] OK   CHEMBL2047_EC50 [reg] seed=1701 14s value=0.7730660366250524
+[2026-11-21 20:07:01] OK   CHEMBL2047_EC50 [reg] seed=9001 14s value=0.7720235075171026
+[2026-11-21 20:07:53] OK   CHEMBL204_Ki [reg] seed=42 51s value=1.1537017775739826
+[2026-11-21 20:08:42] OK   CHEMBL204_Ki [reg] seed=117 50s value=1.1544343167159694
+[2026-11-21 20:09:31] OK   CHEMBL204_Ki [reg] seed=709 49s value=1.1476463937948338
+[2026-11-21 20:10:21] OK   CHEMBL204_Ki [reg] seed=1701 49s value=1.1514199634576183
+[2026-11-21 20:11:10] OK   CHEMBL204_Ki [reg] seed=9001 49s value=1.1491054476145415
+[2026-11-21 20:11:38] OK   CHEMBL2147_Ki [reg] seed=42 28s value=1.0742368781634808
+[2026-11-21 20:12:04] OK   CHEMBL2147_Ki [reg] seed=117 26s value=1.0526982555755056
+[2026-11-21 20:12:30] OK   CHEMBL2147_Ki [reg] seed=709 26s value=1.0409109320133831
+[2026-11-21 20:12:56] OK   CHEMBL2147_Ki [reg] seed=1701 26s value=1.0515179895541662
+[2026-11-21 20:13:22] OK   CHEMBL2147_Ki [reg] seed=9001 26s value=1.0992082604035913

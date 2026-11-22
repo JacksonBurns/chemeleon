@@ -1,0 +1,21 @@
+run=1 rc=0 {"clauses": 2000, "epochs": 25, "depth": 2, "features": "rich", "task": "cls", "seed": 42, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 37.2, "graphs_per_s": 2261.0, "metric": 0.695}
+run=2 rc=0 {"clauses": 2000, "epochs": 25, "depth": 2, "features": "rich", "task": "cls", "seed": 43, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 37.3, "graphs_per_s": 2250.3, "metric": 0.455}
+run=3 rc=0 {"clauses": 2000, "epochs": 25, "depth": 2, "features": "rich", "task": "cls", "seed": 44, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 37.1, "graphs_per_s": 2265.7, "metric": 0.67}
+run=4 rc=0 {"clauses": 2000, "epochs": 25, "depth": 2, "features": "rich", "task": "cls", "seed": 45, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 36.8, "graphs_per_s": 2280.5, "metric": 0.555}
+run=5 rc=0 {"clauses": 2000, "epochs": 25, "depth": 2, "features": "rich", "task": "cls", "seed": 46, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 36.9, "graphs_per_s": 2278.3, "metric": 0.69}
+run=6 rc=0 {"clauses": 2000, "epochs": 25, "depth": 2, "features": "rich", "task": "cls", "seed": 47, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 36.9, "graphs_per_s": 2279.4, "metric": 0.615}
+run=7 rc=0 {"clauses": 2000, "epochs": 25, "depth": 2, "features": "rich", "task": "cls", "seed": 48, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 36.6, "graphs_per_s": 2293.2, "metric": 0.69}
+run=8 rc=0 {"clauses": 2000, "epochs": 25, "depth": 2, "features": "rich", "task": "cls", "seed": 49, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 36.8, "graphs_per_s": 2285.3, "metric": 0.67}
+run=9 rc=0 {"clauses": 2000, "epochs": 25, "depth": 2, "features": "rich", "task": "cls", "seed": 50, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 36.8, "graphs_per_s": 2279.8, "metric": 0.695}
+run=10 rc=0 {"clauses": 2000, "epochs": 25, "depth": 2, "features": "rich", "task": "cls", "seed": 51, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 36.8, "graphs_per_s": 2281.8, "metric": 0.49}
+run=11 rc=0 {"clauses": 2000, "epochs": 25, "depth": 2, "features": "rich", "task": "cls", "seed": 52, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 37.0, "graphs_per_s": 2273.0, "metric": 0.6}
+run=12 rc=0 {"clauses": 2000, "epochs": 25, "depth": 2, "features": "rich", "task": "cls", "seed": 53, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 37.0, "graphs_per_s": 2272.2, "metric": 0.65}
+run=13 rc=0 {"clauses": 2000, "epochs": 25, "depth": 2, "features": "rich", "task": "cls", "seed": 54, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 37.0, "graphs_per_s": 2272.6, "metric": 0.555}
+run=14 rc=0 {"clauses": 2000, "epochs": 25, "depth": 2, "features": "rich", "task": "cls", "seed": 55, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 37.3, "graphs_per_s": 2253.9, "metric": 0.51}
+run=15 rc=0 {"clauses": 2000, "epochs": 25, "depth": 2, "features": "rich", "task": "cls", "seed": 56, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 36.6, "graphs_per_s": 2295.3, "metric": 0.775}
+run=16 rc=0 {"clauses": 2000, "epochs": 25, "depth": 2, "features": "rich", "task": "cls", "seed": 57, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 36.7, "graphs_per_s": 2288.7, "metric": 0.385}
+run=17 rc=0 {"clauses": 2000, "epochs": 25, "depth": 2, "features": "rich", "task": "cls", "seed": 58, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 36.9, "graphs_per_s": 2277.2, "metric": 0.64}
+run=18 rc=0 {"clauses": 2000, "epochs": 25, "depth": 2, "features": "rich", "task": "cls", "seed": 59, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 36.8, "graphs_per_s": 2281.2, "metric": 0.655}
+run=19 rc=0 {"clauses": 2000, "epochs": 25, "depth": 2, "features": "rich", "task": "cls", "seed": 60, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 37.0, "graphs_per_s": 2268.6, "metric": 0.595}
+run=20 rc=0 {"clauses": 2000, "epochs": 25, "depth": 2, "features": "rich", "task": "cls", "seed": 61, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 37.0, "graphs_per_s": 2273.3, "metric": 0.65}
+DONE ok=20 crashes=0

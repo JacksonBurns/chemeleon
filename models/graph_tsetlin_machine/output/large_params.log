@@ -1,0 +1,25 @@
+/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/authlib/integrations/httpx_client/assertion_client.py:5: AuthlibDeprecationWarning: The httpx module is deprecated; please use httpx2 instead.
+  from ._compat import httpx2
+Running benchmark set polaris
+Traceback (most recent call last):
+  File "/home/jackson/chemeleon-working/models/graph_tsetlin_machine/scripts/make_tuned_params.py", line 76, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/jackson/chemeleon-working/models/graph_tsetlin_machine/scripts/make_tuned_params.py", line 56, in main
+    "reg": clean(FAM["polaris-reg"], reg=True),
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/chemeleon-working/models/graph_tsetlin_machine/scripts/make_tuned_params.py", line 40, in clean
+    out = {k: cfg[k] for k in keys if cfg.get(k) is not None}
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/chemeleon-working/models/graph_tsetlin_machine/scripts/make_tuned_params.py", line 40, in <dictcomp>
+    out = {k: cfg[k] for k in keys if cfg.get(k) is not None}
+                                      ^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'get'
+/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/authlib/integrations/httpx_client/assertion_client.py:5: AuthlibDeprecationWarning: The httpx module is deprecated; please use httpx2 instead.
+  from ._compat import httpx2
+Running benchmark set polaris
+wrote output/tuned_params_large.yaml
+  cls params: {'features': 'rich,xtra1,bondx', 'clauses': 2000, 'depth': 2, 'T': 200, 's': 2.0, 's_norm': 1.0, 'max_included_literals': 8, 'hypervector_size': 256, 'epochs': 15}
+  reg params: {'features': 'rich,xtra1', 'clauses': 2000, 'depth': 3, 'T': 200, 's': 1.0, 's_norm': 0.2, 'max_included_literals': 8, 'hypervector_size': 256, 'epochs': 25, 'n_thresholds': 24, 'reg_mode': 'rtm'}
+wrote output/tuned_params_large_moleculeace.yaml
+  molace reg params: {'features': 'rich', 'clauses': 8000, 'depth': 3, 'T': 500, 's': 1.0, 's_norm': 5.0, 'max_included_literals': 6, 'hypervector_size': 128, 'epochs': 25, 'n_thresholds': 16, 'reg_mode': 'rtm'}

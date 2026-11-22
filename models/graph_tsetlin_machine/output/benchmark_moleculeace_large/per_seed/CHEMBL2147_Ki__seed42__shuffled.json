@@ -1,0 +1,37 @@
+{
+  "benchmark": "CHEMBL2147_Ki",
+  "seed": 42,
+  "task": "regression",
+  "mode": "shuffled",
+  "sweep_tag": "molace_large_shuffled",
+  "benchmark_set": "moleculeace",
+  "params": {
+    "clauses": 8000,
+    "T": 500,
+    "s": 1.0,
+    "s_norm": 5.0,
+    "depth": 3,
+    "epochs": 25,
+    "hypervector_size": 128,
+    "hypervector_bits": 2,
+    "one_hot": false,
+    "message_size": 256,
+    "message_bits": 2,
+    "max_included_literals": 6,
+    "reg_mode": "rtm",
+    "n_bins": 10,
+    "n_thresholds": 16,
+    "features": "rich",
+    "ensemble": 1
+  },
+  "metrics": {
+    "mae": 1.7845927110805655,
+    "rmse": 1.9695170520679217,
+    "mae_mean_baseline": 1.799131307162032,
+    "spearman": 0.1759892517234108,
+    "cliff_rmse": 1.7855496896172982,
+    "noncliff_rmse": 2.080670090434695,
+    "wall_s": 22.69,
+    "n_train": 1162
+  }
+}

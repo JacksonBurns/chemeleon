@@ -1,0 +1,37 @@
+{
+  "benchmark": "CHEMBL264_Ki",
+  "seed": 42,
+  "task": "regression",
+  "mode": "eval",
+  "sweep_tag": "molace_large_eval",
+  "benchmark_set": "moleculeace",
+  "params": {
+    "clauses": 8000,
+    "T": 500,
+    "s": 1.0,
+    "s_norm": 5.0,
+    "depth": 3,
+    "epochs": 25,
+    "hypervector_size": 128,
+    "hypervector_bits": 2,
+    "one_hot": false,
+    "message_size": 256,
+    "message_bits": 2,
+    "max_included_literals": 6,
+    "reg_mode": "rtm",
+    "n_bins": 10,
+    "n_thresholds": 16,
+    "features": "rich",
+    "ensemble": 1
+  },
+  "metrics": {
+    "mae": 0.8593646470195149,
+    "rmse": 1.0603732526042788,
+    "mae_mean_baseline": 0.8856512579132888,
+    "spearman": 0.2379502253051664,
+    "cliff_rmse": 1.0294730012511997,
+    "noncliff_rmse": 1.0818792105508477,
+    "wall_s": 43.01,
+    "n_train": 2288
+  }
+}

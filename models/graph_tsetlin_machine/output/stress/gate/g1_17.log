@@ -1,0 +1,24 @@
+/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/authlib/integrations/httpx_client/assertion_client.py:5: AuthlibDeprecationWarning: The httpx module is deprecated; please use httpx2 instead.
+  from ._compat import httpx2
+[2026-11-21 18:16:55] INFO     The version of Polaris that was   _artifact.py:96
+                               used to create the artifact (dev)                
+                               is different from the currently                  
+                               installed version of Polaris                     
+                               (0.13.0).                                        
+                      INFO     To verify the checksum, we need   _checksum.py:67
+                               to recompute it. This can be slow                
+                               for large datasets.                              
+[18:16:55]  Success: Fetching dataset                              context.py:53
+                      INFO     The version of Polaris that was   _artifact.py:96
+                               used to create the artifact (dev)                
+                               is different from the currently                  
+                               installed version of Polaris                     
+                               (0.13.0).                                        
+                      WARNING  No checksum to verify against.    _checksum.py:60
+                               Specify either the md5sum                        
+                               parameter or store the checksum                  
+                               in the dataset.md5sum attribute.                 
+            Success: Fetching benchmark                            context.py:53
+
+graphs=3360
+{"clauses": 2000, "epochs": 25, "depth": 2, "features": "rich", "task": "cls", "seed": 58, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 34.5, "graphs_per_s": 2433.9, "metric": 0.64}

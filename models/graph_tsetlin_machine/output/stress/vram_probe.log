@@ -1,0 +1,32 @@
+/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/authlib/integrations/httpx_client/assertion_client.py:5: AuthlibDeprecationWarning: The httpx module is deprecated; please use httpx2 instead.
+  from ._compat import httpx2
+[2026-11-21 19:13:38] INFO     The version of Polaris that was   _artifact.py:96
+                               used to create the artifact (dev)                
+                               is different from the currently                  
+                               installed version of Polaris                     
+                               (0.13.0).                                        
+                      INFO     To verify the checksum, we need   _checksum.py:67
+                               to recompute it. This can be slow                
+                               for large datasets.                              
+[19:13:38]  Success: Fetching dataset                              context.py:53
+                      INFO     The version of Polaris that was   _artifact.py:96
+                               used to create the artifact (dev)                
+                               is different from the currently                  
+                               installed version of Polaris                     
+                               (0.13.0).                                        
+                      WARNING  No checksum to verify against.    _checksum.py:60
+                               Specify either the md5sum                        
+                               parameter or store the checksum                  
+                               in the dataset.md5sum attribute.                 
+            Success: Fetching benchmark                            context.py:53
+
+graphs=3360
+{"clauses": 1000, "depth": 2, "task": "cls", "epochs": 5, "fit_s": 11.5, "graphs_per_s": 1455.6, "vram_peak_mib": 1343}
+{"clauses": 2000, "depth": 2, "task": "cls", "epochs": 5, "fit_s": 10.8, "graphs_per_s": 1550.6, "vram_peak_mib": 1345}
+{"clauses": 4000, "depth": 2, "task": "cls", "epochs": 5, "fit_s": 10.9, "graphs_per_s": 1543.5, "vram_peak_mib": 1345}
+{"clauses": 8000, "depth": 2, "task": "cls", "epochs": 5, "fit_s": 13.1, "graphs_per_s": 1279.2, "vram_peak_mib": 1349}
+{"clauses": 10000, "depth": 2, "task": "cls", "epochs": 5, "fit_s": 14.5, "graphs_per_s": 1156.8, "vram_peak_mib": 1353}
+{"clauses": 10000, "depth": 3, "task": "cls", "epochs": 5, "fit_s": 19.5, "graphs_per_s": 863.3, "vram_peak_mib": 1359}
+{"clauses": 2000, "depth": 2, "task": "reg", "epochs": 5, "fit_s": 11.0, "graphs_per_s": 1528.1, "vram_peak_mib": 1351}
+{"clauses": 10000, "depth": 2, "task": "reg", "epochs": 5, "fit_s": 16.4, "graphs_per_s": 1024.2, "vram_peak_mib": 1361}
+DONE

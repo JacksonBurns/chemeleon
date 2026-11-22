@@ -1,0 +1,864 @@
+[2026-11-21 19:15:31] default tdcommons/dili rc=1
+[2026-11-21 19:15:31]   stderr tail: on3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 460, in _info
+    raise FileNotFoundError(url) from exc
+FileNotFoundError: https://data.polarishub.io/dataset/tdcommons/dili/table.parquet
+
+[2026-11-21 19:15:36] default tdcommons/bbb-martins rc=1
+[2026-11-21 19:15:36]   stderr tail: ^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 704, in async_fetch_range
+    r.raise_for_status()
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/aiohttp/client_reqrep.py", line 842, in raise_for_status
+    raise ClientResponseError(
+aiohttp.client_exceptions.ClientResponseError: 500, message='Internal Server Error', url='https://data.polarishub.io/dataset/tdcommons/bbb-martins/table.parquet'
+
+[2026-11-21 19:15:50] default tdcommons/herg rc=0
+[2026-11-21 19:15:53] default tdcommons/lipophilicity-astrazeneca rc=1
+[2026-11-21 19:15:53]   stderr tail: fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 460, in _info
+    raise FileNotFoundError(url) from exc
+FileNotFoundError: https://data.polarishub.io/dataset/tdcommons/lipophilicity-astrazeneca/table.parquet
+
+[2026-11-21 19:15:55] default polaris/adme-fang-solu-1 rc=1
+[2026-11-21 19:15:55]   stderr tail: 1/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 460, in _info
+    raise FileNotFoundError(url) from exc
+FileNotFoundError: https://data.polarishub.io/dataset/polaris/adme-fang-1/table.parquet
+
+[2026-11-21 19:16:05] default CHEMBL1862_Ki rc=0
+[2026-11-21 19:16:13] default CHEMBL4005_Ki rc=0
+[2026-11-21 19:16:37] default CHEMBL234_Ki rc=0
+[2026-11-21 19:16:37] plan tdcommons/dili: have=0 todo=12
+[2026-11-21 19:16:40] chunk tdcommons/dili start=0 n=4 rc=1
+[2026-11-21 19:16:40]   stderr tail:      ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 217, in wrapper
+    return sync(self.loop, func, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 460, in _info
+    raise FileNotFoundError(url) from exc
+FileNotFoundError: https://data.polarishub.io/dataset/tdcommons/dili/table.parquet
+
+[2026-11-21 19:16:43] chunk tdcommons/dili start=1 n=4 rc=1
+[2026-11-21 19:16:43]   stderr tail: ^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 704, in async_fetch_range
+    r.raise_for_status()
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/aiohttp/client_reqrep.py", line 842, in raise_for_status
+    raise ClientResponseError(
+aiohttp.client_exceptions.ClientResponseError: 500, message='Internal Server Error', url='https://data.polarishub.io/dataset/tdcommons/dili/table.parquet'
+
+[2026-11-21 19:16:46] chunk tdcommons/dili start=2 n=4 rc=1
+[2026-11-21 19:16:46]   stderr tail: ^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 704, in async_fetch_range
+    r.raise_for_status()
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/aiohttp/client_reqrep.py", line 842, in raise_for_status
+    raise ClientResponseError(
+aiohttp.client_exceptions.ClientResponseError: 500, message='Internal Server Error', url='https://data.polarishub.io/dataset/tdcommons/dili/table.parquet'
+
+[2026-11-21 19:16:48] chunk tdcommons/dili start=3 n=4 rc=1
+[2026-11-21 19:16:48]   stderr tail:      ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 217, in wrapper
+    return sync(self.loop, func, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 460, in _info
+    raise FileNotFoundError(url) from exc
+FileNotFoundError: https://data.polarishub.io/dataset/tdcommons/dili/table.parquet
+
+[2026-11-21 19:16:58] chunk tdcommons/dili start=4 n=4 rc=1
+[2026-11-21 19:16:58]   stderr tail: ^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 704, in async_fetch_range
+    r.raise_for_status()
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/aiohttp/client_reqrep.py", line 842, in raise_for_status
+    raise ClientResponseError(
+aiohttp.client_exceptions.ClientResponseError: 500, message='Internal Server Error', url='https://data.polarishub.io/dataset/tdcommons/dili/table.parquet'
+
+[2026-11-21 19:17:00] chunk tdcommons/dili start=5 n=4 rc=1
+[2026-11-21 19:17:00]   stderr tail:      ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 217, in wrapper
+    return sync(self.loop, func, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 460, in _info
+    raise FileNotFoundError(url) from exc
+FileNotFoundError: https://data.polarishub.io/dataset/tdcommons/dili/table.parquet
+
+[2026-11-21 19:17:03] chunk tdcommons/dili start=6 n=4 rc=1
+[2026-11-21 19:17:03]   stderr tail:      ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 217, in wrapper
+    return sync(self.loop, func, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 460, in _info
+    raise FileNotFoundError(url) from exc
+FileNotFoundError: https://data.polarishub.io/dataset/tdcommons/dili/table.parquet
+
+[2026-11-21 19:17:06] chunk tdcommons/dili start=7 n=4 rc=1
+[2026-11-21 19:17:06]   stderr tail:      ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 217, in wrapper
+    return sync(self.loop, func, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 460, in _info
+    raise FileNotFoundError(url) from exc
+FileNotFoundError: https://data.polarishub.io/dataset/tdcommons/dili/table.parquet
+
+[2026-11-21 19:17:09] chunk tdcommons/dili start=8 n=4 rc=1
+[2026-11-21 19:17:09]   stderr tail: ^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 704, in async_fetch_range
+    r.raise_for_status()
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/aiohttp/client_reqrep.py", line 842, in raise_for_status
+    raise ClientResponseError(
+aiohttp.client_exceptions.ClientResponseError: 500, message='Internal Server Error', url='https://data.polarishub.io/dataset/tdcommons/dili/table.parquet'
+
+[2026-11-21 19:17:15] chunk tdcommons/dili start=9 n=3 rc=1
+[2026-11-21 19:17:15]   stderr tail: ^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 704, in async_fetch_range
+    r.raise_for_status()
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/aiohttp/client_reqrep.py", line 842, in raise_for_status
+    raise ClientResponseError(
+aiohttp.client_exceptions.ClientResponseError: 500, message='Internal Server Error', url='https://data.polarishub.io/dataset/tdcommons/dili/table.parquet'
+
+[2026-11-21 19:17:21] chunk tdcommons/dili start=10 n=2 rc=1
+[2026-11-21 19:17:21]   stderr tail: ^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 704, in async_fetch_range
+    r.raise_for_status()
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/aiohttp/client_reqrep.py", line 842, in raise_for_status
+    raise ClientResponseError(
+aiohttp.client_exceptions.ClientResponseError: 500, message='Internal Server Error', url='https://data.polarishub.io/dataset/tdcommons/dili/table.parquet'
+
+[2026-11-21 19:17:24] chunk tdcommons/dili start=11 n=1 rc=1
+[2026-11-21 19:17:24]   stderr tail:      ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 217, in wrapper
+    return sync(self.loop, func, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 460, in _info
+    raise FileNotFoundError(url) from exc
+FileNotFoundError: https://data.polarishub.io/dataset/tdcommons/dili/table.parquet
+
+[2026-11-21 19:17:24] plan tdcommons/bbb-martins: have=0 todo=12
+[2026-11-21 19:17:27] chunk tdcommons/bbb-martins start=0 n=4 rc=1
+[2026-11-21 19:17:27]   stderr tail: ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 217, in wrapper
+    return sync(self.loop, func, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 460, in _info
+    raise FileNotFoundError(url) from exc
+FileNotFoundError: https://data.polarishub.io/dataset/tdcommons/bbb-martins/table.parquet
+
+[2026-11-21 19:17:36] chunk tdcommons/bbb-martins start=1 n=4 rc=1
+[2026-11-21 19:17:36]   stderr tail: ^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 704, in async_fetch_range
+    r.raise_for_status()
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/aiohttp/client_reqrep.py", line 842, in raise_for_status
+    raise ClientResponseError(
+aiohttp.client_exceptions.ClientResponseError: 500, message='Internal Server Error', url='https://data.polarishub.io/dataset/tdcommons/bbb-martins/table.parquet'
+
+[2026-11-21 19:17:39] chunk tdcommons/bbb-martins start=2 n=4 rc=1
+[2026-11-21 19:17:39]   stderr tail: ^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 704, in async_fetch_range
+    r.raise_for_status()
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/aiohttp/client_reqrep.py", line 842, in raise_for_status
+    raise ClientResponseError(
+aiohttp.client_exceptions.ClientResponseError: 500, message='Internal Server Error', url='https://data.polarishub.io/dataset/tdcommons/bbb-martins/table.parquet'
+
+[2026-11-21 19:17:42] chunk tdcommons/bbb-martins start=3 n=4 rc=1
+[2026-11-21 19:17:42]   stderr tail: ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 217, in wrapper
+    return sync(self.loop, func, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 460, in _info
+    raise FileNotFoundError(url) from exc
+FileNotFoundError: https://data.polarishub.io/dataset/tdcommons/bbb-martins/table.parquet
+
+[2026-11-21 19:17:45] chunk tdcommons/bbb-martins start=4 n=4 rc=1
+[2026-11-21 19:17:45]   stderr tail: ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 217, in wrapper
+    return sync(self.loop, func, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 460, in _info
+    raise FileNotFoundError(url) from exc
+FileNotFoundError: https://data.polarishub.io/dataset/tdcommons/bbb-martins/table.parquet
+
+[2026-11-21 19:17:48] chunk tdcommons/bbb-martins start=5 n=4 rc=1
+[2026-11-21 19:17:48]   stderr tail: ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 217, in wrapper
+    return sync(self.loop, func, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 460, in _info
+    raise FileNotFoundError(url) from exc
+FileNotFoundError: https://data.polarishub.io/dataset/tdcommons/bbb-martins/table.parquet
+
+[2026-11-21 19:17:50] chunk tdcommons/bbb-martins start=6 n=4 rc=1
+[2026-11-21 19:17:50]   stderr tail: ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 217, in wrapper
+    return sync(self.loop, func, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 460, in _info
+    raise FileNotFoundError(url) from exc
+FileNotFoundError: https://data.polarishub.io/dataset/tdcommons/bbb-martins/table.parquet
+
+[2026-11-21 19:17:53] chunk tdcommons/bbb-martins start=7 n=4 rc=1
+[2026-11-21 19:17:53]   stderr tail: ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 217, in wrapper
+    return sync(self.loop, func, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 460, in _info
+    raise FileNotFoundError(url) from exc
+FileNotFoundError: https://data.polarishub.io/dataset/tdcommons/bbb-martins/table.parquet
+
+[2026-11-21 19:17:56] chunk tdcommons/bbb-martins start=8 n=4 rc=1
+[2026-11-21 19:17:56]   stderr tail: ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 217, in wrapper
+    return sync(self.loop, func, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 460, in _info
+    raise FileNotFoundError(url) from exc
+FileNotFoundError: https://data.polarishub.io/dataset/tdcommons/bbb-martins/table.parquet
+
+[2026-11-21 19:17:59] chunk tdcommons/bbb-martins start=9 n=3 rc=1
+[2026-11-21 19:17:59]   stderr tail: ^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 704, in async_fetch_range
+    r.raise_for_status()
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/aiohttp/client_reqrep.py", line 842, in raise_for_status
+    raise ClientResponseError(
+aiohttp.client_exceptions.ClientResponseError: 500, message='Internal Server Error', url='https://data.polarishub.io/dataset/tdcommons/bbb-martins/table.parquet'
+
+[2026-11-21 19:18:01] chunk tdcommons/bbb-martins start=10 n=2 rc=1
+[2026-11-21 19:18:01]   stderr tail: ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 217, in wrapper
+    return sync(self.loop, func, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 460, in _info
+    raise FileNotFoundError(url) from exc
+FileNotFoundError: https://data.polarishub.io/dataset/tdcommons/bbb-martins/table.parquet
+
+[2026-11-21 19:18:04] chunk tdcommons/bbb-martins start=11 n=1 rc=1
+[2026-11-21 19:18:04]   stderr tail: ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 217, in wrapper
+    return sync(self.loop, func, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 460, in _info
+    raise FileNotFoundError(url) from exc
+FileNotFoundError: https://data.polarishub.io/dataset/tdcommons/bbb-martins/table.parquet
+
+[2026-11-21 19:18:04] plan tdcommons/herg: have=0 todo=12
+[2026-11-21 19:18:07] chunk tdcommons/herg start=0 n=4 rc=1
+[2026-11-21 19:18:07]   stderr tail:      ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 217, in wrapper
+    return sync(self.loop, func, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 460, in _info
+    raise FileNotFoundError(url) from exc
+FileNotFoundError: https://data.polarishub.io/dataset/tdcommons/herg/table.parquet
+
+[2026-11-21 19:18:10] chunk tdcommons/herg start=1 n=4 rc=1
+[2026-11-21 19:18:10]   stderr tail:      ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 217, in wrapper
+    return sync(self.loop, func, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 460, in _info
+    raise FileNotFoundError(url) from exc
+FileNotFoundError: https://data.polarishub.io/dataset/tdcommons/herg/table.parquet
+
+[2026-11-21 19:18:12] chunk tdcommons/herg start=2 n=4 rc=1
+[2026-11-21 19:18:12]   stderr tail:      ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 217, in wrapper
+    return sync(self.loop, func, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 460, in _info
+    raise FileNotFoundError(url) from exc
+FileNotFoundError: https://data.polarishub.io/dataset/tdcommons/herg/table.parquet
+
+[2026-11-21 19:18:15] chunk tdcommons/herg start=3 n=4 rc=1
+[2026-11-21 19:18:15]   stderr tail:      ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 217, in wrapper
+    return sync(self.loop, func, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 460, in _info
+    raise FileNotFoundError(url) from exc
+FileNotFoundError: https://data.polarishub.io/dataset/tdcommons/herg/table.parquet
+
+[2026-11-21 19:18:18] chunk tdcommons/herg start=4 n=4 rc=1
+[2026-11-21 19:18:18]   stderr tail:      ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 217, in wrapper
+    return sync(self.loop, func, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 460, in _info
+    raise FileNotFoundError(url) from exc
+FileNotFoundError: https://data.polarishub.io/dataset/tdcommons/herg/table.parquet
+
+[2026-11-21 19:19:01] chunk tdcommons/herg start=5 n=4 rc=0
+[2026-11-21 19:19:04] chunk tdcommons/herg start=6 n=4 rc=1
+[2026-11-21 19:19:04]   stderr tail:      ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 217, in wrapper
+    return sync(self.loop, func, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 460, in _info
+    raise FileNotFoundError(url) from exc
+FileNotFoundError: https://data.polarishub.io/dataset/tdcommons/herg/table.parquet
+
+[2026-11-21 19:19:07] chunk tdcommons/herg start=7 n=4 rc=1
+[2026-11-21 19:19:07]   stderr tail:      ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 217, in wrapper
+    return sync(self.loop, func, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 460, in _info
+    raise FileNotFoundError(url) from exc
+FileNotFoundError: https://data.polarishub.io/dataset/tdcommons/herg/table.parquet
+
+[2026-11-21 19:19:10] chunk tdcommons/herg start=8 n=4 rc=1
+[2026-11-21 19:19:10]   stderr tail:      ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 217, in wrapper
+    return sync(self.loop, func, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 460, in _info
+    raise FileNotFoundError(url) from exc
+FileNotFoundError: https://data.polarishub.io/dataset/tdcommons/herg/table.parquet
+
+[2026-11-21 19:19:13] chunk tdcommons/herg start=9 n=3 rc=1
+[2026-11-21 19:19:13]   stderr tail:      ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 217, in wrapper
+    return sync(self.loop, func, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 460, in _info
+    raise FileNotFoundError(url) from exc
+FileNotFoundError: https://data.polarishub.io/dataset/tdcommons/herg/table.parquet
+
+[2026-11-21 19:19:24] chunk tdcommons/herg start=10 n=2 rc=1
+[2026-11-21 19:19:24]   stderr tail: ^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 704, in async_fetch_range
+    r.raise_for_status()
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/aiohttp/client_reqrep.py", line 842, in raise_for_status
+    raise ClientResponseError(
+aiohttp.client_exceptions.ClientResponseError: 500, message='Internal Server Error', url='https://data.polarishub.io/dataset/tdcommons/herg/table.parquet'
+
+[2026-11-21 19:19:27] chunk tdcommons/herg start=11 n=1 rc=1
+[2026-11-21 19:19:27]   stderr tail:      ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 217, in wrapper
+    return sync(self.loop, func, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 460, in _info
+    raise FileNotFoundError(url) from exc
+FileNotFoundError: https://data.polarishub.io/dataset/tdcommons/herg/table.parquet
+
+[2026-11-21 19:19:27] plan tdcommons/lipophilicity-astrazeneca: have=0 todo=12
+[2026-11-21 19:19:29] chunk tdcommons/lipophilicity-astrazeneca start=0 n=4 rc=1
+[2026-11-21 19:19:29]   stderr tail: ^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 217, in wrapper
+    return sync(self.loop, func, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 460, in _info
+    raise FileNotFoundError(url) from exc
+FileNotFoundError: https://data.polarishub.io/dataset/tdcommons/lipophilicity-astrazeneca/table.parquet
+
+[2026-11-21 19:19:36] chunk tdcommons/lipophilicity-astrazeneca start=1 n=4 rc=1
+[2026-11-21 19:19:36]   stderr tail: "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 704, in async_fetch_range
+    r.raise_for_status()
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/aiohttp/client_reqrep.py", line 842, in raise_for_status
+    raise ClientResponseError(
+aiohttp.client_exceptions.ClientResponseError: 500, message='Internal Server Error', url='https://data.polarishub.io/dataset/tdcommons/lipophilicity-astrazeneca/table.parquet'
+
+[2026-11-21 19:19:41] chunk tdcommons/lipophilicity-astrazeneca start=2 n=4 rc=1
+[2026-11-21 19:19:41]   stderr tail: "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 704, in async_fetch_range
+    r.raise_for_status()
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/aiohttp/client_reqrep.py", line 842, in raise_for_status
+    raise ClientResponseError(
+aiohttp.client_exceptions.ClientResponseError: 500, message='Internal Server Error', url='https://data.polarishub.io/dataset/tdcommons/lipophilicity-astrazeneca/table.parquet'
+
+[2026-11-21 19:19:46] chunk tdcommons/lipophilicity-astrazeneca start=3 n=4 rc=1
+[2026-11-21 19:19:46]   stderr tail: "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 704, in async_fetch_range
+    r.raise_for_status()
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/aiohttp/client_reqrep.py", line 842, in raise_for_status
+    raise ClientResponseError(
+aiohttp.client_exceptions.ClientResponseError: 500, message='Internal Server Error', url='https://data.polarishub.io/dataset/tdcommons/lipophilicity-astrazeneca/table.parquet'
+
+[2026-11-21 19:19:50] chunk tdcommons/lipophilicity-astrazeneca start=4 n=4 rc=1
+[2026-11-21 19:19:50]   stderr tail: ^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 217, in wrapper
+    return sync(self.loop, func, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 460, in _info
+    raise FileNotFoundError(url) from exc
+FileNotFoundError: https://data.polarishub.io/dataset/tdcommons/lipophilicity-astrazeneca/table.parquet
+
+[2026-11-21 19:19:53] chunk tdcommons/lipophilicity-astrazeneca start=5 n=4 rc=1
+[2026-11-21 19:19:53]   stderr tail: ^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 217, in wrapper
+    return sync(self.loop, func, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 460, in _info
+    raise FileNotFoundError(url) from exc
+FileNotFoundError: https://data.polarishub.io/dataset/tdcommons/lipophilicity-astrazeneca/table.parquet
+
+[2026-11-21 19:19:57] chunk tdcommons/lipophilicity-astrazeneca start=6 n=4 rc=1
+[2026-11-21 19:19:57]   stderr tail: "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 704, in async_fetch_range
+    r.raise_for_status()
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/aiohttp/client_reqrep.py", line 842, in raise_for_status
+    raise ClientResponseError(
+aiohttp.client_exceptions.ClientResponseError: 500, message='Internal Server Error', url='https://data.polarishub.io/dataset/tdcommons/lipophilicity-astrazeneca/table.parquet'
+
+[2026-11-21 19:20:05] chunk tdcommons/lipophilicity-astrazeneca start=7 n=4 rc=1
+[2026-11-21 19:20:05]   stderr tail: "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 704, in async_fetch_range
+    r.raise_for_status()
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/aiohttp/client_reqrep.py", line 842, in raise_for_status
+    raise ClientResponseError(
+aiohttp.client_exceptions.ClientResponseError: 500, message='Internal Server Error', url='https://data.polarishub.io/dataset/tdcommons/lipophilicity-astrazeneca/table.parquet'
+
+[2026-11-21 19:20:09] chunk tdcommons/lipophilicity-astrazeneca start=8 n=4 rc=1
+[2026-11-21 19:20:09]   stderr tail: "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 704, in async_fetch_range
+    r.raise_for_status()
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/aiohttp/client_reqrep.py", line 842, in raise_for_status
+    raise ClientResponseError(
+aiohttp.client_exceptions.ClientResponseError: 500, message='Internal Server Error', url='https://data.polarishub.io/dataset/tdcommons/lipophilicity-astrazeneca/table.parquet'
+
+[2026-11-21 19:20:11] chunk tdcommons/lipophilicity-astrazeneca start=9 n=3 rc=1
+[2026-11-21 19:20:11]   stderr tail: ^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 217, in wrapper
+    return sync(self.loop, func, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 460, in _info
+    raise FileNotFoundError(url) from exc
+FileNotFoundError: https://data.polarishub.io/dataset/tdcommons/lipophilicity-astrazeneca/table.parquet
+
+[2026-11-21 19:20:14] chunk tdcommons/lipophilicity-astrazeneca start=10 n=2 rc=1
+[2026-11-21 19:20:14]   stderr tail: ^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 217, in wrapper
+    return sync(self.loop, func, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 460, in _info
+    raise FileNotFoundError(url) from exc
+FileNotFoundError: https://data.polarishub.io/dataset/tdcommons/lipophilicity-astrazeneca/table.parquet
+
+[2026-11-21 19:20:17] chunk tdcommons/lipophilicity-astrazeneca start=11 n=1 rc=1
+[2026-11-21 19:20:17]   stderr tail: ^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 217, in wrapper
+    return sync(self.loop, func, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 460, in _info
+    raise FileNotFoundError(url) from exc
+FileNotFoundError: https://data.polarishub.io/dataset/tdcommons/lipophilicity-astrazeneca/table.parquet
+
+[2026-11-21 19:20:17] plan polaris/adme-fang-solu-1: have=0 todo=12
+[2026-11-21 19:20:20] chunk polaris/adme-fang-solu-1 start=0 n=4 rc=1
+[2026-11-21 19:20:20]   stderr tail: ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 217, in wrapper
+    return sync(self.loop, func, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 460, in _info
+    raise FileNotFoundError(url) from exc
+FileNotFoundError: https://data.polarishub.io/dataset/polaris/adme-fang-1/table.parquet
+
+[2026-11-21 19:20:23] chunk polaris/adme-fang-solu-1 start=1 n=4 rc=1
+[2026-11-21 19:20:23]   stderr tail: ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 217, in wrapper
+    return sync(self.loop, func, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 460, in _info
+    raise FileNotFoundError(url) from exc
+FileNotFoundError: https://data.polarishub.io/dataset/polaris/adme-fang-1/table.parquet
+
+[2026-11-21 19:20:25] chunk polaris/adme-fang-solu-1 start=2 n=4 rc=1
+[2026-11-21 19:20:25]   stderr tail: ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 217, in wrapper
+    return sync(self.loop, func, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 460, in _info
+    raise FileNotFoundError(url) from exc
+FileNotFoundError: https://data.polarishub.io/dataset/polaris/adme-fang-1/table.parquet
+
+[2026-11-21 19:20:28] chunk polaris/adme-fang-solu-1 start=3 n=4 rc=1
+[2026-11-21 19:20:28]   stderr tail: ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 217, in wrapper
+    return sync(self.loop, func, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 460, in _info
+    raise FileNotFoundError(url) from exc
+FileNotFoundError: https://data.polarishub.io/dataset/polaris/adme-fang-1/table.parquet
+
+[2026-11-21 19:20:31] chunk polaris/adme-fang-solu-1 start=4 n=4 rc=1
+[2026-11-21 19:20:31]   stderr tail: ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 217, in wrapper
+    return sync(self.loop, func, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 460, in _info
+    raise FileNotFoundError(url) from exc
+FileNotFoundError: https://data.polarishub.io/dataset/polaris/adme-fang-1/table.parquet
+
+[2026-11-21 19:20:34] chunk polaris/adme-fang-solu-1 start=5 n=4 rc=1
+[2026-11-21 19:20:34]   stderr tail: ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 217, in wrapper
+    return sync(self.loop, func, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 460, in _info
+    raise FileNotFoundError(url) from exc
+FileNotFoundError: https://data.polarishub.io/dataset/polaris/adme-fang-1/table.parquet
+
+[2026-11-21 19:20:37] chunk polaris/adme-fang-solu-1 start=6 n=4 rc=1
+[2026-11-21 19:20:37]   stderr tail: ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 217, in wrapper
+    return sync(self.loop, func, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 460, in _info
+    raise FileNotFoundError(url) from exc
+FileNotFoundError: https://data.polarishub.io/dataset/polaris/adme-fang-1/table.parquet
+
+[2026-11-21 19:20:39] chunk polaris/adme-fang-solu-1 start=7 n=4 rc=1
+[2026-11-21 19:20:39]   stderr tail: ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 217, in wrapper
+    return sync(self.loop, func, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 460, in _info
+    raise FileNotFoundError(url) from exc
+FileNotFoundError: https://data.polarishub.io/dataset/polaris/adme-fang-1/table.parquet
+
+[2026-11-21 19:20:42] chunk polaris/adme-fang-solu-1 start=8 n=4 rc=1
+[2026-11-21 19:20:42]   stderr tail: ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 217, in wrapper
+    return sync(self.loop, func, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 460, in _info
+    raise FileNotFoundError(url) from exc
+FileNotFoundError: https://data.polarishub.io/dataset/polaris/adme-fang-1/table.parquet
+
+[2026-11-21 19:20:45] chunk polaris/adme-fang-solu-1 start=9 n=3 rc=1
+[2026-11-21 19:20:45]   stderr tail: ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 217, in wrapper
+    return sync(self.loop, func, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 460, in _info
+    raise FileNotFoundError(url) from exc
+FileNotFoundError: https://data.polarishub.io/dataset/polaris/adme-fang-1/table.parquet
+
+[2026-11-21 19:20:48] chunk polaris/adme-fang-solu-1 start=10 n=2 rc=1
+[2026-11-21 19:20:48]   stderr tail: ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 217, in wrapper
+    return sync(self.loop, func, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 460, in _info
+    raise FileNotFoundError(url) from exc
+FileNotFoundError: https://data.polarishub.io/dataset/polaris/adme-fang-1/table.parquet
+
+[2026-11-21 19:20:50] chunk polaris/adme-fang-solu-1 start=11 n=1 rc=1
+[2026-11-21 19:20:50]   stderr tail: ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 217, in wrapper
+    return sync(self.loop, func, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 106, in sync
+    raise return_result
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/asyn.py", line 59, in _runner
+    result[0] = await coro
+                ^^^^^^^^^^
+  File "/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/fsspec/implementations/http.py", line 460, in _info
+    raise FileNotFoundError(url) from exc
+FileNotFoundError: https://data.polarishub.io/dataset/polaris/adme-fang-1/table.parquet
+
+[2026-11-21 19:20:50] plan CHEMBL1862_Ki: have=0 todo=12
+[2026-11-21 19:21:34] chunk CHEMBL1862_Ki start=0 n=4 rc=0
+[2026-11-21 19:22:20] chunk CHEMBL1862_Ki start=4 n=4 rc=0
+[2026-11-21 19:23:06] chunk CHEMBL1862_Ki start=8 n=4 rc=0
+[2026-11-21 19:23:06] plan CHEMBL4005_Ki: have=0 todo=12
+[2026-11-21 19:23:56] chunk CHEMBL4005_Ki start=0 n=4 rc=0
+[2026-11-21 19:24:39] chunk CHEMBL4005_Ki start=4 n=4 rc=0
+[2026-11-21 19:25:34] chunk CHEMBL4005_Ki start=8 n=4 rc=0
+[2026-11-21 19:25:34] plan CHEMBL234_Ki: have=0 todo=12
+[2026-11-21 19:28:05] chunk CHEMBL234_Ki start=0 n=4 rc=0
+[2026-11-21 19:30:32] chunk CHEMBL234_Ki start=4 n=4 rc=0
+[2026-11-21 19:32:53] chunk CHEMBL234_Ki start=8 n=4 rc=0

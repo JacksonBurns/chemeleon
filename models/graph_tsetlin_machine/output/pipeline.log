@@ -1,0 +1,11 @@
+[2026-11-21 18:55:35] PIPELINE START
+[2026-11-21 18:55:35] waiting for stress gate
+[2026-11-21 19:13:35] gate complete; crashes: 0 nonzero-rc lines of 42
+[2026-11-21 19:13:35] === 1) vram/throughput probe
+[2026-11-21 19:15:28] probe rc=0
+[2026-11-21 19:15:28] === 2) hpopt2 (96 trials + 8 defaults)
+hpopt2 trial lines: 44
+[2026-11-21 19:32:53] hpopt2 done rc=0
+[2026-11-21 19:32:53] === 3) tuned large params map
+[2026-11-21 19:32:55] params rc=1 : 
+[2026-11-21 19:32:55] === 4) large sweep

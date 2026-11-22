@@ -1,0 +1,54 @@
+=== GATE 1: 2000 clauses x 3360 x 25 epochs, 20 consecutive runs
+g1_1 rc=0 vram_peak_miB=1162 result={"clauses": 2000, "epochs": 25, "depth": 2, "features": "rich", "task": "cls", "seed": 42, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 34.3, "graphs_per_s": 2451.7, "metric": 0.695}
+g1_2 rc=0 vram_peak_miB=1162 result={"clauses": 2000, "epochs": 25, "depth": 2, "features": "rich", "task": "cls", "seed": 43, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 34.3, "graphs_per_s": 2452.3, "metric": 0.455}
+g1_3 rc=0 vram_peak_miB=1162 result={"clauses": 2000, "epochs": 25, "depth": 2, "features": "rich", "task": "cls", "seed": 44, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 34.4, "graphs_per_s": 2441.0, "metric": 0.67}
+g1_4 rc=0 vram_peak_miB=1162 result={"clauses": 2000, "epochs": 25, "depth": 2, "features": "rich", "task": "cls", "seed": 45, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 34.3, "graphs_per_s": 2452.5, "metric": 0.555}
+g1_5 rc=0 vram_peak_miB=1162 result={"clauses": 2000, "epochs": 25, "depth": 2, "features": "rich", "task": "cls", "seed": 46, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 34.3, "graphs_per_s": 2450.4, "metric": 0.69}
+g1_6 rc=0 vram_peak_miB=1162 result={"clauses": 2000, "epochs": 25, "depth": 2, "features": "rich", "task": "cls", "seed": 47, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 34.4, "graphs_per_s": 2442.1, "metric": 0.615}
+g1_7 rc=0 vram_peak_miB=1162 result={"clauses": 2000, "epochs": 25, "depth": 2, "features": "rich", "task": "cls", "seed": 48, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 34.1, "graphs_per_s": 2461.2, "metric": 0.69}
+g1_8 rc=0 vram_peak_miB=1162 result={"clauses": 2000, "epochs": 25, "depth": 2, "features": "rich", "task": "cls", "seed": 49, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 34.1, "graphs_per_s": 2462.3, "metric": 0.67}
+g1_9 rc=0 vram_peak_miB=1162 result={"clauses": 2000, "epochs": 25, "depth": 2, "features": "rich", "task": "cls", "seed": 50, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 34.3, "graphs_per_s": 2447.3, "metric": 0.695}
+g1_10 rc=0 vram_peak_miB=1162 result={"clauses": 2000, "epochs": 25, "depth": 2, "features": "rich", "task": "cls", "seed": 51, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 34.4, "graphs_per_s": 2440.8, "metric": 0.49}
+g1_11 rc=0 vram_peak_miB=1162 result={"clauses": 2000, "epochs": 25, "depth": 2, "features": "rich", "task": "cls", "seed": 52, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 34.5, "graphs_per_s": 2438.1, "metric": 0.6}
+g1_12 rc=0 vram_peak_miB=1162 result={"clauses": 2000, "epochs": 25, "depth": 2, "features": "rich", "task": "cls", "seed": 53, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 34.6, "graphs_per_s": 2429.4, "metric": 0.65}
+g1_13 rc=0 vram_peak_miB=1162 result={"clauses": 2000, "epochs": 25, "depth": 2, "features": "rich", "task": "cls", "seed": 54, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 34.5, "graphs_per_s": 2438.0, "metric": 0.555}
+g1_14 rc=0 vram_peak_miB=1162 result={"clauses": 2000, "epochs": 25, "depth": 2, "features": "rich", "task": "cls", "seed": 55, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 34.7, "graphs_per_s": 2423.5, "metric": 0.51}
+g1_15 rc=0 vram_peak_miB=1162 result={"clauses": 2000, "epochs": 25, "depth": 2, "features": "rich", "task": "cls", "seed": 56, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 34.0, "graphs_per_s": 2467.5, "metric": 0.775}
+g1_16 rc=0 vram_peak_miB=1162 result={"clauses": 2000, "epochs": 25, "depth": 2, "features": "rich", "task": "cls", "seed": 57, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 34.2, "graphs_per_s": 2453.5, "metric": 0.385}
+g1_17 rc=0 vram_peak_miB=1162 result={"clauses": 2000, "epochs": 25, "depth": 2, "features": "rich", "task": "cls", "seed": 58, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 34.5, "graphs_per_s": 2433.9, "metric": 0.64}
+g1_18 rc=0 vram_peak_miB=1162 result={"clauses": 2000, "epochs": 25, "depth": 2, "features": "rich", "task": "cls", "seed": 59, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 34.3, "graphs_per_s": 2448.0, "metric": 0.655}
+g1_19 rc=0 vram_peak_miB=1162 result={"clauses": 2000, "epochs": 25, "depth": 2, "features": "rich", "task": "cls", "seed": 60, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 34.3, "graphs_per_s": 2447.0, "metric": 0.595}
+g1_20 rc=0 vram_peak_miB=1162 result={"clauses": 2000, "epochs": 25, "depth": 2, "features": "rich", "task": "cls", "seed": 61, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 34.5, "graphs_per_s": 2435.0, "metric": 0.65}
+=== GATE 2: 10000 clauses x 3360 x 25 epochs, 5 consecutive runs
+g2_1 rc=0 vram_peak_miB=1162 result={"clauses": 10000, "epochs": 25, "depth": 2, "features": "rich", "task": "cls", "seed": 101, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 50.5, "graphs_per_s": 1663.0, "metric": 0.64}
+g2_2 rc=0 vram_peak_miB=1162 result={"clauses": 10000, "epochs": 25, "depth": 2, "features": "rich", "task": "cls", "seed": 102, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 50.6, "graphs_per_s": 1660.5, "metric": 0.665}
+g2_3 rc=0 vram_peak_miB=1162 result={"clauses": 10000, "epochs": 25, "depth": 2, "features": "rich", "task": "cls", "seed": 103, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 50.7, "graphs_per_s": 1656.5, "metric": 0.44}
+g2_4 rc=0 vram_peak_miB=1162 result={"clauses": 10000, "epochs": 25, "depth": 2, "features": "rich", "task": "cls", "seed": 104, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 50.4, "graphs_per_s": 1666.6, "metric": 0.655}
+g2_5 rc=0 vram_peak_miB=1162 result={"clauses": 10000, "epochs": 25, "depth": 2, "features": "rich", "task": "cls", "seed": 105, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 50.8, "graphs_per_s": 1653.6, "metric": 0.5}
+=== GATE 3: 4000 clauses x 3360 x 25 epochs, 5 consecutive runs
+g3_1 rc=0 vram_peak_miB=1162 result={"clauses": 4000, "epochs": 25, "depth": 2, "features": "rich", "task": "cls", "seed": 201, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 34.2, "graphs_per_s": 2458.2, "metric": 0.715}
+g3_2 rc=0 vram_peak_miB=1162 result={"clauses": 4000, "epochs": 25, "depth": 2, "features": "rich", "task": "cls", "seed": 202, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 34.2, "graphs_per_s": 2457.5, "metric": 0.66}
+g3_3 rc=0 vram_peak_miB=1162 result={"clauses": 4000, "epochs": 25, "depth": 2, "features": "rich", "task": "cls", "seed": 203, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 34.1, "graphs_per_s": 2460.4, "metric": 0.495}
+g3_4 rc=0 vram_peak_miB=1162 result={"clauses": 4000, "epochs": 25, "depth": 2, "features": "rich", "task": "cls", "seed": 204, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 34.2, "graphs_per_s": 2457.2, "metric": 0.5}
+g3_5 rc=0 vram_peak_miB=1162 result={"clauses": 4000, "epochs": 25, "depth": 2, "features": "rich", "task": "cls", "seed": 205, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 34.2, "graphs_per_s": 2453.1, "metric": 0.68}
+=== GATE 4: regression rtm (K=16 banks) 2000 clauses, 5 runs
+g4_1 rc=0 vram_peak_miB=1162 result={"clauses": 2000, "epochs": 25, "depth": 2, "features": "rich", "task": "reg", "seed": 301, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 35.5, "graphs_per_s": 2363.3, "metric": 1.049}
+g4_2 rc=0 vram_peak_miB=1162 result={"clauses": 2000, "epochs": 25, "depth": 2, "features": "rich", "task": "reg", "seed": 302, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 33.1, "graphs_per_s": 2537.1, "metric": 1.0479}
+g4_3 rc=0 vram_peak_miB=1162 result={"clauses": 2000, "epochs": 25, "depth": 2, "features": "rich", "task": "reg", "seed": 303, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 33.1, "graphs_per_s": 2540.3, "metric": 1.04}
+g4_4 rc=0 vram_peak_miB=1162 result={"clauses": 2000, "epochs": 25, "depth": 2, "features": "rich", "task": "reg", "seed": 304, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 33.0, "graphs_per_s": 2546.9, "metric": 1.0537}
+g4_5 rc=0 vram_peak_miB=1162 result={"clauses": 2000, "epochs": 25, "depth": 2, "features": "rich", "task": "reg", "seed": 305, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 33.2, "graphs_per_s": 2530.7, "metric": 1.0505}
+=== GATE 5: depth 3 at 2000 clauses, 5 runs
+g5_1 rc=0 vram_peak_miB=1162 result={"clauses": 2000, "epochs": 25, "depth": 3, "features": "rich", "task": "cls", "seed": 401, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 50.2, "graphs_per_s": 1673.5, "metric": 0.56}
+g5_2 rc=0 vram_peak_miB=1162 result={"clauses": 2000, "epochs": 25, "depth": 3, "features": "rich", "task": "cls", "seed": 402, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 49.7, "graphs_per_s": 1689.5, "metric": 0.41}
+g5_3 rc=0 vram_peak_miB=1162 result={"clauses": 2000, "epochs": 25, "depth": 3, "features": "rich", "task": "cls", "seed": 403, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 50.3, "graphs_per_s": 1670.0, "metric": 0.65}
+g5_4 rc=0 vram_peak_miB=1162 result={"clauses": 2000, "epochs": 25, "depth": 3, "features": "rich", "task": "cls", "seed": 404, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 50.2, "graphs_per_s": 1672.9, "metric": 0.74}
+g5_5 rc=0 vram_peak_miB=1162 result={"clauses": 2000, "epochs": 25, "depth": 3, "features": "rich", "task": "cls", "seed": 405, "n_graphs": 3360, "encode_s": 0.5, "fit_s": 50.2, "graphs_per_s": 1673.5, "metric": 0.69}
+=== GATE 6: compute-sanitizer memcheck on 2000-clause 25-epoch run
+========= ERROR SUMMARY: 0 errors
+g6_sanitizer rc=0
+=== GATE 7: compute-sanitizer on regression 2000-clause run (K=16)
+========= ERROR SUMMARY: 0 errors
+g7_sanitizer rc=0
+GATE DONE
+[watch] analysis chain done
+g8 rc=0 ========= ERROR SUMMARY: 0 errors

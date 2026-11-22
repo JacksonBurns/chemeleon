@@ -1,0 +1,109 @@
+{
+  "benchmark_set": "polaris",
+  "impl": "single",
+  "params": {
+    "clauses": 2000,
+    "T": 200,
+    "s": 1.0,
+    "s_norm": 0.2,
+    "depth": 3,
+    "epochs": 25,
+    "hypervector_size": 256,
+    "hypervector_bits": 2,
+    "one_hot": false,
+    "message_size": 256,
+    "message_bits": 2,
+    "max_included_literals": 8,
+    "reg_mode": "rtm",
+    "n_bins": 10,
+    "n_thresholds": 24,
+    "features": "rich,xtra1",
+    "ensemble": 1
+  },
+  "results": {
+    "polaris/pkis2-kit-wt-cls-v2": {
+      "42": 0.22238499896064895
+    },
+    "polaris/pkis2-ret-wt-cls-v2": {
+      "42": 0.13887764938786773
+    },
+    "tdcommons/ames": {
+      "42": 0.5
+    },
+    "tdcommons/bbb-martins": {
+      "42": 0.4969512195121951
+    },
+    "tdcommons/bioavailability-ma": {
+      "42": 0.5
+    },
+    "tdcommons/cyp2c9-substrate-carbonmangels": {
+      "42": 0.28038932133590416
+    },
+    "tdcommons/cyp2d6-substrate-carbonmangels": {
+      "42": 0.26248025340244
+    },
+    "tdcommons/cyp3a4-substrate-carbonmangels": {
+      "42": 0.5687160940325497
+    },
+    "tdcommons/dili": {
+      "42": 0.3406521739130435
+    },
+    "tdcommons/herg": {
+      "42": 0.4793814432989691
+    },
+    "tdcommons/pgp-broccatelli": {
+      "42": 0.48050519861370306
+    },
+    "polaris/adme-fang-hclint-1": {
+      "42": NaN
+    },
+    "polaris/adme-fang-hppb-1": {
+      "42": 0.12288412613777162
+    },
+    "polaris/adme-fang-perm-1": {
+      "42": 0.4136940352010687
+    },
+    "polaris/adme-fang-rclint-1": {
+      "42": 0.042946856782609295
+    },
+    "polaris/adme-fang-rppb-1": {
+      "42": -0.37773206706433177
+    },
+    "polaris/adme-fang-solu-1": {
+      "42": 0.1274837590514432
+    },
+    "polaris/pkis2-egfr-wt-reg-v2": {
+      "42": 850.1575150533986
+    },
+    "polaris/pkis2-kit-wt-reg-v2": {
+      "42": 1510.0711302544005
+    },
+    "polaris/pkis2-ret-wt-reg-v2": {
+      "42": 1631.3627904084485
+    },
+    "tdcommons/caco2-wang": {
+      "42": 0.5791638235335722
+    },
+    "tdcommons/clearance-hepatocyte-az": {
+      "42": -0.031315298869296807
+    },
+    "tdcommons/clearance-microsome-az": {
+      "42": 0.28792203057209004
+    },
+    "tdcommons/half-life-obach": {
+      "42": 0.05660596658465091
+    },
+    "tdcommons/ld50-zhu": {
+      "42": 0.8281907786361118
+    },
+    "tdcommons/lipophilicity-astrazeneca": {
+      "42": 0.9633584951941484
+    },
+    "tdcommons/ppbr-az": {
+      "42": 9.919912208143856
+    },
+    "tdcommons/vdss-lombardo": {
+      "42": NaN
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "benchmark": "polaris/pkis2-egfr-wt-reg-v2",
+  "seed": 9001,
+  "task": "regression",
+  "mode": "eval",
+  "sweep_tag": "polaris_large_eval",
+  "benchmark_set": "polaris",
+  "params": {
+    "clauses": 2000,
+    "T": 200,
+    "s": 1.0,
+    "s_norm": 0.2,
+    "depth": 3,
+    "epochs": 25,
+    "hypervector_size": 256,
+    "hypervector_bits": 2,
+    "one_hot": false,
+    "message_size": 256,
+    "message_bits": 2,
+    "max_included_literals": 8,
+    "reg_mode": "rtm",
+    "n_bins": 10,
+    "n_thresholds": 24,
+    "features": "rich,xtra1",
+    "ensemble": 1
+  },
+  "metrics": {
+    "r2": -0.03438063461352736,
+    "mean_absolute_error": 20.878017001132896,
+    "explained_var": 0.011712304686565922,
+    "pearsonr": 0.11391973346907938,
+    "mean_squared_error": 833.4713036487946,
+    "spearmanr": -0.06549887032514819,
+    "mae_mean_baseline": null,
+    "wall_s": 9.39,
+    "n_train": 496
+  }
+}

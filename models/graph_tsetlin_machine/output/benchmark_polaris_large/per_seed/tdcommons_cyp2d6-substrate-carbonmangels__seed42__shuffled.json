@@ -1,0 +1,32 @@
+{
+  "benchmark": "tdcommons/cyp2d6-substrate-carbonmangels",
+  "seed": 42,
+  "task": "classification",
+  "mode": "shuffled",
+  "sweep_tag": "polaris_large_shuffled42",
+  "benchmark_set": "polaris",
+  "params": {
+    "clauses": 2000,
+    "T": 200,
+    "s": 2.0,
+    "s_norm": 1.0,
+    "depth": 2,
+    "epochs": 15,
+    "hypervector_size": 256,
+    "hypervector_bits": 2,
+    "one_hot": false,
+    "message_size": 256,
+    "message_bits": 2,
+    "max_included_literals": 8,
+    "reg_mode": "rtm",
+    "n_bins": 10,
+    "n_thresholds": 16,
+    "features": "rich,xtra1,bondx",
+    "ensemble": 1
+  },
+  "metrics": {
+    "pr_auc": 0.26248025340244,
+    "wall_s": 4.98,
+    "n_train": 532
+  }
+}
