@@ -184,6 +184,37 @@ mean-of-train constant on MAE on 11/12 MoleculeACE tasks, but its RMSE
 head carries real signal (Spearman 0.3-0.7 on most tasks) yet is not
 competitive with fingerprint RF on the activity panels.
 
+## Large sweep (2026-11-21, post-IMA-fix: hpopt2 family bests at 2000-8000 clauses)
+
+The IMA fix (`CAPACITY_REPORT.md`: curand state-pool guard, grid clamp, bounded
+`select_clause_node` array, 64-bit offsets) lifted the 1000-clause cap; **hpopt2**
+re-ran the internal-split search at clauses {2000, 4000, 8000, 10000}, T
+{200-2000}, full-union features — 96 trials (`hpopt_best_large.yaml`, ledger
+source `hpopt2`). Family bests: cls `rich,xtra1,bondx` 2000/T200/s2/d2/15ep,
+polaris-reg `rich,xtra1` 2000/d3/T200/24thresh, molace-reg `rich` 8000/d3/T500.
+
+`bash scripts/run_large_sweep.sh` -> `output/benchmark_{polaris,moleculeace}_large/`:
+polaris 28x5 = **140/140** eval cells (54.4 min, max cell 80 s), moleculeace
+30x5 = **150/150** (62.9 min), controls 85 + 150 constant-baseline and 28 + 150
+shuffled — **703 cells, zero crashes, zero failures**, `verify_sweep.py` PASS on
+both sets. Throughput at tuned scale ~2,450 graphs/s (cls) — every cell far
+under the 10-min budget.
+
+**Honest result: the large configs transfer WORSE than the 1000-clause tuned
+sweep on the hidden tests.** Polaris avg rank 14.86/15 (was 14.41), MoleculeACE
+13.93/14 (was 13.87): the hpopt2 gains on the *internal* proxy splits (e.g.
+polaris-reg pearsonr +0.07..+0.19 on adme-fang, pkis2 MSE improved on all 3)
+do not generalize to the classification panel (dili 0.793->0.753, pgp
+0.818->0.677, herg 0.715->0.609, ames 0.679->0.603) — the 2000-clause T=200
+configs overfit the proxy val splits / saturate the small T vote budget on
+imbalanced PR-AUC tasks. Regression MAE is essentially scale-neutral (lipo
+0.947 -> 0.945). MoleculeACE MAE regressed on 30/30 (mean RMSE 1.05 -> 1.10).
+Full tables: `output/compare_{polaris,molace}_large_vs_{tuned,untuned}.md`;
+statistical digest: `analysis/graph_tm_statistical_digest.md`.
+**The leaderboard files (`analysis/*/GraphTM.md`) are regenerated from the
+LARGE sweep as specified; the tuned 1000-clause sweep remains the
+stronger model and its data lives in `output/benchmark_*_tuned/`.**
+
 ## Tuned full sweep (2026-11-21, hpopt per-family bests, canonical 28+30 lists)
 
 `bash scripts/run_tuned_sweep.sh` (hpopt families → `output/tuned_params{,_moleculeace}.yaml`):

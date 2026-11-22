@@ -114,18 +114,23 @@ def mace_sizes() -> dict:
 
 def mace_winner_sets() -> tuple[dict, pd.DataFrame]:
     df = pd.read_csv(AN / "cliffs" / "source_data.csv")
-    # subtask cliff/noncliff RMSE per seed; combine n-weighted like cell 9
+    # subtask cliff/noncliff rows are per-seed (5 rows each, seed-ordered,
+    # no seed column); cliffs.ipynb runs Tukey per benchmark on per-seed
+    # n-weighted (cliff, noncliff) combined RMSE -> 5 replicates per model.
     sizes = mace_sizes()
-    per = df.groupby(["model", "benchmark", "subtask"])["score"].mean().reset_index()
-    rows = []
-    for (m, b), g in per.groupby(["model", "benchmark"]):
-        if sizes:
-            w = np.array([sizes.get("CHEMBL" + b, {}).get(s, 1.0) for s in g["subtask"]], float)
-        else:
-            w = np.ones(len(g))
-        rows.append({"model": m, "benchmark": b,
-                     "rmse": float(np.average(g["score"].values, weights=w))})
-    comb = pd.DataFrame(rows)
+    recs = []
+    for (m, b), g in df.groupby(["model", "benchmark"]):
+        cl = g[g["subtask"] == "cliff"]["score"].values
+        nc = g[g["subtask"] == "noncliff"]["score"].values
+        n = min(len(cl), len(nc))
+        if n == 0:
+            continue
+        sz = sizes.get("CHEMBL" + b, {})
+        wc, wn = float(sz.get("cliff", 1)), float(sz.get("noncliff", 1))
+        for i in range(n):
+            recs.append({"model": m, "benchmark": b,
+                         "rmse": (cl[i] * wc + nc[i] * wn) / (wc + wn)})
+    comb = pd.DataFrame(recs)
     wins = {}
     for b, g in comb.groupby("benchmark"):
         best = g.loc[g["rmse"].idxmin(), "model"]
