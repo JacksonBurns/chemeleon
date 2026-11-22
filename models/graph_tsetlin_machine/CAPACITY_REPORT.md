@@ -192,3 +192,26 @@ moleculeace 3690: fit ≈ graphs x epochs / 2450 graphs/s → see
   2000-graph/132-node documented crasher config is covered by G1's shape.
 - `CUDA_LAUNCH_BLOCKING` sanitizer runs serialize launches (~15x slower);
   G6/G7 use it implicitly via memcheck and complete single full runs.
+
+## 6. Depth 4 / 5 + virtual global node (gnode) gate (2026-11-22, two-stage work)
+
+Two-stage GraphTM needs message passing at depth >= 4 with the `gnode` hub
+preset (one extra node + 2n HUB edges per graph, +1 symbol / +1 edge type).
+The per-fit sizing (message TA-state lists = depth-1, clause_X buffers from
+max node counts, MAX_NODES define per fit) is depth-generic, so the gate is
+empirical:
+
+- 3x `compute-sanitizer --tool memcheck` runs @ 2000 clauses x depth 4 x
+  `rich,gnode` (400 graphs, 2 epochs, cls fit + transform_clauses):
+  **ERROR SUMMARY: 0 errors**, RC=0 each (`output/stress_d4/san_d4_gnode_{1,2,3}.log`);
+- 2x memcheck @ 2000 clauses x depth 5 x `rich,xtra1,gnode` (250 graphs):
+  **0 errors** each (`output/stress_d4/san_d5_gnode_{1,2}.log`);
+- full-scale unsanitized run: 2000 clauses x 3,360 graphs x depth 4 x
+  `rich,gnode` fit (71.7 s, 47 graphs/s) + batched clause-firing extraction
+  (6.0 s, int8 [3360, 2000], mean-fire 0.336), clean exit
+  (`output/stress_d4/run_d4_gnode_full.log`).
+
+Cost note: depth 4 runs ~50x slower than depth 2 at 2000 clauses (the
+per-layer message kernels dominate: 47 graphs/s vs 2,450 graphs/s) because
+the layer loop is serialized per graph. Depth 4 is used only in the
+ablation grid, not as a default.
