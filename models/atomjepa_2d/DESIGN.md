@@ -29,7 +29,34 @@ corpus, benchmark on CheMeleon's canonical suites.
   data/unimol.yaml sets batch 16 lr 2.42e-4 epochs 10; multi-GPU effective
   batch 128).
 
-## Architecture (2D)
+## Architecture (2D) — backbone config (Jackson, 2026-11-22)
+
+- **Featurizer: RIGR** (resonance-invariant graph representation):
+  `featurizers.CuikmolmakerMolGraphFeaturizer(atom_featurizer_mode="RIGR")`
+  in chemprop 2.3.1 — a BATCH featurizer: `feat(list_of_smiles) ->
+  BatchCuikMolGraph` (5 fields incl. `batch`; per-mol calls TypeError).
+  RIGR dims **d_v=52, d_e=2** (V2/simple = 72/14). Rust cuikmolmaker kernel —
+  throughput measured in Subagent A's audit (expected ≫ 2101 mol/s).
+  RIGR + d_h 2048 / depth 6 is an architecture UPGRADE over the published
+  CheMeleon ckpt (simple featurizer, W_i 2048×86) — state this in the
+  FINDINGS comparison.
+- **Encoder**: chemprop `BondMessagePassing(d_v=52, d_e=2, d_h=2048,
+  depth=6, bias=False)` — d_h 2048, depth 6 per Jackson (CheMeleon capacity).
+  Subclassed as PR-shaped module `mpnn_jepa.py` in chemprop source layout;
+  pretraining uses the SAME class the fine-tune path instantiates →
+  state_dict identity into `models.MPNN`.
+- **Aggregation: `MeanAggregation`** over node states [N,2048] → [G,2048]
+  (Jackson: mean, not NormAggregation).
+- **Target encoder**: EMA copy (τ 0.995→1.0 linear, as paper).
+- **Predictor**: depth 3, d_h 1024 (half encoder, paper ratio 128/256),
+  in_proj Linear 2048→1024; graph head pool→MLP(1024,1024,2048); atom head
+  MLP([pooled_ctx, hop-RPE] → 2048).
+- **Featurizer pipeline**: RIGR batch featurizer runs in DataLoader workers
+  over SMILES lists (on-the-fly, no cache). Multi-fragment mols: chemprop's
+  featurizer handles disconnected graphs; we FILTER n_atoms ∈ [2,100] and
+  keep salts (their ego views split cleanly).
+
+### Original draft notes (superseded by the above)
 
 - **Encoder**: chemprop `BondMessagePassing`-compatible D-MPNN. Implement as a
   chemprop `MessagePassing` subclass in chemprop source layout (envisioned PR):
