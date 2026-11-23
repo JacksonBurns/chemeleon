@@ -1,0 +1,69 @@
+# FROZEN per-family Atom-JEPA 2D fine-tune sweep configs (phase C,
+# 2026-11-23). ONE config per task family (cls / reg / molace-reg), taken
+# from the paper's H.1.4 tuned recipe (Table 30) — NOT selected per
+# benchmark post-hoc (graph_tsetlin_machine FINDINGS.md pitfall #4:
+# proxy-selection overfit; freeze one simple config per family).
+#
+# Provenance:
+#   * recipe source: arXiv 2610.08400 Table 30 / H.1.1 / H.1.4 — encoder lr
+#     5e-5, head lr x10, AdamW, cosine+10-epoch linear warmup, frozen-encoder
+#     10 epochs, dropout .1, grad clip 10, weight EMA .99, Huber reg loss
+#     (+ per-task train-fold label standardization), 50-epoch cap;
+#   * early stopping (patience 10, min_delta 0 on val_loss) replaces the
+#     paper's fixed-epoch protocol because CheMeleon's polaris splits expose
+#     no val subset (polaris 0.13 get_train_test_split is train/test only) —
+#     we carve a 10% seeded val from train, so early stopping is leak-free
+#     (task spec §2);
+#   * dev-proxy runs (seed 42, max_epochs 20, checkpoint
+#     output/smoke_b/encoder_step500.pt — the EARLIEST available; the main
+#     session reruns with the full-pretrain checkpoints):
+#     see output/finetune/proxies_step500/ + STATUS.md phase C smoke table;
+#     table (main metric, seed 42, 20-epoch fast pass on the step-500 ckpt):
+#       dili                roc_auc   0.9126  (RF-Morgan 0.8789, CheMeleon 0.9226)
+#       bbb-martins         roc_auc   0.8270  (RF 0.8699 / CheMeleon 0.8691)
+#       herg                roc_auc   0.7318  (RF 0.7957 / CheMeleon 0.8558)
+#       lipo-astrazeneca    MAE       0.5603  (RF-Morgan 0.7160 / CheMeleon 0.4446)
+#       adme-fang-solu-1    pearsonr  0.5357  (RF 0.5285 / CheMeleon 0.6769)
+#       CHEMBL1862_Ki       rmse      1.2251  (RF 0.7878)
+#       CHEMBL4005_Ki       rmse      0.9897  (RF 0.6554)
+#       CHEMBL234_Ki        rmse      0.8391  (RF 0.6699)
+#     cls + polaris-reg are at/above scratch-level quality on a 500-step
+#     encoder; the MACE numbers are undertrained (frozen-encoder 10 + tiny
+#     lr 5e-5 leaves the head few epochs at 20-epoch budget; MACE trains
+#     later) — rerun at encoder_step684000 with max_epochs 50 before the
+#     leaderboard.
+#   * seed validation: 5 repo seeds (42/117/709/1701/9001) applied in the
+#     leaderboard sweep, no per-seed selection.
+#
+# Consumed by scripts/run_finetune_sweep.py --params-yaml
+# (keys = evaluate.py CLI flags, underscores -> --dashes).
+provenance: 'FROZEN 2026-11-23 from paper H.1.4 (Table 30) + dev-proxy fast
+  passes on encoder_step500 (output/finetune/proxies_step500/per_seed,
+  source=finetune_pretrained:proxies_step500 in the ledger). Rerun proxies
+  against encoder_step684000 before the leaderboard sweep.'
+families:
+  __default__:
+    encoder_lr: 5.0e-5
+    head_lr_mult: 10.0
+    weight_decay: 0.0
+    warmup_epochs: 10
+    frozen_encoder_epochs: 10
+    max_epochs: 50
+    patience: 10
+    min_delta: 0.0
+    grad_clip: 10.0
+    dropout: 0.1
+    ema_decay: 0.99
+    hidden_dim: 256
+    n_layers: 1
+    batch_size: 64
+    val_frac: 0.10
+  cls:
+    # BCE loss chosen in train_finetune.build_model (is_cls branch)
+    huber_delta: 1.0
+  reg:
+    huber_delta: 1.0
+  molace-reg:
+    huber_delta: 1.0
+    # MoleculeACE label units are pChEMBL (already log-scaled); per-task
+    # standardization applies on train fold as for polaris reg.

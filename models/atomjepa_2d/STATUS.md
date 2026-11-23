@@ -155,3 +155,109 @@ Knobs: `--p-recipe-b` (0=ego, 1=patch, proxy shoot-out), `--lambda-atom/--lambda
 5. **Predictor param count** 16.8M (width-1024 heads per spec) vs encoder 8.6M — heads sized per DESIGN (2048 output), not the paper's 128-width heads (256-dim backbone); ratio intent (shallow, narrower body) preserved.
 
 Ledger row appended: `output/ledger/runs.jsonl` `source="pretrain_smoke", section="pretrain"` (scripts/ledger_smoke.py).
+
+---
+
+# Phase C — chemprop fine-tune + benchmark driver (COMPLETE)
+
+Date: 2026-11-23 · owner: Hermes (Subagent C) · branch `dev/atomjepa2d`
+
+## What was built
+
+| File | Contents |
+|---|---|
+| `atomjepa_2d/chemprop_ext/mpnn_jepa.py` | `JEPAMP(BondMessagePassing)` — RIGR shape as constructor defaults (`d_v=52, d_e=2, d_h=2048, depth=6, bias=False`; W_i keeps chemprop's default bias=True on W_o — checkpoint carries `W_o.bias`), **state_dict identity** with the phase-B encoder: `encoder_step<N>.pt` loads `strict=True` (verified). Local `MessagePassingRegistry` (chemprop 2.3.1 has none — API gap #1) via the public `ClassRegistry.register()` pattern; `load_encoder()` helper. |
+| `atomjepa_2d/chemprop_ext/losses.py` | `HuberLoss(ChempropMetric)` registered in chemprop's public `LossFunctionRegistry` under `"huber"` (2.3.1 has no Huber, torchmetrics 1.9.0 neither — API gap #2); MSE-parity plumbing from `nn/metrics.py:137`. |
+| `atomjepa_2d/chemprop_ext/ema.py` | `ModelEMA` Lightning callback, decay 0.99 — **chemprop 2.3.1 Trainer has no EMA** (API gap #3): shadow updated per train batch, applied for val/predict, serialized in checkpoints (state_dict round-trip tested). |
+| `atomjepa_2d/chemprop_ext/datamodule.py` | RIGR batch pipeline glue: `LazyMoleculeDatapoint → CuikmolmakerDataset → build_dataloader(collate_cuik_batch)` — **2.3.1 has no `MolGraphDatamodule`** (API gap #4: the brief's class does not exist in 2.3.1; PR should add it). Parseability filter, 10% seeded val carve (polaris 0.13 exposes only train/test — verified via `get_train_test_split`; PR gap #5), per-task `StandardScaler` on the train fold. |
+| `atomjepa_2d/chemprop_ext/finetune_model.py` | `JEPAMPNN(MPNN)`: AdamW (2.3.1's MPNN hardcodes Adam — API gap #6), **two param groups** encoder 5e-5 / head ×10, LambdaLR cosine + 10-epoch linear warmup (step interval, floor 1e-7). `EncoderFreezeCallback`: grad-zeroing freeze for 10 epochs then unfreeze (no freezing support in 2.3.1 — API gap #7). |
+| `train_finetune.py` | Single-cell driver (benchmark, seed, impl, ckpt): strict-load pretrained encoder, RIGR loaders, Huber/BCE heads (hidden 256×1 per repo chemprop_mpnn style), dropout 0.1, grad clip 10, EMA 0.99, max 50 epochs, EarlyStopping(val_loss, patience 10, min_delta 0), best-ckpt reload + EMA apply, preds inverse-standardized (UnscaleTransform) → polaris `benchmark.evaluate(y_pred=)` / `(y_prob>)`, MACE local overall/noncliff/cliff RMSE (mirror of rf_fingerprint:266-294); per-seed JSON + ledger `section="finetune"`; deletes the ~130 MB Lightning ckpt after scoring (`--keep-ckpt` opt-out). |
+| `evaluate.py` | Whole-suite driver: `--impl {scratch,pretrained} --ckpt --benchmarks {polaris,molace,all,subset} --seeds --shuffle-labels --out`; canonical lists mirrored EXACTLY from rf_fingerprint:40-101 (28 polaris + 30 MoleculeACE, byte-parity tested); aggregates `results_<set>_<impl>[_shuffled].json` + `per_seed/`. MACE CSVs fetched from the pinned molML/MoleculeACE commit, cached in `data/moleculeace/` (the whole repo fetches this URL — no local dataset dir exists). |
+| `scripts/run_finetune_sweep.py` | Subprocess-per-cell sweep (adapted from graph_tsetlin_machine): sequential GPU, resumable (per_seed scan), failures.jsonl + last_errors, cls→polaris-reg→molace-reg order, **nvidia-smi headroom gate** (`--max-gpu-used-mib 20480` — shared 24 GB card with the running pretrain), frozen-config `--params-yaml` with family merge (pure `merge_overrides`, tested). |
+| `scripts/verify_sweep.py` | aggregate == per-seed JSON (1e-9), ledger coverage, spot-check → VERIFY PASS/FAIL (both proxy sets PASS). |
+| `scripts/summarize_benchmarks.py` | results.md: mean ± std over seeds, shuffled control, published baselines parsed from `analysis/*_results/*.md` (RF-Morgan/RF-Mordred/CheMeleon/Chemprop). |
+| `atomjepa2d_sweep_config.yaml` | FROZEN one config per family (cls / reg / molace-reg) = paper H.1.4 Table 30 recipe, provenance incl. proxy table + rerun note. |
+| `scripts/finetune_proxy.sh`, `scripts/run_finetune_sweep.sh` | proxy dev protocol (8 benchmarks, seed 42, 20-epoch fast pass, earliest ckpt) and the leaderboard sweep (28×5 + 30×5 eval + shuffled-seed-42 controls + verify + summarize). |
+| `tests/test_finetune.py` | 14 CPU tests: registry lookup, strict state_dict round-trip from `encoder_step500.pt`, RIGR `CuikmolmakerDataset` batch shapes (V[52]/E[2]), 32-mol real-corpus datamodule integration, seeded carve determinism, param-group 1×/10× lr wiring (real tiny fit), EMA math + checkpoint round-trip, freeze-callback grad zeroing (frozen AND unfrozen arms), canonical-list parity vs rf_fingerprint, CLI defaults = frozen recipe, config yaml parse, `merge_overrides` precedence. |
+
+Full suite: `pytest -q tests/` → **67 passed** (53 phase A+B + 14 phase C).
+
+## Proxy smoke results (seed 42, max_epochs 20, ckpt `output/smoke_b/encoder_step500.pt`)
+
+| benchmark | task | val metric (train-fold units) | main metric (test) | wall s |
+|---|---|---|---|---|
+| tdcommons/dili | cls | AUROC 0.792 | roc_auc **0.913** | 42 |
+| tdcommons/bbb-martins | cls | AUROC 0.906 | roc_auc **0.827** | 95 |
+| tdcommons/herg | cls | AUROC 0.651 | roc_auc **0.732** | 52 |
+| tdcommons/lipophilicity-astrazeneca | reg | MAE 0.595 | MAE **0.560** (RF-Morgan 0.716, CheMeleon 0.445) | 168 |
+| polaris/adme-fang-solu-1 | reg | MAE 0.449 | pearsonr **0.536** | 79 |
+| MACE CHEMBL1862_Ki | reg | MAE 0.915 | rmse **1.225** | 47 |
+| MACE CHEMBL4005_Ki | reg | MAE 0.855 | rmse **0.990** | 67 |
+| MACE CHEMBL234_Ki | reg | MAE 0.611 | rmse **0.839** | 183 |
+
+Shuffled-label control (dili, seed 42, 20 ep): val AUROC **0.313** vs eval 0.792 — the
+fit signal is real. Second seed (dili seed 117, frozen 50-epoch config): val 0.875 /
+test **0.922** (88 s) — 2-seed proxy validation PASS on dili.
+
+VRAM: peak **1.32 GB** measured (torch.cuda.max_memory_allocated, lipo fit) —
+far under the ~10 GB cap; runs sequentially with the pretrain job (GPU ~8.9 GB
+shared; sweep driver gates on headroom). Every proxy is ≤ 10 min/cell
+(max 183 s); pkis2-ret-wt (126k mols, ~2k steps/epoch) is the projected long
+pole → keep `--timeout 1800`.
+
+Ledger: 10 finetune rows appended (`source=finetune_pretrained:proxies_step500`,
+`extra.section="finetune"`), verified by scripts/verify_sweep.py (aggregate ==
+per-seed JSON, spot-checks ledger==JSON).
+
+## Launch (main session, when encoder_step684000.pt lands)
+
+```bash
+cd ~/chemeleon-working/models/atomjepa_2d
+CKPT=output/pretrain_joint/encoder_step684000.pt scripts/run_finetune_sweep.sh pretrained
+# rerun proxies at the full ckpt first:
+CKPT=output/pretrain_joint/encoder_step684000.pt OUT=output/finetune/proxies_full \
+  TAG=proxies_full bash scripts/finetune_proxy.sh 42
+```
+
+Sweep command prints per-cell OK/SKIP to `<out>/sweep.log` (fsync'd), resumable.
+
+## Deviations & API gaps (precise, for the final ~/chemprop PR)
+
+1. **`MessagePassingRegistry` does not exist in 2.3.1** — PR adds it to
+   `chemprop/nn/message_passing/proto.py` (+ export in `chemprop/nn/__init__.py`);
+   we keep a local registry with the identical `ClassRegistry.register()` API.
+2. **No Huber in `LossFunctionRegistry`** (and torchmetrics 1.9.0 lacks a
+   regression HuberLoss) — PR: move `chemprop_ext/losses.py::HuberLoss` into
+   `chemprop/nn/metrics.py`.
+3. **No EMA support** (Trainer args, callbacks, MPNN) — PR: promote
+   `chemprop_ext/ema.py::ModelEMA` (documented note in this file).
+4. **No `MolGraphDatamodule`** (brief referenced it; grep-verified absent from
+   2.3.1; the working 2.3.1 path is `CuikmolmakerDataset`+`build_dataloader`)
+   — PR: add a Lightning DataModule over datasets/dataloaders, then
+   `datamodule.py` collapses to it.
+5. **No validation split in polaris 0.13 benchmarks** (`get_train_test_split`
+   is the only API; no `get_train_val_test_split`) — driver carves 10% seeded
+   val from train (task spec); nothing to change in chemprop, framework note.
+6. **`MPNN.configure_optimizers` hardcodes Adam + NoamLike schedule** —
+   overridden in `JEPAMPNN`; PR: expose `optimizer="adamw"` +
+   scheduler knobs as model args.
+7. **No encoder freezing / per-group lr in 2.3.1** — `EncoderFreezeCallback`
+   (grad-zeroing) + two param groups; PR: first-class `freeze_encoder_epochs`
+   + `head_lr_mult` model args.
+8. **`MPNN.__init__` hparams round-trip collides** on `max_lr` when a subclass
+   renames it (load_from_checkpoint passes stored hparams) — we pop the alias;
+   PR: `save_hyperparameters` should store under canonical names.
+9. **networkx via mordred** (phase-B note stands): `chemprop.featurizers →
+   mordred → networkx` import chain is in chemprop, not our code.
+10. L2-SP regularization (paper Table 30 λ=1e-5) NOT implemented — the
+    task-spec H.1.4 mapping omitted it; encoder lr 5e-5 + 10-epoch freeze is
+    the primary drift guard. Recorded as a known simplification.
+
+## Regenerate / test
+
+```bash
+cd ~/chemeleon-working/models/atomjepa_2d
+/home/jackson/miniforge3/envs/chemeleon/bin/python -m pytest -q tests/   # 67 passed
+CKPT=output/smoke_b/encoder_step500.pt bash scripts/finetune_proxy.sh 42  # ~11 min
+```
+
