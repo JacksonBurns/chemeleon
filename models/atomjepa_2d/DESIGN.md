@@ -46,7 +46,7 @@ corpus, benchmark on CheMeleon's canonical suites.
   pretraining uses the SAME class the fine-tune path instantiates →
   state_dict identity into `models.MPNN`.
 - **Aggregation: `MeanAggregation`** over node states [N,2048] → [G,2048]
-  (Jackson: mean, not NormAggregation).
+  (Jackson, 2026-11-22, explicit). No x_d descriptor block.
 - **Target encoder**: EMA copy (τ 0.995→1.0 linear, as paper).
 - **Predictor**: depth 3, d_h 1024 (half encoder, paper ratio 128/256),
   in_proj Linear 2048→1024; graph head pool→MLP(1024,1024,2048); atom head
