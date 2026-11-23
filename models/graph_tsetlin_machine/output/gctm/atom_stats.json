@@ -1,0 +1,474 @@
+{
+ "tdcommons/dili": {
+  "n": 379,
+  "family": "polaris-cls",
+  "task": "classification",
+  "atoms_mean": 23.071240105540898,
+  "atoms_p50": 21.0,
+  "atoms_p90": 36.0,
+  "atoms_p99": 65.87999999999988,
+  "atoms_max": 93,
+  "heavy_mean": 23.065963060686016,
+  "heavy_p90": 36.0,
+  "heavy_max": 93,
+  "bonds_max": 96,
+  "n_z_types": 16,
+  "top_z": [
+   [
+    "C",
+    6306
+   ],
+   [
+    "O",
+    1362
+   ],
+   [
+    "N",
+    822
+   ],
+   [
+    "S",
+    88
+   ],
+   [
+    "Cl",
+    65
+   ],
+   [
+    "F",
+    59
+   ],
+   [
+    "P",
+    11
+   ],
+   [
+    "I",
+    10
+   ],
+   [
+    "Si",
+    6
+   ],
+   [
+    "Br",
+    6
+   ],
+   [
+    "Na",
+    3
+   ],
+   [
+    "Gd",
+    2
+   ]
+  ]
+ },
+ "tdcommons/bbb-martins": {
+  "n": 1624,
+  "family": "polaris-cls",
+  "task": "classification",
+  "atoms_mean": 24.914408866995075,
+  "atoms_p50": 23.0,
+  "atoms_p90": 35.0,
+  "atoms_p99": 61.0,
+  "atoms_max": 123,
+  "heavy_mean": 24.89347290640394,
+  "heavy_p90": 34.0,
+  "heavy_max": 123,
+  "bonds_max": 135,
+  "n_z_types": 13,
+  "top_z": [
+   [
+    "C",
+    30287
+   ],
+   [
+    "O",
+    5189
+   ],
+   [
+    "N",
+    3543
+   ],
+   [
+    "Cl",
+    481
+   ],
+   [
+    "S",
+    476
+   ],
+   [
+    "F",
+    390
+   ],
+   [
+    "H",
+    33
+   ],
+   [
+    "Br",
+    32
+   ],
+   [
+    "Na",
+    16
+   ],
+   [
+    "I",
+    6
+   ],
+   [
+    "P",
+    6
+   ],
+   [
+    "B",
+    1
+   ]
+  ]
+ },
+ "tdcommons/herg": {
+  "n": 523,
+  "family": "polaris-cls",
+  "task": "classification",
+  "atoms_mean": 26.523900573613766,
+  "atoms_p50": 26.0,
+  "atoms_p90": 35.0,
+  "atoms_p99": 53.559999999999945,
+  "atoms_max": 58,
+  "heavy_mean": 26.520076481835563,
+  "heavy_p90": 35.0,
+  "heavy_max": 58,
+  "bonds_max": 64,
+  "n_z_types": 13,
+  "top_z": [
+   [
+    "C",
+    10667
+   ],
+   [
+    "O",
+    1395
+   ],
+   [
+    "N",
+    1354
+   ],
+   [
+    "F",
+    211
+   ],
+   [
+    "Cl",
+    129
+   ],
+   [
+    "S",
+    101
+   ],
+   [
+    "P",
+    4
+   ],
+   [
+    "Br",
+    4
+   ],
+   [
+    "H",
+    2
+   ],
+   [
+    "Na",
+    2
+   ],
+   [
+    "Cu",
+    1
+   ],
+   [
+    "Mn",
+    1
+   ]
+  ]
+ },
+ "tdcommons/lipophilicity-astrazeneca": {
+  "n": 3360,
+  "family": "polaris-reg",
+  "task": "regression",
+  "atoms_mean": 26.882142857142856,
+  "atoms_p50": 27.0,
+  "atoms_p90": 36.0,
+  "atoms_p99": 44.0,
+  "atoms_max": 115,
+  "heavy_mean": 26.88065476190476,
+  "heavy_p90": 36.0,
+  "heavy_max": 115,
+  "bonds_max": 118,
+  "n_z_types": 11,
+  "top_z": [
+   [
+    "C",
+    66522
+   ],
+   [
+    "N",
+    11550
+   ],
+   [
+    "O",
+    8574
+   ],
+   [
+    "F",
+    1387
+   ],
+   [
+    "S",
+    1186
+   ],
+   [
+    "Cl",
+    1014
+   ],
+   [
+    "Br",
+    76
+   ],
+   [
+    "I",
+    7
+   ],
+   [
+    "B",
+    5
+   ],
+   [
+    "P",
+    2
+   ],
+   [
+    "Se",
+    1
+   ]
+  ]
+ },
+ "polaris/adme-fang-solu-1": {
+  "n": 1578,
+  "family": "polaris-reg",
+  "task": "regression",
+  "atoms_mean": 22.82002534854246,
+  "atoms_p50": 22.0,
+  "atoms_p90": 30.0,
+  "atoms_p99": 37.23000000000002,
+  "atoms_max": 49,
+  "heavy_mean": 22.818124207858048,
+  "heavy_p90": 30.0,
+  "heavy_max": 49,
+  "bonds_max": 55,
+  "n_z_types": 10,
+  "top_z": [
+   [
+    "C",
+    26854
+   ],
+   [
+    "N",
+    5356
+   ],
+   [
+    "O",
+    2680
+   ],
+   [
+    "F",
+    477
+   ],
+   [
+    "S",
+    411
+   ],
+   [
+    "Cl",
+    191
+   ],
+   [
+    "Br",
+    33
+   ],
+   [
+    "I",
+    4
+   ],
+   [
+    "H",
+    3
+   ],
+   [
+    "P",
+    1
+   ]
+  ]
+ },
+ "CHEMBL1862_Ki": {
+  "n": 633,
+  "family": "moleculeace-reg",
+  "task": "regression",
+  "atoms_mean": 26.941548183254344,
+  "atoms_p50": 26.0,
+  "atoms_p90": 35.0,
+  "atoms_p99": 43.0,
+  "atoms_max": 94,
+  "heavy_mean": 26.941548183254344,
+  "heavy_p90": 35.0,
+  "heavy_max": 94,
+  "bonds_max": 101,
+  "n_z_types": 8,
+  "top_z": [
+   [
+    "C",
+    12894
+   ],
+   [
+    "N",
+    2490
+   ],
+   [
+    "O",
+    892
+   ],
+   [
+    "F",
+    311
+   ],
+   [
+    "S",
+    219
+   ],
+   [
+    "Cl",
+    208
+   ],
+   [
+    "Br",
+    33
+   ],
+   [
+    "I",
+    7
+   ]
+  ]
+ },
+ "CHEMBL4005_Ki": {
+  "n": 767,
+  "family": "moleculeace-reg",
+  "task": "regression",
+  "atoms_mean": 31.375488917861798,
+  "atoms_p50": 31.0,
+  "atoms_p90": 37.0,
+  "atoms_p99": 41.34000000000003,
+  "atoms_max": 46,
+  "heavy_mean": 31.375488917861798,
+  "heavy_p90": 37.0,
+  "heavy_max": 46,
+  "bonds_max": 52,
+  "n_z_types": 8,
+  "top_z": [
+   [
+    "C",
+    16774
+   ],
+   [
+    "N",
+    4818
+   ],
+   [
+    "O",
+    1590
+   ],
+   [
+    "F",
+    393
+   ],
+   [
+    "S",
+    331
+   ],
+   [
+    "Cl",
+    151
+   ],
+   [
+    "Br",
+    7
+   ],
+   [
+    "P",
+    1
+   ]
+  ]
+ },
+ "CHEMBL234_Ki": {
+  "n": 2924,
+  "family": "moleculeace-reg",
+  "task": "regression",
+  "atoms_mean": 30.035567715458278,
+  "atoms_p50": 30.0,
+  "atoms_p90": 36.0,
+  "atoms_p99": 57.539999999999964,
+  "atoms_max": 84,
+  "heavy_mean": 30.035225718194255,
+  "heavy_p90": 36.0,
+  "heavy_max": 84,
+  "bonds_max": 91,
+  "n_z_types": 11,
+  "top_z": [
+   [
+    "C",
+    69358
+   ],
+   [
+    "N",
+    10040
+   ],
+   [
+    "O",
+    5237
+   ],
+   [
+    "F",
+    1321
+   ],
+   [
+    "Cl",
+    889
+   ],
+   [
+    "S",
+    840
+   ],
+   [
+    "Br",
+    98
+   ],
+   [
+    "I",
+    35
+   ],
+   [
+    "Si",
+    4
+   ],
+   [
+    "P",
+    1
+   ],
+   [
+    "B",
+    1
+   ]
+  ]
+ }
+}

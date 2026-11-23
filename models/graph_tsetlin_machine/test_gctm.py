@@ -262,15 +262,19 @@ def test_shuffle_label_control_plumbing():
     assert shuf.n_clauses == 32                    # constructor plumbed
 
 
-def test_unparseable_rows_padded():
-    """Unparseable test SMILES: keep mask -> neutral 0.5 / mean padding."""
+def test_unparseable_rows_dropped_and_scored_rows_aligned():
+    """Unparseable SMILES drop out of encode(); scores() returns rows
+    aligned to the PARSEABLE inputs (the evaluate.py driver pads the rest
+    via its keep mask)."""
     smi, y = _toy_cls(40, seed=3)
     m = GCTM(task="classification", n_clauses=8, epochs=5, head="readout",
              max_nodes=10, fit_budget_s=1e12, seed=42)
     m.fit(smi[:30], y[:30])
+    X, keep = m.encode(smi[:5] + ["not a molecule!!"])
+    assert keep.tolist() == [True, True, True, True, True, False]
+    assert X.shape[0] == 5
     out = m.scores(smi[:5] + ["not a molecule!!"])
-    assert out.shape == (6,)
-    assert out[-1] == 0.5
+    assert out.shape == (5,)
 
 
 def test_explain_clause_motifs():

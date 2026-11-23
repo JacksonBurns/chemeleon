@@ -64,12 +64,14 @@ ALL_PROXIES = CLS_PROXIES + REG_PROXIES
 
 # 2s frozen-config dev baselines, seeds 42/117 (output/twostage/
 # freeze_table.md); HP = hpopt single-stage family-best val (BASELINE_VAL).
+# solu-1 has NO seed-117 freeze cell (not a frozen polaris-reg proxy) ->
+# None: the digest falls back to the hp single-stage baseline for it.
 TWOSTAGE_BASELINE = {
     "tdcommons/dili": (0.7235, 0.7665),
     "tdcommons/bbb-martins": (0.8386, 0.8746),
     "tdcommons/herg": (0.8235, 0.8225),
     "tdcommons/lipophilicity-astrazeneca": (0.8645, 0.8684),
-    "polaris/adme-fang-solu-1": (0.4609, 0.4545),
+    "polaris/adme-fang-solu-1": (0.4609, None),
     "CHEMBL1862_Ki": (0.8401, 0.8288),
     "CHEMBL4005_Ki": (0.6760, 0.7077),
     "CHEMBL234_Ki": (0.7886, 0.7699),

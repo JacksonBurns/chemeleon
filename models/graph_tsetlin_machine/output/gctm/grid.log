@@ -1,0 +1,415 @@
+[gctm] skip (cached) ('tdcommons/dili', 42, 'eval')
+/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/authlib/integrations/httpx_client/assertion_client.py:5: AuthlibDeprecationWarning: The httpx module is deprecated; please use httpx2 instead.
+  from ._compat import httpx2
+/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/authlib/integrations/httpx_client/assertion_client.py:5: AuthlibDeprecationWarning: The httpx module is deprecated; please use httpx2 instead.
+  from ._compat import httpx2
+/home/jackson/miniforge3/envs/graph-tm/lib/python3.11/site-packages/authlib/integrations/httpx_client/assertion_client.py:5: AuthlibDeprecationWarning: The httpx module is deprecated; please use httpx2 instead.
+  from ._compat import httpx2
+[2026-11-22 18:06:43] INFO     The version of Polaris that was   _artifact.py:96
+                               used to create the artifact (dev)                
+                               is different from the currently                  
+                               installed version of Polaris                     
+                               (0.13.0).                                        
+                      INFO     To verify the checksum, we need   _checksum.py:67
+                               to recompute it. This can be slow                
+                               for large datasets.                              
+[18:06:43]  Success: Fetching dataset                              context.py:53
+                      INFO     The version of Polaris that was   _artifact.py:96
+                               used to create the artifact (dev)                
+                               is different from the currently                  
+                               installed version of Polaris                     
+                               (0.13.0).                                        
+                      WARNING  No checksum to verify against.    _checksum.py:60
+                               Specify either the md5sum                        
+                               parameter or store the checksum                  
+                               in the dataset.md5sum attribute.                 
+            Success: Fetching benchmark                            context.py:53
+
+[2026-11-22 18:06:43] INFO     The version of Polaris that was   _artifact.py:96
+                               used to create the artifact (dev)                
+                               is different from the currently                  
+                               installed version of Polaris                     
+                               (0.13.0).                                        
+[2026-11-22 18:06:44] INFO     To verify the checksum, we need   _checksum.py:67
+                               to recompute it. This can be slow                
+                               for large datasets.                              
+[18:06:44]  Success: Fetching dataset                              context.py:53
+                      INFO     The version of Polaris that was   _artifact.py:96
+                               used to create the artifact (dev)                
+                               is different from the currently                  
+                               installed version of Polaris                     
+                               (0.13.0).                                        
+                      WARNING  No checksum to verify against.    _checksum.py:60
+                               Specify either the md5sum                        
+                               parameter or store the checksum                  
+                               in the dataset.md5sum attribute.                 
+            Success: Fetching benchmark                            context.py:53
+
+[18:06:44] WARNING: not removing hydrogen atom without neighbors
+[18:06:44] WARNING: not removing hydrogen atom without neighbors
+[18:06:44] WARNING: not removing hydrogen atom without neighbors
+[18:06:44] WARNING: not removing hydrogen atom without neighbors
+[18:06:44] WARNING: not removing hydrogen atom without neighbors
+[18:06:44] WARNING: not removing hydrogen atom without neighbors
+[18:06:44] WARNING: not removing hydrogen atom without neighbors
+[18:06:44] WARNING: not removing hydrogen atom without neighbors
+[18:06:44] WARNING: not removing hydrogen atom without neighbors
+[18:06:44] WARNING: not removing hydrogen atom without neighbors
+[18:06:44] WARNING: not removing hydrogen atom without neighbors
+[18:06:44] WARNING: not removing hydrogen atom without neighbors
+[18:06:44] WARNING: not removing hydrogen atom without neighbors
+[18:06:44] WARNING: not removing hydrogen atom without neighbors
+[18:06:44] WARNING: not removing hydrogen atom without neighbors
+[18:06:44] WARNING: not removing hydrogen atom without neighbors
+[18:06:44] WARNING: not removing hydrogen atom without neighbors
+[18:06:44] WARNING: not removing hydrogen atom without neighbors
+[18:06:44] WARNING: not removing hydrogen atom without neighbors
+[18:06:44] WARNING: not removing hydrogen atom without neighbors
+[18:06:44] WARNING: not removing hydrogen atom without neighbors
+[18:06:44] WARNING: not removing hydrogen atom without neighbors
+[18:06:44] WARNING: not removing hydrogen atom without neighbors
+[18:06:44] WARNING: not removing hydrogen atom without neighbors
+[18:06:44] WARNING: not removing hydrogen atom without neighbors
+[18:06:44] WARNING: not removing hydrogen atom without neighbors
+[18:06:44] WARNING: not removing hydrogen atom without neighbors
+[18:06:44] WARNING: not removing hydrogen atom without neighbors
+[18:06:44] WARNING: not removing hydrogen atom without neighbors
+[18:06:44] WARNING: not removing hydrogen atom without neighbors
+[18:06:44] WARNING: not removing hydrogen atom without neighbors
+[18:06:44] WARNING: not removing hydrogen atom without neighbors
+[18:06:44] WARNING: not removing hydrogen atom without neighbors
+[18:06:44] WARNING: not removing hydrogen atom without neighbors
+[18:06:44] WARNING: not removing hydrogen atom without neighbors
+[gctm] grids tdcommons/herg: S=94 cap=58 pruned 0/523 graphs
+[2026-11-22 18:06:45] INFO     The version of Polaris that was   _artifact.py:96
+                               used to create the artifact (dev)                
+                               is different from the currently                  
+                               installed version of Polaris                     
+                               (0.13.0).                                        
+                      INFO     To verify the checksum, we need   _checksum.py:67
+                               to recompute it. This can be slow                
+                               for large datasets.                              
+[18:06:45]  Success: Fetching dataset                              context.py:53
+                      INFO     The version of Polaris that was   _artifact.py:96
+                               used to create the artifact (dev)                
+                               is different from the currently                  
+                               installed version of Polaris                     
+                               (0.13.0).                                        
+                      WARNING  No checksum to verify against.    _checksum.py:60
+                               Specify either the md5sum                        
+                               parameter or store the checksum                  
+                               in the dataset.md5sum attribute.                 
+            Success: Fetching benchmark                            context.py:53
+
+[gctm] grids tdcommons/bbb-martins: S=67 cap=32 pruned 234/1624 graphs
+[gctm] ConvTM fit 1 bank(s) in 411.8s on (418, 94, 94)
+[gctm] ConvTM fit 1 bank(s) in 414.1s on (303, 101, 101)
+[gctm] tdcommons/herg s42 eval: fit 412s total 437s | direct=0.8507 readout_binary=0.8181 readout_counts=0.8227 readout_all=0.8119
+[2026-11-22 18:13:59] INFO     The version of Polaris that was   _artifact.py:96
+                               used to create the artifact (dev)                
+                               is different from the currently                  
+                               installed version of Polaris                     
+                               (0.13.0).                                        
+                      INFO     To verify the checksum, we need   _checksum.py:67
+                               to recompute it. This can be slow                
+                               for large datasets.                              
+[18:13:59]  Success: Fetching dataset                              context.py:53
+                      INFO     The version of Polaris that was   _artifact.py:96
+                               used to create the artifact (dev)                
+                               is different from the currently                  
+                               installed version of Polaris                     
+                               (0.13.0).                                        
+                      WARNING  No checksum to verify against.    _checksum.py:60
+                               Specify either the md5sum                        
+                               parameter or store the checksum                  
+                               in the dataset.md5sum attribute.                 
+            Success: Fetching benchmark                            context.py:53
+
+[gctm] tdcommons/dili s117 eval: fit 414s total 439s | direct=0.7845 readout_binary=0.8385 readout_counts=0.8129 readout_all=0.8351
+[2026-11-22 18:14:01] INFO     The version of Polaris that was   _artifact.py:96
+                               used to create the artifact (dev)                
+                               is different from the currently                  
+                               installed version of Polaris                     
+                               (0.13.0).                                        
+                      INFO     To verify the checksum, we need   _checksum.py:67
+                               to recompute it. This can be slow                
+                               for large datasets.                              
+[18:14:01]  Success: Fetching dataset                              context.py:53
+                      INFO     The version of Polaris that was   _artifact.py:96
+                               used to create the artifact (dev)                
+                               is different from the currently                  
+                               installed version of Polaris                     
+                               (0.13.0).                                        
+                      WARNING  No checksum to verify against.    _checksum.py:60
+                               Specify either the md5sum                        
+                               parameter or store the checksum                  
+                               in the dataset.md5sum attribute.                 
+            Success: Fetching benchmark                            context.py:53
+
+[gctm] grids tdcommons/lipophilicity-astrazeneca: S=70 cap=36 pruned 268/3360 graphs
+[gctm] ConvTM fit 1 bank(s) in 520.4s on (1299, 67, 67)
+[gctm] tdcommons/bbb-martins s42 eval: fit 520s total 551s | direct=0.7863 readout_binary=0.8284 readout_counts=0.7389 readout_all=0.8090
+[2026-11-22 18:15:53] INFO     The version of Polaris that was   _artifact.py:96
+                               used to create the artifact (dev)                
+                               is different from the currently                  
+                               installed version of Polaris                     
+                               (0.13.0).                                        
+                      INFO     To verify the checksum, we need   _checksum.py:67
+                               to recompute it. This can be slow                
+                               for large datasets.                              
+[18:15:53]  Success: Fetching dataset                              context.py:53
+                      INFO     The version of Polaris that was   _artifact.py:96
+                               used to create the artifact (dev)                
+                               is different from the currently                  
+                               installed version of Polaris                     
+                               (0.13.0).                                        
+                      WARNING  No checksum to verify against.    _checksum.py:60
+                               Specify either the md5sum                        
+                               parameter or store the checksum                  
+                               in the dataset.md5sum attribute.                 
+            Success: Fetching benchmark                            context.py:53
+
+[gctm] bank 1/2 tau=0.467 (157s elapsed)
+[gctm] bank 2/2 tau=3.600 (318s elapsed)
+[gctm] ConvTM fit 2 bank(s) in 317.6s on (2688, 70, 70)
+[gctm] tdcommons/lipophilicity-astrazeneca s42 eval: fit 318s total 369s | direct=1.2856 readout_binary=0.8915 readout_counts=0.8814 readout_all=0.8806
+[2026-11-22 18:20:10] INFO     The version of Polaris that was   _artifact.py:96
+                               used to create the artifact (dev)                
+                               is different from the currently                  
+                               installed version of Polaris                     
+                               (0.13.0).                                        
+                      INFO     To verify the checksum, we need   _checksum.py:67
+                               to recompute it. This can be slow                
+                               for large datasets.                              
+[18:20:10]  Success: Fetching dataset                              context.py:53
+                      INFO     The version of Polaris that was   _artifact.py:96
+                               used to create the artifact (dev)                
+                               is different from the currently                  
+                               installed version of Polaris                     
+                               (0.13.0).                                        
+                      WARNING  No checksum to verify against.    _checksum.py:60
+                               Specify either the md5sum                        
+                               parameter or store the checksum                  
+                               in the dataset.md5sum attribute.                 
+            Success: Fetching benchmark                            context.py:53
+
+[gctm] ConvTM fit 1 bank(s) in 415.5s on (418, 94, 94)
+[gctm] tdcommons/herg s117 eval: fit 416s total 439s | direct=0.8219 readout_binary=0.8169 readout_counts=0.8252 readout_all=0.8219
+[2026-11-22 18:21:18] INFO     The version of Polaris that was   _artifact.py:96
+                               used to create the artifact                      
+                               (0.0.0) is different from the                    
+                               currently installed version of                   
+                               Polaris (0.13.0).                                
+                      INFO     To verify the checksum, we need   _checksum.py:67
+                               to recompute it. This can be slow                
+                               for large datasets.                              
+[18:21:18]  Success: Fetching dataset                              context.py:53
+                      INFO     The version of Polaris that was   _artifact.py:96
+                               used to create the artifact                      
+                               (0.0.0) is different from the                    
+                               currently installed version of                   
+                               Polaris (0.13.0).                                
+                      WARNING  No checksum to verify against.    _checksum.py:60
+                               Specify either the md5sum                        
+                               parameter or store the checksum                  
+                               in the dataset.md5sum attribute.                 
+            Success: Fetching benchmark                            context.py:53
+
+[gctm] grids polaris/adme-fang-solu-1: S=65 cap=32 pruned 73/1578 graphs
+[gctm] bank 1/2 tau=0.467 (158s elapsed)
+[gctm] bank 1/3 tau=0.130 (165s elapsed)
+[gctm] ConvTM fit 1 bank(s) in 527.4s on (1299, 67, 67)
+[gctm] tdcommons/bbb-martins s117 eval: fit 527s total 556s | direct=0.7746 readout_binary=0.8229 readout_counts=0.7640 readout_all=0.8112
+[gctm] grids CHEMBL1862_Ki: S=79 cap=48 pruned 2/633 graphs
+[gctm] bank 2/2 tau=3.600 (320s elapsed)
+[gctm] ConvTM fit 2 bank(s) in 319.9s on (2688, 70, 70)
+[gctm] tdcommons/lipophilicity-astrazeneca s117 eval: fit 320s total 368s | direct=1.3769 readout_binary=0.8889 readout_counts=0.8774 readout_all=0.8758
+[gctm] grids CHEMBL4005_Ki: S=77 cap=46 pruned 0/767 graphs
+[gctm] bank 2/3 tau=1.542 (333s elapsed)
+[gctm] bank 1/3 tau=-3.152 (116s elapsed)
+[gctm] bank 1/3 tau=-2.741 (132s elapsed)
+[gctm] bank 2/3 tau=-1.616 (231s elapsed)
+[gctm] bank 3/3 tau=1.775 (499s elapsed)
+[gctm] ConvTM fit 3 bank(s) in 498.8s on (1262, 65, 65)
+[gctm] polaris/adme-fang-solu-1 s42 eval: fit 499s total 547s | direct=0.6069 readout_binary=0.4893 readout_counts=0.5332 readout_all=0.5689
+[2026-11-22 18:30:25] INFO     The version of Polaris that was   _artifact.py:96
+                               used to create the artifact                      
+                               (0.0.0) is different from the                    
+                               currently installed version of                   
+                               Polaris (0.13.0).                                
+                      INFO     To verify the checksum, we need   _checksum.py:67
+                               to recompute it. This can be slow                
+                               for large datasets.                              
+[18:30:25]  Success: Fetching dataset                              context.py:53
+                      INFO     The version of Polaris that was   _artifact.py:96
+                               used to create the artifact                      
+                               (0.0.0) is different from the                    
+                               currently installed version of                   
+                               Polaris (0.13.0).                                
+                      WARNING  No checksum to verify against.    _checksum.py:60
+                               Specify either the md5sum                        
+                               parameter or store the checksum                  
+                               in the dataset.md5sum attribute.                 
+            Success: Fetching benchmark                            context.py:53
+
+[gctm] bank 2/3 tau=-1.255 (262s elapsed)
+[gctm] bank 3/3 tau=0.523 (345s elapsed)
+[gctm] ConvTM fit 3 bank(s) in 345.1s on (506, 79, 79)
+[gctm] CHEMBL1862_Ki s42 eval: fit 345s total 377s | direct=1.1687 readout_binary=0.8573 readout_counts=1.0507 readout_all=0.9421
+[gctm] bank 3/3 tau=0.095 (393s elapsed)
+[gctm] ConvTM fit 3 bank(s) in 393.4s on (613, 77, 77)
+[gctm] bank 1/3 tau=0.130 (165s elapsed)
+[gctm] bank 1/3 tau=-3.152 (115s elapsed)
+[gctm] CHEMBL4005_Ki s42 eval: fit 393s total 430s | direct=1.0126 readout_binary=0.6996 readout_counts=0.8208 readout_all=0.8148
+[gctm] bank 2/3 tau=-1.616 (228s elapsed)
+[gctm] bank 1/3 tau=-2.741 (131s elapsed)
+[gctm] bank 2/3 tau=1.542 (333s elapsed)
+[gctm] bank 3/3 tau=0.523 (342s elapsed)
+[gctm] ConvTM fit 3 bank(s) in 342.1s on (506, 79, 79)
+[gctm] CHEMBL1862_Ki s117 eval: fit 342s total 373s | direct=1.1882 readout_binary=0.7653 readout_counts=0.8498 readout_all=0.8677
+[gctm] grids CHEMBL234_Ki: S=70 cap=36 pruned 291/2924 graphs
+[gctm] bank 2/3 tau=-1.255 (262s elapsed)
+[gctm] bank 3/3 tau=1.775 (499s elapsed)
+[gctm] ConvTM fit 3 bank(s) in 498.6s on (1262, 65, 65)
+[gctm] polaris/adme-fang-solu-1 s117 eval: fit 499s total 545s | direct=0.6038 readout_binary=0.4846 readout_counts=0.5034 readout_all=0.5425
+[2026-11-22 18:39:30] INFO     The version of Polaris that was   _artifact.py:96
+                               used to create the artifact (dev)                
+                               is different from the currently                  
+                               installed version of Polaris                     
+                               (0.13.0).                                        
+                      INFO     To verify the checksum, we need   _checksum.py:67
+                               to recompute it. This can be slow                
+                               for large datasets.                              
+[18:39:30]  Success: Fetching dataset                              context.py:53
+                      INFO     The version of Polaris that was   _artifact.py:96
+                               used to create the artifact (dev)                
+                               is different from the currently                  
+                               installed version of Polaris                     
+                               (0.13.0).                                        
+                      WARNING  No checksum to verify against.    _checksum.py:60
+                               Specify either the md5sum                        
+                               parameter or store the checksum                  
+                               in the dataset.md5sum attribute.                 
+            Success: Fetching benchmark                            context.py:53
+
+[gctm] bank 1/2 tau=-3.209 (136s elapsed)
+[gctm] bank 3/3 tau=0.095 (394s elapsed)
+[gctm] ConvTM fit 3 bank(s) in 394.0s on (613, 77, 77)
+[gctm] CHEMBL4005_Ki s117 eval: fit 394s total 430s | direct=1.0153 readout_binary=0.7562 readout_counts=0.8850 readout_all=0.8139
+[2026-11-22 18:40:37] INFO     The version of Polaris that was   _artifact.py:96
+                               used to create the artifact (dev)                
+                               is different from the currently                  
+                               installed version of Polaris                     
+                               (0.13.0).                                        
+                      INFO     To verify the checksum, we need   _checksum.py:67
+                               to recompute it. This can be slow                
+                               for large datasets.                              
+[18:40:37]  Success: Fetching dataset                              context.py:53
+                      INFO     The version of Polaris that was   _artifact.py:96
+                               used to create the artifact (dev)                
+                               is different from the currently                  
+                               installed version of Polaris                     
+                               (0.13.0).                                        
+                      WARNING  No checksum to verify against.    _checksum.py:60
+                               Specify either the md5sum                        
+                               parameter or store the checksum                  
+                               in the dataset.md5sum attribute.                 
+            Success: Fetching benchmark                            context.py:53
+
+[gctm] bank 2/2 tau=-0.110 (274s elapsed)
+[gctm] ConvTM fit 2 bank(s) in 273.7s on (2339, 70, 70)
+[gctm] CHEMBL234_Ki s42 eval: fit 274s total 317s | direct=1.1256 readout_binary=0.8054 readout_counts=0.8288 readout_all=0.8138
+[gctm] bank 1/2 tau=-3.209 (134s elapsed)
+[gctm] ConvTM fit 1 bank(s) in 416.0s on (303, 101, 101)
+[gctm] tdcommons/dili s42 shuffled_stage2: fit 416s total 439s | readout_binary=0.4837 readout_counts=0.6036 readout_all=0.5807
+[2026-11-22 18:46:49] INFO     The version of Polaris that was   _artifact.py:96
+                               used to create the artifact (dev)                
+                               is different from the currently                  
+                               installed version of Polaris                     
+                               (0.13.0).                                        
+                      INFO     To verify the checksum, we need   _checksum.py:67
+                               to recompute it. This can be slow                
+                               for large datasets.                              
+[18:46:49]  Success: Fetching dataset                              context.py:53
+                      INFO     The version of Polaris that was   _artifact.py:96
+                               used to create the artifact (dev)                
+                               is different from the currently                  
+                               installed version of Polaris                     
+                               (0.13.0).                                        
+                      WARNING  No checksum to verify against.    _checksum.py:60
+                               Specify either the md5sum                        
+                               parameter or store the checksum                  
+                               in the dataset.md5sum attribute.                 
+            Success: Fetching benchmark                            context.py:53
+
+[gctm] bank 2/2 tau=-0.110 (272s elapsed)
+[gctm] ConvTM fit 2 bank(s) in 271.7s on (2339, 70, 70)
+[gctm] ConvTM fit 1 bank(s) in 415.4s on (418, 94, 94)
+[gctm] tdcommons/herg s42 shuffled_stage2: fit 415s total 439s | readout_binary=0.4097 readout_counts=0.3780 readout_all=0.4254
+[2026-11-22 18:47:56] INFO     The version of Polaris that was   _artifact.py:96
+                               used to create the artifact (dev)                
+                               is different from the currently                  
+                               installed version of Polaris                     
+                               (0.13.0).                                        
+                      INFO     To verify the checksum, we need   _checksum.py:67
+                               to recompute it. This can be slow                
+                               for large datasets.                              
+[18:47:56]  Success: Fetching dataset                              context.py:53
+                      INFO     The version of Polaris that was   _artifact.py:96
+                               used to create the artifact (dev)                
+                               is different from the currently                  
+                               installed version of Polaris                     
+                               (0.13.0).                                        
+                      WARNING  No checksum to verify against.    _checksum.py:60
+                               Specify either the md5sum                        
+                               parameter or store the checksum                  
+                               in the dataset.md5sum attribute.                 
+            Success: Fetching benchmark                            context.py:53
+
+[gctm] CHEMBL234_Ki s117 eval: fit 272s total 312s | direct=1.1135 readout_binary=0.8159 readout_counts=0.8361 readout_all=0.8217
+[2026-11-22 18:48:09] INFO     The version of Polaris that was   _artifact.py:96
+                               used to create the artifact                      
+                               (0.0.0) is different from the                    
+                               currently installed version of                   
+                               Polaris (0.13.0).                                
+                      INFO     To verify the checksum, we need   _checksum.py:67
+                               to recompute it. This can be slow                
+                               for large datasets.                              
+[18:48:09]  Success: Fetching dataset                              context.py:53
+                      INFO     The version of Polaris that was   _artifact.py:96
+                               used to create the artifact                      
+                               (0.0.0) is different from the                    
+                               currently installed version of                   
+                               Polaris (0.13.0).                                
+                      WARNING  No checksum to verify against.    _checksum.py:60
+                               Specify either the md5sum                        
+                               parameter or store the checksum                  
+                               in the dataset.md5sum attribute.                 
+            Success: Fetching benchmark                            context.py:53
+
+[gctm] bank 1/2 tau=0.467 (162s elapsed)
+[gctm] bank 1/3 tau=0.130 (163s elapsed)
+[gctm] bank 2/2 tau=3.600 (321s elapsed)
+[gctm] ConvTM fit 2 bank(s) in 320.9s on (2688, 70, 70)
+[gctm] bank 2/3 tau=1.542 (329s elapsed)
+[gctm] tdcommons/lipophilicity-astrazeneca s42 shuffled: fit 321s total 371s | direct=1.2775 readout_binary=0.9611 readout_counts=0.9623 readout_all=0.9672
+[gctm] ConvTM fit 1 bank(s) in 531.2s on (1299, 67, 67)
+[gctm] tdcommons/bbb-martins s42 shuffled_stage2: fit 531s total 560s | readout_binary=0.5592 readout_counts=0.5072 readout_all=0.5432
+[gctm] bank 1/3 tau=-2.741 (131s elapsed)
+[gctm] bank 3/3 tau=1.775 (494s elapsed)
+[gctm] ConvTM fit 3 bank(s) in 494.4s on (1262, 65, 65)
+[gctm] polaris/adme-fang-solu-1 s42 shuffled: fit 494s total 541s | direct=0.6450 readout_binary=0.5370 readout_counts=0.5529 readout_all=0.5929
+[gctm] bank 2/3 tau=-1.255 (263s elapsed)
+[gctm] bank 1/3 tau=-3.152 (115s elapsed)
+[gctm] bank 3/3 tau=0.095 (394s elapsed)
+[gctm] ConvTM fit 3 bank(s) in 394.4s on (613, 77, 77)
+[gctm] bank 2/3 tau=-1.616 (235s elapsed)
+[gctm] CHEMBL4005_Ki s42 shuffled: fit 394s total 430s | direct=1.2384 readout_binary=0.9247 readout_counts=0.9023 readout_all=0.9936
+[gctm] bank 3/3 tau=0.523 (351s elapsed)
+[gctm] ConvTM fit 3 bank(s) in 350.7s on (506, 79, 79)
+[gctm] CHEMBL1862_Ki s42 shuffled: fit 351s total 382s | direct=1.7016 readout_binary=1.4223 readout_counts=1.4882 readout_all=1.5715
+[gctm] bank 1/2 tau=-3.209 (138s elapsed)
+[gctm] bank 2/2 tau=-0.110 (277s elapsed)
+[gctm] ConvTM fit 2 bank(s) in 276.8s on (2339, 70, 70)
+[gctm] CHEMBL234_Ki s42 shuffled: fit 277s total 317s | direct=1.4371 readout_binary=0.9320 readout_counts=0.9366 readout_all=0.9325
+GRID RC=0

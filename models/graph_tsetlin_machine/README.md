@@ -433,3 +433,50 @@ bottleneck). Classification is now competitive with the bottom of the scaled
 panel (bbb 0.863 ~= RF-Morgan 0.867) while continuous/pkis2 regression stays
 far from RF-Morgan. Cell budget: mean 18 s (max 69 s) — trivially inside the
 10-min cap.
+
+## Graph Convolutional Tsetlin Machine (GCTM) — validation verdict (2026-11-22, NEGATIVE RESULT)
+
+`gctm.py` implements the graph->2D-grid ConvolutionalTM (arXiv:2308.06368 /
+2306.12171): adjacency block + thermometer node-feature rows + bond-type
+rows, DONT_CARE=2 pad, canonical-SMILES node order with a deterministic
+largest-CC/heaviest-atom cap; CPU `MultiClassConvolutionalTsetlinMachine2D`
+(2x2 filter), heads = `direct` (ConvTM class-vote margin; reg = quantile
+hinge-bank margins, isotonic-calibrated) and `readout` (frozen clause-firing
++ counts thermometer -> logistic/ridge). Full grid table:
+`output/gctm/table.md`; timing: `output/gctm/timing_table.md`; clause
+motifs: `output/gctm/explain_tdcommons_dili_s42.md`; runner:
+`scripts/gctm_validate.py` (hpopt 80/20 protocol, seeds 42+117, per-proxy
+CPU budget <= ~9 min/fit).
+
+Dev-proxy results vs the FROZEN two-stage baselines (best GCTM variant per
+proxy/seed):
+
+| proxy | 2s base s42/s117 | GCTM best s42 | GCTM best s117 | verdict |
+|---|---|---|---|---|
+| dili (AUC) | 0.7235 / 0.7665 | **0.8448** counts | **0.8385** binary | WIN both |
+| bbb-martins (AUC) | 0.8386 / 0.8746 | 0.8284 binary | 0.8229 binary | loss both (cap W=32 prunes 14%) |
+| herg (AUC) | 0.8235 / 0.8225 | **0.8507** direct | **0.8252** counts | WIN both |
+| lipo (MAE) | 0.8645 / 0.8684 | 0.8806 all | 0.8758 all | loss both |
+| solu-1 (MAE) | 0.4609 / hp 0.3989 | 0.4893 binary | 0.4846 binary | loss both |
+| CHEMBL1862 (MAE) | 0.8401 / 0.8288 | 0.8573 binary | **0.7653** binary | split (win s117) |
+| CHEMBL4005 (MAE) | 0.6760 / 0.7077 | 0.6996 binary | 0.7562 binary | loss both |
+| CHEMBL234 (MAE) | 0.7886 / 0.7699 | 0.8054 binary | 0.8159 binary | loss both |
+
+**Decision gate: FAIL — 2/8 wins at seed 42, 3/8 at seed 117 (need >=4/8 at
+both). All 8 shuffled-label/stage2 controls PASS (the readout reads real
+label structure), so the negative result is not a plumbing artefact. No
+hidden-test pilots run (task rule: loses >=5/8 -> report, do not sweep).**
+
+Honest reading: the grid/ConvTM path is genuinely competitive on the small
+CLASSIFICATION proxies — dili (+0.12/+0.07 AUC over 2s, its best dev numbers
+in this repo) and herg (+0.027/+0.003) — where shift-invariant local motifs
+over the adjacency block are the right inductive bias and the CPU cost is
+small (n<=523). It loses the regression family: the ridge readout over the
+ConvTM firing (0.88 lipo, 0.81 234, 0.70-0.76 4005/1862) is dominated by the
+GPU GraphTM stage-1 representation at the same dev budgets, and the grids
+cap the atom count (lipo W=36 prunes 8%) exactly where molecular size carries
+the lipophilicity/solubility signal. Interpretability is preserved: top
+clauses read as adjacency motifs ("bond motif (+1,+0) AND adjacency diagonal
+(+1,+1) AND NOT anchor row>..." = 1,2-disubstituted edge patterns) with
+grid-localisation literals. `--impl gctm` is wired into evaluate.py for
+reproducibility. Tests: 13 new (86 total green).

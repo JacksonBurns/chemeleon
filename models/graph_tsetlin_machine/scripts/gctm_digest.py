@@ -64,7 +64,11 @@ def main() -> int:
             vals = {}
             for v in VARIANTS:
                 vals[v] = ev.get(v, (None,))[0]
-            base2s = TWOSTAGE_BASELINE[proxy][0 if seed == 42 else 1]
+            b2s = TWOSTAGE_BASELINE.get(proxy)
+            base2s = (b2s[0] if seed == 42 else b2s[1]) if b2s else None
+            hp = next((r.get("hp_base") for r in rows
+                       if r["proxy"] == proxy and r["seed"] == seed), None)
+            comp = base2s if base2s is not None else hp
             best_v = None
             for v in VARIANTS:
                 if vals[v] is None:
@@ -72,8 +76,8 @@ def main() -> int:
                 if best_v is None or better(vals[v], vals[best_v]):
                     best_v = v
             verdict = "-"
-            if best_v is not None:
-                w = better(vals[best_v], base2s)
+            if best_v is not None and comp is not None:
+                w = better(vals[best_v], comp)
                 verdict = f"**WIN** ({best_v})" if w else f"loss ({best_v})"
                 if w:
                     wins[seed] += 1
@@ -84,9 +88,8 @@ def main() -> int:
                 if v == best_v and x is not None:
                     s = f"**{s}**"
                 row.append(f"| {s} ")
-            hp = next((r.get("hp_base") for r in rows
-                       if r["proxy"] == proxy and r["seed"] == seed), None)
-            row.append(f"| {base2s:.4f} | {hp if hp else '-'} | {verdict} |")
+            bstr = f"{base2s:.4f}" if base2s is not None else "-"
+            row.append(f"| {bstr} | {hp if hp else '-'} | {verdict} |")
             out.append("".join(row))
             g = [r for r in rows if r["proxy"] == proxy and r["seed"] == seed
                  and r.get("grid_S")]
@@ -96,7 +99,8 @@ def main() -> int:
             "shuffled" if task == "regression" else "shuffled_stage2", {})
         if sh:
             ev = by[(proxy, 42)]["eval"]
-            m = metric.replace("val_", "")
+            ctrl_name = ("shuffled-label" if task == "regression"
+                         else "shuffled-stage2")
             worst = None
             for v in VARIANTS:
                 if v in sh and v in ev:
@@ -106,11 +110,16 @@ def main() -> int:
             p = better(e_val, s_val) if s_val is not None else False
             ctrl[proxy] = (worst, e_val, s_val, p)
             out.append("")
-            out.append(f"- shuffled-label control (seed 42, variant "
+            out.append(f"- {ctrl_name} control (seed 42, variant "
                        f"`{worst}`): eval {e_val:.4f} vs control {s_val:.4f} "
                        f"-> **{'PASS' if p else 'FAIL'}**")
         out.append("")
     out.append("## Decision gate")
+    out.append("")
+    out.append("Controls: reg proxies = full shuffled-LABEL pipeline (train "
+               "labels permuted before the ConvTM fit); cls proxies = "
+               "shuffled-STAGE2 (readout sees permuted labels, ConvTM "
+               "real). PASS = eval beats control on the same variant.")
     out.append("")
     out.append(f"Proxy wins vs the frozen 2s config: seed42 {wins[42]}/8, "
                f"seed117 {wins[117]}/8 (need >=4/8 at both, controls PASS).")
