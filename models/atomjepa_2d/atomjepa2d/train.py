@@ -167,6 +167,13 @@ def train(args) -> None:
     scaler = torch.amp.GradScaler(
         device, enabled=(device.startswith("cuda") and args.dtype == "fp16"))
 
+    shuffle_gen = None
+    if args.shuffle_targets:
+        shuffle_gen = (torch.Generator(device=device).manual_seed(args.seed + 1234)
+                       if device.startswith("cuda") else None)
+        log(f"SHUFFLED-TARGET control arm: EMA target atom features globally "
+          f"permuted per step (seed+1234 generator); signal destroyed, stats preserved")
+
     start_step = 0
     n_skipped = 0
     n_samples = 0
@@ -231,7 +238,9 @@ def train(args) -> None:
         with torch.amp.autocast(device, dtype=amp_dtype, enabled=amp_on):
             loss, parts = model(batch, lambda_atom=args.lambda_atom,
                                 lambda_sub=args.lambda_sub,
-                                use_atom=use_atom, use_sub=use_sub)
+                                use_atom=use_atom, use_sub=use_sub,
+                                shuffle_targets=args.shuffle_targets,
+                                generator=shuffle_gen)
 
         opt.zero_grad(set_to_none=True)
         scaler.scale(loss).backward()
@@ -316,6 +325,10 @@ def main() -> None:
                     help="fraction of samples using recipe B patches (proxy shoot-out)")
     ap.add_argument("--lambda-atom", type=float, default=1.0)
     ap.add_argument("--lambda-sub", type=float, default=1.0)
+    ap.add_argument("--shuffle-targets", action="store_true",
+                    help="rigor control: globally permute EMA target atom "
+                         "features each step (destroys signal, preserves "
+                         "feature statistics)")
     ap.add_argument("--ckpt-every", type=int, default=100_000)
     ap.add_argument("--metric-every", type=int, default=METRIC_EVERY)
     ap.add_argument("--resume", action="store_true")

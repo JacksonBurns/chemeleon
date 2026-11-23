@@ -74,6 +74,20 @@ def _mlp(d_in: int, d_hidden: int, d_out: int) -> nn.Sequential:
                          nn.Linear(d_hidden, d_out))
 
 
+def _permute_atom_features(H: Tensor, generator=None) -> Tensor:
+    """Global atom-feature permutation for the shuffled-label control arm.
+
+    Rows of H ([N, C] EMA target node features) are shuffled in place: the
+    target-atom index vectors (tgt_idx / gtgt) are left UNCHANGED, so each
+    (context -> target) pair points at a uniformly random atom of the batch
+    and every graph's target multiset is drawn across the whole corpus
+    batch. Row multiset is preserved, so per-dim feature statistics and loss
+    scale are identical to the real arm — only the signal is destroyed.
+    If downstream gains survive this arm, they are inflation, not signal."""
+    perm = torch.randperm(H.shape[0], device=H.device, generator=generator)
+    return H[perm]
+
+
 def pool_mean(H: Tensor, batch: Tensor, n_graphs: int) -> Tensor:
     """Mean of node features per graph (chemprop MeanAggregation semantics:
     empty graphs -> zero vector). Pure index_add_, no torch_scatter."""
@@ -198,12 +212,20 @@ class JEPA2D(nn.Module):
         return L_sub, L_atom, sub_tgt, g_pred, sub_tgt
 
     def forward(self, batch, lambda_atom: float = 1.0, lambda_sub: float = 1.0,
-                use_atom: bool = True, use_sub: bool = True):
+                use_atom: bool = True, use_sub: bool = True,
+                shuffle_targets: bool = False, generator=None):
         """Full symmetric step. `batch` is the collate dict (tensors on device).
 
         Loss = lambda_sub * 0.5*(L_sub_ab + L_sub_ba)
              + lambda_atom * 0.5*(L_atom_ab + L_atom_ba)   (paper eq. 5 MSE,
         symmetric directions: both partitions act as context once per step).
+
+        shuffle_targets: rigor control (Jackson rule). The EMA target-atom
+        features are globally permuted (batch ids reassigned) BEFORE pooling,
+        so every (context -> target) pair is a random molecule. Feature
+        statistics (norms, per-dim variance) are preserved exactly — the loss
+        scale stays identical — while the signal is destroyed. If downstream
+        gains survive this arm, they are inflation, not signal.
 
         Returns (loss, parts dict with detached loss terms + target reps for
         the collapse metrics).
@@ -215,6 +237,9 @@ class JEPA2D(nn.Module):
 
         with torch.no_grad():
             h_full = self.encode_target_full(full)
+
+        if shuffle_targets:
+            h_full = _permute_atom_features(h_full, generator)
 
         s_a = self.encode_context(ctx_a)
         s_b = self.encode_context(ctx_b)
