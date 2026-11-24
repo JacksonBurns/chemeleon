@@ -261,3 +261,81 @@ cd ~/chemeleon-working/models/atomjepa_2d
 CKPT=output/smoke_b/encoder_step500.pt bash scripts/finetune_proxy.sh 42  # ~11 min
 ```
 
+---
+
+# Phase D — checkpoint-axis proxy validation (COMPLETE)
+
+Date: 2026-11-24 · owner: Hermes (Subagent D) · branch `dev/atomjepa2d`
+
+**Question:** the pretraining train loss bottomed at 8.05e-4 @ step 144,800 and
+rose to 5.41e-3 by 684k (verified from `output/pretrain_joint/metrics.jsonl`) —
+suspected corpus-level overfitting. Does downstream transfer peak at an EARLY
+checkpoint, and which `encoder_step<N>.pt` should the full 58-benchmark sweep
+freeze to?
+
+## Grid
+
+`scripts/ckpt_axis_proxy.sh` wraps `scripts/run_finetune_sweep.py` (sequential
+single-GPU subprocess-per-cell, resumable, frozen-config merge) over
+**5 proxies × 7 checkpoints × seed 42, max_epochs 20** = 35 cells:
+
+* proxies: tdcommons/dili, tdcommons/bbb-martins, tdcommons/herg (cls);
+  tdcommons/lipophilicity-astrazeneca, polaris/adme-fang-solu-1 (reg);
+* ckpts: `output/pretrain_joint/encoder_step{100k..684k}.pt` (all 7);
+* one out-dir per ckpt (`output/finetune/ckpt_axis_<step>/` — the per-seed
+  filename carries no ckpt), sweep_tag `ckpt_axis_<step>` → ledger source
+  `finetune_pretrained:ckpt_axis_<step>` (`section="finetune"`, `extra.ckpt`
+  = exact file), 35 ledger rows appended, all cross-verified against the
+  per-cell JSONs;
+* pass 2 retries any pass-1 failures via resume — **0 crashes** (35/35 cells
+  on the first pass; zero entries in any `failures.jsonl`);
+* metric convention = the phase C smoke table's **val metric** (internal
+  comparison): cls `val_auroc` (higher better), reg `val_mae` on the seeded
+  10% train-fold carve, raw units (lower better). Test main metrics reported
+  for reference in the summary.
+* wall: ~35 min fit time + ~10 min overhead, well under the 3 h budget; GPU
+  verified idle (1.1 GB desktop) at start; no pretraining launched.
+
+## Result (from `output/finetune/ckpt_axis_summary.{md,json}`)
+
+val-pivot bests per proxy: dili **200k** (0.8366), bbb-martins **684k**
+(0.9486), herg **400k** (0.8507), lipo-astrazeneca **100k** (0.4589 MAE),
+adme-fang-solu-1 **684k** (0.3860 MAE). Mean rank over the 5 proxies
+(rank 1 = best): **684k 2.00** > 600k 3.60 > 300k 3.80 > 100k 4.40 = 400k
+4.40 > 500k 4.60 > 200k 5.20; z-quality confirms 684k best (+0.90, 600k
++0.28).
+
+**Verdict: the overfitting hypothesis is NOT supported.** 0/5 proxies show
+degradation with pretraining length (all Spearman ρ > 0, quality-signed:
+dili +0.14, bbb +0.21, herg +0.29, lipo +0.14, solu +0.93); the late window
+(600k/684k) beats the early window (100k/200k) 2.80 vs 4.80 mean rank. Per-
+proxy bests are spread across the axis (100k/200k/400k/684k) — the step axis
+is flat within seed-42 noise (per-proxy val spread 0.019–0.064 ≫ ckpt
+gaps). The rising pretraining loss does not transfer into worse downstream
+models.
+
+**Recommendation: freeze `encoder_step684000.pt` for the full 58-benchmark
+sweep** — best mean rank (2.00) and z-quality, matches the paper's
+1.364M-sample budget, and there is no transfer evidence for an early
+checkpoint. 600k is the runner-up (3.60).
+
+## Files
+
+* `scripts/ckpt_axis_proxy.sh` — grid driver (7 × run_finetune_sweep calls,
+  2 passes = one retry per failed cell)
+* `scripts/summarize_ckpt_axis.py` — pivot + per-proxy verdict + mean rank +
+  z-quality + crashes; writes `output/finetune/ckpt_axis_summary.md/.json`
+  from the on-disk per-cell JSONs, ledger cross-checked
+* `output/finetune/ckpt_axis_<step>/` — per_seed JSONs, sweep.log (gitignored
+  like all run outputs, per repo convention; the summary artifacts are the
+  committed record)
+
+## Regenerate
+
+```bash
+cd ~/chemeleon-working/models/atomjepa_2d
+bash scripts/ckpt_axis_proxy.sh                                  # ~45 min GPU
+/home/jackson/miniforge3/envs/chemeleon/bin/python scripts/summarize_ckpt_axis.py
+```
+
+

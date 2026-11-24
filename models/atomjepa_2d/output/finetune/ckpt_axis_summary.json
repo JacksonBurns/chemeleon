@@ -1,0 +1,563 @@
+{
+  "phase": "D",
+  "purpose": "checkpoint-axis proxy validation: does downstream transfer peak at an early pretraining checkpoint (suspected corpus overfitting past ~100-200k)?",
+  "date": "2026-11-24",
+  "seed": 42,
+  "max_epochs": 20,
+  "config": "frozen phase-C family config (atomjepa2d_sweep_config.yaml __default__ + cls/reg)",
+  "metric_convention": "phase C smoke table: cls = val_auroc (higher better), reg = val_mae raw units (lower better)",
+  "proxies": [
+    "tdcommons/dili",
+    "tdcommons/bbb-martins",
+    "tdcommons/herg",
+    "tdcommons/lipophilicity-astrazeneca",
+    "polaris/adme-fang-solu-1"
+  ],
+  "steps": [
+    100000,
+    200000,
+    300000,
+    400000,
+    500000,
+    600000,
+    684000
+  ],
+  "cells_ok": 35,
+  "cells_total": 35,
+  "pivot": {
+    "tdcommons/dili": {
+      "100000": 0.7922437673130194,
+      "200000": 0.8365650969529086,
+      "300000": 0.8060941828254847,
+      "400000": 0.8005540166204986,
+      "500000": 0.7756232686980609,
+      "600000": 0.8199445983379501,
+      "684000": 0.817174515235457
+    },
+    "tdcommons/bbb-martins": {
+      "100000": 0.9400352733686067,
+      "200000": 0.914241622574956,
+      "300000": 0.9470899470899471,
+      "400000": 0.9334215167548502,
+      "500000": 0.9345238095238094,
+      "600000": 0.9290123456790124,
+      "684000": 0.9486331569664903
+    },
+    "tdcommons/herg": {
+      "100000": 0.8072916666666666,
+      "200000": 0.7864583333333333,
+      "300000": 0.8368055555555556,
+      "400000": 0.8506944444444444,
+      "500000": 0.8055555555555556,
+      "600000": 0.8263888888888888,
+      "684000": 0.8315972222222222
+    },
+    "tdcommons/lipophilicity-astrazeneca": {
+      "100000": 0.45887732265960596,
+      "200000": 0.48131413448424565,
+      "300000": 0.4893281496138799,
+      "400000": 0.4872037627157711,
+      "500000": 0.4802966634574391,
+      "600000": 0.47427855383782164,
+      "684000": 0.46855165197735743
+    },
+    "polaris/adme-fang-solu-1": {
+      "100000": 0.4052865956394109,
+      "200000": 0.40393035380381753,
+      "300000": 0.39430084657429876,
+      "400000": 0.39894831879276343,
+      "500000": 0.38821050778407484,
+      "600000": 0.3904986422386743,
+      "684000": 0.3860381044092815
+    }
+  },
+  "cells": {
+    "tdcommons/dili": {
+      "100000": {
+        "val_auroc": 0.7922437673130194,
+        "val_mae": null,
+        "val_loss": 0.635168194770813,
+        "main_metric": "roc_auc",
+        "main_value": 0.9252173913043478,
+        "best_epoch": 20,
+        "wall_s": 35.8,
+        "in_ledger": true
+      },
+      "200000": {
+        "val_auroc": 0.8365650969529086,
+        "val_mae": null,
+        "val_loss": 0.6469031572341919,
+        "main_metric": "roc_auc",
+        "main_value": 0.8878260869565218,
+        "best_epoch": 20,
+        "wall_s": 42.07,
+        "in_ledger": true
+      },
+      "300000": {
+        "val_auroc": 0.8060941828254847,
+        "val_mae": null,
+        "val_loss": 0.6491942405700684,
+        "main_metric": "roc_auc",
+        "main_value": 0.8834782608695652,
+        "best_epoch": 20,
+        "wall_s": 44.24,
+        "in_ledger": true
+      },
+      "400000": {
+        "val_auroc": 0.8005540166204986,
+        "val_mae": null,
+        "val_loss": 0.6326717734336853,
+        "main_metric": "roc_auc",
+        "main_value": 0.893913043478261,
+        "best_epoch": 20,
+        "wall_s": 36.45,
+        "in_ledger": true
+      },
+      "500000": {
+        "val_auroc": 0.7756232686980609,
+        "val_mae": null,
+        "val_loss": 0.6205015778541565,
+        "main_metric": "roc_auc",
+        "main_value": 0.8778260869565218,
+        "best_epoch": 20,
+        "wall_s": 36.85,
+        "in_ledger": true
+      },
+      "600000": {
+        "val_auroc": 0.8199445983379501,
+        "val_mae": null,
+        "val_loss": 0.6088129281997681,
+        "main_metric": "roc_auc",
+        "main_value": 0.9173913043478261,
+        "best_epoch": 20,
+        "wall_s": 34.81,
+        "in_ledger": true
+      },
+      "684000": {
+        "val_auroc": 0.817174515235457,
+        "val_mae": null,
+        "val_loss": 0.6146743893623352,
+        "main_metric": "roc_auc",
+        "main_value": 0.9152173913043478,
+        "best_epoch": 20,
+        "wall_s": 37.7,
+        "in_ledger": true
+      }
+    },
+    "tdcommons/bbb-martins": {
+      "100000": {
+        "val_auroc": 0.9400352733686067,
+        "val_mae": null,
+        "val_loss": 0.23157748579978943,
+        "main_metric": "roc_auc",
+        "main_value": 0.8999765478424014,
+        "best_epoch": 20,
+        "wall_s": 50.34,
+        "in_ledger": true
+      },
+      "200000": {
+        "val_auroc": 0.914241622574956,
+        "val_mae": null,
+        "val_loss": 0.2568134665489197,
+        "main_metric": "roc_auc",
+        "main_value": 0.887312382739212,
+        "best_epoch": 20,
+        "wall_s": 57.59,
+        "in_ledger": true
+      },
+      "300000": {
+        "val_auroc": 0.9470899470899471,
+        "val_mae": null,
+        "val_loss": 0.23116038739681244,
+        "main_metric": "roc_auc",
+        "main_value": 0.8925891181988743,
+        "best_epoch": 20,
+        "wall_s": 58.63,
+        "in_ledger": true
+      },
+      "400000": {
+        "val_auroc": 0.9334215167548502,
+        "val_mae": null,
+        "val_loss": 0.23685182631015778,
+        "main_metric": "roc_auc",
+        "main_value": 0.8997029393370858,
+        "best_epoch": 20,
+        "wall_s": 59.14,
+        "in_ledger": true
+      },
+      "500000": {
+        "val_auroc": 0.9345238095238094,
+        "val_mae": null,
+        "val_loss": 0.22728373110294342,
+        "main_metric": "roc_auc",
+        "main_value": 0.8978267667292058,
+        "best_epoch": 20,
+        "wall_s": 58.7,
+        "in_ledger": true
+      },
+      "600000": {
+        "val_auroc": 0.9290123456790124,
+        "val_mae": null,
+        "val_loss": 0.2383732944726944,
+        "main_metric": "roc_auc",
+        "main_value": 0.8972013758599124,
+        "best_epoch": 20,
+        "wall_s": 58.56,
+        "in_ledger": true
+      },
+      "684000": {
+        "val_auroc": 0.9486331569664903,
+        "val_mae": null,
+        "val_loss": 0.218960702419281,
+        "main_metric": "roc_auc",
+        "main_value": 0.9046669793621014,
+        "best_epoch": 20,
+        "wall_s": 72.23,
+        "in_ledger": true
+      }
+    },
+    "tdcommons/herg": {
+      "100000": {
+        "val_auroc": 0.8072916666666666,
+        "val_mae": null,
+        "val_loss": 0.5535943508148193,
+        "main_metric": "roc_auc",
+        "main_value": 0.7842415316642121,
+        "best_epoch": 20,
+        "wall_s": 38.78,
+        "in_ledger": true
+      },
+      "200000": {
+        "val_auroc": 0.7864583333333333,
+        "val_mae": null,
+        "val_loss": 0.5671226382255554,
+        "main_metric": "roc_auc",
+        "main_value": 0.8151693667157585,
+        "best_epoch": 20,
+        "wall_s": 54.94,
+        "in_ledger": true
+      },
+      "300000": {
+        "val_auroc": 0.8368055555555556,
+        "val_mae": null,
+        "val_loss": 0.556806743144989,
+        "main_metric": "roc_auc",
+        "main_value": 0.808100147275405,
+        "best_epoch": 20,
+        "wall_s": 43.4,
+        "in_ledger": true
+      },
+      "400000": {
+        "val_auroc": 0.8506944444444444,
+        "val_mae": null,
+        "val_loss": 0.5420557260513306,
+        "main_metric": "roc_auc",
+        "main_value": 0.8128129602356406,
+        "best_epoch": 20,
+        "wall_s": 39.89,
+        "in_ledger": true
+      },
+      "500000": {
+        "val_auroc": 0.8055555555555556,
+        "val_mae": null,
+        "val_loss": 0.5325137972831726,
+        "main_metric": "roc_auc",
+        "main_value": 0.7970544918998528,
+        "best_epoch": 20,
+        "wall_s": 38.86,
+        "in_ledger": true
+      },
+      "600000": {
+        "val_auroc": 0.8263888888888888,
+        "val_mae": null,
+        "val_loss": 0.519994854927063,
+        "main_metric": "roc_auc",
+        "main_value": 0.8025036818851252,
+        "best_epoch": 20,
+        "wall_s": 36.61,
+        "in_ledger": true
+      },
+      "684000": {
+        "val_auroc": 0.8315972222222222,
+        "val_mae": null,
+        "val_loss": 0.5156159996986389,
+        "main_metric": "roc_auc",
+        "main_value": 0.8145802650957291,
+        "best_epoch": 20,
+        "wall_s": 44.49,
+        "in_ledger": true
+      }
+    },
+    "tdcommons/lipophilicity-astrazeneca": {
+      "100000": {
+        "val_auroc": null,
+        "val_mae": 0.45887732265960596,
+        "val_loss": 0.12764951586723328,
+        "main_metric": "mean_absolute_error",
+        "main_value": 0.4859055017346427,
+        "best_epoch": 20,
+        "wall_s": 100.11,
+        "in_ledger": true
+      },
+      "200000": {
+        "val_auroc": null,
+        "val_mae": 0.48131413448424565,
+        "val_loss": 0.14076292514801025,
+        "main_metric": "mean_absolute_error",
+        "main_value": 0.5175002571514675,
+        "best_epoch": 20,
+        "wall_s": 100.85,
+        "in_ledger": true
+      },
+      "300000": {
+        "val_auroc": null,
+        "val_mae": 0.4893281496138799,
+        "val_loss": 0.14116699993610382,
+        "main_metric": "mean_absolute_error",
+        "main_value": 0.4932020733980905,
+        "best_epoch": 20,
+        "wall_s": 100.31,
+        "in_ledger": true
+      },
+      "400000": {
+        "val_auroc": null,
+        "val_mae": 0.4872037627157711,
+        "val_loss": 0.13918469846248627,
+        "main_metric": "mean_absolute_error",
+        "main_value": 0.5103403568665186,
+        "best_epoch": 20,
+        "wall_s": 99.95,
+        "in_ledger": true
+      },
+      "500000": {
+        "val_auroc": null,
+        "val_mae": 0.4802966634574391,
+        "val_loss": 0.13623936474323273,
+        "main_metric": "mean_absolute_error",
+        "main_value": 0.4990374865418389,
+        "best_epoch": 20,
+        "wall_s": 98.12,
+        "in_ledger": true
+      },
+      "600000": {
+        "val_auroc": null,
+        "val_mae": 0.47427855383782164,
+        "val_loss": 0.13522230088710785,
+        "main_metric": "mean_absolute_error",
+        "main_value": 0.49527425385089147,
+        "best_epoch": 20,
+        "wall_s": 98.93,
+        "in_ledger": true
+      },
+      "684000": {
+        "val_auroc": null,
+        "val_mae": 0.46855165197735743,
+        "val_loss": 0.13177241384983063,
+        "main_metric": "mean_absolute_error",
+        "main_value": 0.5035047593514125,
+        "best_epoch": 20,
+        "wall_s": 101.39,
+        "in_ledger": true
+      }
+    },
+    "polaris/adme-fang-solu-1": {
+      "100000": {
+        "val_auroc": null,
+        "val_mae": 0.4052865956394109,
+        "val_loss": 0.3361704349517822,
+        "main_metric": "pearsonr",
+        "main_value": 0.6211060027355696,
+        "best_epoch": 20,
+        "wall_s": 56.84,
+        "in_ledger": true
+      },
+      "200000": {
+        "val_auroc": null,
+        "val_mae": 0.40393035380381753,
+        "val_loss": 0.33419132232666016,
+        "main_metric": "pearsonr",
+        "main_value": 0.6265479290621867,
+        "best_epoch": 20,
+        "wall_s": 57.53,
+        "in_ledger": true
+      },
+      "300000": {
+        "val_auroc": null,
+        "val_mae": 0.39430084657429876,
+        "val_loss": 0.323343962430954,
+        "main_metric": "pearsonr",
+        "main_value": 0.6457833324121627,
+        "best_epoch": 20,
+        "wall_s": 62.75,
+        "in_ledger": true
+      },
+      "400000": {
+        "val_auroc": null,
+        "val_mae": 0.39894831879276343,
+        "val_loss": 0.31783509254455566,
+        "main_metric": "pearsonr",
+        "main_value": 0.6423278317410483,
+        "best_epoch": 20,
+        "wall_s": 55.48,
+        "in_ledger": true
+      },
+      "500000": {
+        "val_auroc": null,
+        "val_mae": 0.38821050778407484,
+        "val_loss": 0.30817100405693054,
+        "main_metric": "pearsonr",
+        "main_value": 0.6548798496428664,
+        "best_epoch": 20,
+        "wall_s": 56.17,
+        "in_ledger": true
+      },
+      "600000": {
+        "val_auroc": null,
+        "val_mae": 0.3904986422386743,
+        "val_loss": 0.3033725321292877,
+        "main_metric": "pearsonr",
+        "main_value": 0.6672298514344868,
+        "best_epoch": 20,
+        "wall_s": 56.93,
+        "in_ledger": true
+      },
+      "684000": {
+        "val_auroc": null,
+        "val_mae": 0.3860381044092815,
+        "val_loss": 0.3049928545951843,
+        "main_metric": "pearsonr",
+        "main_value": 0.6726136076884468,
+        "best_epoch": 20,
+        "wall_s": 61.57,
+        "in_ledger": true
+      }
+    }
+  },
+  "per_proxy": {
+    "tdcommons/dili": {
+      "metric": "val_auroc",
+      "direction": "higher",
+      "best_step": 200000,
+      "best_value": 0.8365650969529086,
+      "spearman_rho_vs_step": 0.14285714285714285,
+      "monotonicity": "no clear trend",
+      "top3_steps": [
+        200000,
+        600000,
+        684000
+      ],
+      "bottom3_steps": [
+        400000,
+        100000,
+        500000
+      ],
+      "n_done": 7
+    },
+    "tdcommons/bbb-martins": {
+      "metric": "val_auroc",
+      "direction": "higher",
+      "best_step": 684000,
+      "best_value": 0.9486331569664903,
+      "spearman_rho_vs_step": 0.21428571428571425,
+      "monotonicity": "no clear trend",
+      "top3_steps": [
+        684000,
+        300000,
+        100000
+      ],
+      "bottom3_steps": [
+        400000,
+        600000,
+        200000
+      ],
+      "n_done": 7
+    },
+    "tdcommons/herg": {
+      "metric": "val_auroc",
+      "direction": "higher",
+      "best_step": 400000,
+      "best_value": 0.8506944444444444,
+      "spearman_rho_vs_step": 0.2857142857142857,
+      "monotonicity": "no clear trend",
+      "top3_steps": [
+        400000,
+        300000,
+        684000
+      ],
+      "bottom3_steps": [
+        100000,
+        500000,
+        200000
+      ],
+      "n_done": 7
+    },
+    "tdcommons/lipophilicity-astrazeneca": {
+      "metric": "val_mae",
+      "direction": "lower",
+      "best_step": 100000,
+      "best_value": 0.45887732265960596,
+      "spearman_rho_vs_step": 0.14285714285714285,
+      "monotonicity": "no clear trend",
+      "top3_steps": [
+        100000,
+        684000,
+        600000
+      ],
+      "bottom3_steps": [
+        200000,
+        400000,
+        300000
+      ],
+      "n_done": 7
+    },
+    "polaris/adme-fang-solu-1": {
+      "metric": "val_mae",
+      "direction": "lower",
+      "best_step": 684000,
+      "best_value": 0.3860381044092815,
+      "spearman_rho_vs_step": 0.9285714285714285,
+      "monotonicity": "improves with steps",
+      "top3_steps": [
+        684000,
+        500000,
+        600000
+      ],
+      "bottom3_steps": [
+        400000,
+        200000,
+        100000
+      ],
+      "n_done": 7
+    }
+  },
+  "mean_rank_per_checkpoint": {
+    "100000": 4.4,
+    "200000": 5.2,
+    "300000": 3.8,
+    "400000": 4.4,
+    "500000": 4.6,
+    "600000": 3.6,
+    "684000": 2.0
+  },
+  "zscore_quality_per_checkpoint": {
+    "100000": -0.119,
+    "200000": -0.732,
+    "300000": 0.151,
+    "400000": -0.113,
+    "500000": -0.363,
+    "600000": 0.276,
+    "684000": 0.9
+  },
+  "checkpoint_ranking_best_to_worst": [
+    684000,
+    600000,
+    300000,
+    100000,
+    400000,
+    500000,
+    200000
+  ],
+  "best_overall_mean_rank_step": 684000,
+  "crashes": [],
+  "ledger_rows_in_grid": 35
+}
