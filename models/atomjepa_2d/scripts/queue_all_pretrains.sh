@@ -17,6 +17,7 @@ BASE_ARGS=(--data "$TRAIN" --batch-size 256 --lr 4.84e-4 --num-workers 8
 echo "[queue] $(date) waiting for joint arm to finish..."
 while pgrep -f "atomjepa2d.train.*pretrain_joint" >/dev/null 2>&1; do sleep 120; done
 echo "[queue] $(date) joint arm done; launching shuffle full arm"
+mkdir -p output/pretrain_shuffle
 
 conda run -n chemeleon --no-capture-output python -m atomjepa2d.train \
   "${BASE_ARGS[@]}" --outdir output/pretrain_shuffle --run-name atomjepa2d_shuffle \
