@@ -1,0 +1,336 @@
+{
+  "phase": "E-mini",
+  "purpose": "matched-budget view/objective shoot-out (recipe A ego vs recipe B patch; joint vs atom-only vs sub-only)",
+  "date": "2026-11-25",
+  "seed": 42,
+  "max_epochs": 20,
+  "budget": "mini: 100k-mol head corpus, 20k steps, encoder_step20000.pt",
+  "config": "frozen phase-C family config (atomjepa2d_sweep_config.yaml)",
+  "metric_convention": "phase C smoke table: cls = val_auroc (higher better), reg = val_mae raw units (lower better); test main metrics for reference only",
+  "proxies": [
+    "tdcommons/dili",
+    "tdcommons/bbb-martins",
+    "tdcommons/herg",
+    "tdcommons/lipophilicity-astrazeneca",
+    "polaris/adme-fang-solu-1"
+  ],
+  "arms": [
+    "mini_jointA",
+    "minib",
+    "mini_atomonly",
+    "mini_subonly"
+  ],
+  "cells_ok": 20,
+  "cells_total": 20,
+  "pivot": {
+    "tdcommons/dili": {
+      "mini_jointA": 0.7590027700831026,
+      "minib": 0.7894736842105263,
+      "mini_atomonly": 0.7783933518005539,
+      "mini_subonly": 0.7590027700831025
+    },
+    "tdcommons/bbb-martins": {
+      "mini_jointA": 0.9329805996472664,
+      "minib": 0.9559082892416225,
+      "mini_atomonly": 0.935405643738977,
+      "mini_subonly": 0.9406966490299822
+    },
+    "tdcommons/herg": {
+      "mini_jointA": 0.8159722222222222,
+      "minib": 0.7465277777777777,
+      "mini_atomonly": 0.828125,
+      "mini_subonly": 0.7118055555555556
+    },
+    "tdcommons/lipophilicity-astrazeneca": {
+      "mini_jointA": 0.5056321631726765,
+      "minib": 0.5351240577016557,
+      "mini_atomonly": 0.5478411369806244,
+      "mini_subonly": 0.5089978824343
+    },
+    "polaris/adme-fang-solu-1": {
+      "mini_jointA": 0.41272684585550423,
+      "minib": 0.4200588013980879,
+      "mini_atomonly": 0.4099834029585183,
+      "mini_subonly": 0.41873495545629197
+    }
+  },
+  "cells": {
+    "tdcommons/dili": {
+      "mini_jointA": {
+        "val_auroc": 0.7590027700831026,
+        "val_mae": null,
+        "val_loss": 0.5942244529724121,
+        "main_metric": "roc_auc",
+        "main_value": 0.8569565217391304,
+        "best_epoch": 20,
+        "wall_s": 33.61
+      },
+      "minib": {
+        "val_auroc": 0.7894736842105263,
+        "val_mae": null,
+        "val_loss": 0.6162831783294678,
+        "main_metric": "roc_auc",
+        "main_value": 0.8756521739130434,
+        "best_epoch": 20,
+        "wall_s": 36.6
+      },
+      "mini_atomonly": {
+        "val_auroc": 0.7783933518005539,
+        "val_mae": null,
+        "val_loss": 0.5719099640846252,
+        "main_metric": "roc_auc",
+        "main_value": 0.8913043478260869,
+        "best_epoch": 20,
+        "wall_s": 62.5
+      },
+      "mini_subonly": {
+        "val_auroc": 0.7590027700831025,
+        "val_mae": null,
+        "val_loss": 0.644801914691925,
+        "main_metric": "roc_auc",
+        "main_value": 0.8947826086956521,
+        "best_epoch": 20,
+        "wall_s": 35.38
+      }
+    },
+    "tdcommons/bbb-martins": {
+      "mini_jointA": {
+        "val_auroc": 0.9329805996472664,
+        "val_mae": null,
+        "val_loss": 0.23881620168685913,
+        "main_metric": "roc_auc",
+        "main_value": 0.8902048155096935,
+        "best_epoch": 20,
+        "wall_s": 50.09
+      },
+      "minib": {
+        "val_auroc": 0.9559082892416225,
+        "val_mae": null,
+        "val_loss": 0.22828346490859985,
+        "main_metric": "roc_auc",
+        "main_value": 0.9025171982489055,
+        "best_epoch": 20,
+        "wall_s": 61.13
+      },
+      "mini_atomonly": {
+        "val_auroc": 0.935405643738977,
+        "val_mae": null,
+        "val_loss": 0.2572126090526581,
+        "main_metric": "roc_auc",
+        "main_value": 0.907051282051282,
+        "best_epoch": 20,
+        "wall_s": 81.97
+      },
+      "mini_subonly": {
+        "val_auroc": 0.9406966490299822,
+        "val_mae": null,
+        "val_loss": 0.2565996050834656,
+        "main_metric": "roc_auc",
+        "main_value": 0.8894621638524077,
+        "best_epoch": 20,
+        "wall_s": 61.06
+      }
+    },
+    "tdcommons/herg": {
+      "mini_jointA": {
+        "val_auroc": 0.8159722222222222,
+        "val_mae": null,
+        "val_loss": 0.5087760090827942,
+        "main_metric": "roc_auc",
+        "main_value": 0.7428571428571428,
+        "best_epoch": 20,
+        "wall_s": 41.81
+      },
+      "minib": {
+        "val_auroc": 0.7465277777777777,
+        "val_mae": null,
+        "val_loss": 0.5638982057571411,
+        "main_metric": "roc_auc",
+        "main_value": 0.7615611192930781,
+        "best_epoch": 20,
+        "wall_s": 38.18
+      },
+      "mini_atomonly": {
+        "val_auroc": 0.828125,
+        "val_mae": null,
+        "val_loss": 0.48174601793289185,
+        "main_metric": "roc_auc",
+        "main_value": 0.7650957290132548,
+        "best_epoch": 20,
+        "wall_s": 68.64
+      },
+      "mini_subonly": {
+        "val_auroc": 0.7118055555555556,
+        "val_mae": null,
+        "val_loss": 0.590908408164978,
+        "main_metric": "roc_auc",
+        "main_value": 0.74860088365243,
+        "best_epoch": 20,
+        "wall_s": 37.88
+      }
+    },
+    "tdcommons/lipophilicity-astrazeneca": {
+      "mini_jointA": {
+        "val_auroc": null,
+        "val_mae": 0.5056321631726765,
+        "val_loss": 0.14894109964370728,
+        "main_metric": "mean_absolute_error",
+        "main_value": 0.5331796071245557,
+        "best_epoch": 20,
+        "wall_s": 99.55
+      },
+      "minib": {
+        "val_auroc": null,
+        "val_mae": 0.5351240577016557,
+        "val_loss": 0.16285103559494019,
+        "main_metric": "mean_absolute_error",
+        "main_value": 0.5271462550049736,
+        "best_epoch": 20,
+        "wall_s": 100.19
+      },
+      "mini_atomonly": {
+        "val_auroc": null,
+        "val_mae": 0.5478411369806244,
+        "val_loss": 0.16772691905498505,
+        "main_metric": "mean_absolute_error",
+        "main_value": 0.564483395684333,
+        "best_epoch": 20,
+        "wall_s": 103.88
+      },
+      "mini_subonly": {
+        "val_auroc": null,
+        "val_mae": 0.5089978824343,
+        "val_loss": 0.14527733623981476,
+        "main_metric": "mean_absolute_error",
+        "main_value": 0.5072838024695714,
+        "best_epoch": 20,
+        "wall_s": 99.35
+      }
+    },
+    "polaris/adme-fang-solu-1": {
+      "mini_jointA": {
+        "val_auroc": null,
+        "val_mae": 0.41272684585550423,
+        "val_loss": 0.3354124128818512,
+        "main_metric": "pearsonr",
+        "main_value": 0.6422240502575096,
+        "best_epoch": 20,
+        "wall_s": 56.61
+      },
+      "minib": {
+        "val_auroc": null,
+        "val_mae": 0.4200588013980879,
+        "val_loss": 0.3457155227661133,
+        "main_metric": "pearsonr",
+        "main_value": 0.6182453349077186,
+        "best_epoch": 20,
+        "wall_s": 58.02
+      },
+      "mini_atomonly": {
+        "val_auroc": null,
+        "val_mae": 0.4099834029585183,
+        "val_loss": 0.3349642753601074,
+        "main_metric": "pearsonr",
+        "main_value": 0.6063428268780147,
+        "best_epoch": 20,
+        "wall_s": 93.38
+      },
+      "mini_subonly": {
+        "val_auroc": null,
+        "val_mae": 0.41873495545629197,
+        "val_loss": 0.3512929379940033,
+        "main_metric": "pearsonr",
+        "main_value": 0.5976925269939137,
+        "best_epoch": 20,
+        "wall_s": 57.66
+      }
+    }
+  },
+  "per_proxy": {
+    "tdcommons/dili": {
+      "metric": "val_auroc",
+      "direction": "higher",
+      "best_arm": "minib",
+      "best_value": 0.7894736842105263,
+      "ranked": [
+        "minib",
+        "mini_atomonly",
+        "mini_jointA",
+        "mini_subonly"
+      ]
+    },
+    "tdcommons/bbb-martins": {
+      "metric": "val_auroc",
+      "direction": "higher",
+      "best_arm": "minib",
+      "best_value": 0.9559082892416225,
+      "ranked": [
+        "minib",
+        "mini_subonly",
+        "mini_atomonly",
+        "mini_jointA"
+      ]
+    },
+    "tdcommons/herg": {
+      "metric": "val_auroc",
+      "direction": "higher",
+      "best_arm": "mini_atomonly",
+      "best_value": 0.828125,
+      "ranked": [
+        "mini_atomonly",
+        "mini_jointA",
+        "minib",
+        "mini_subonly"
+      ]
+    },
+    "tdcommons/lipophilicity-astrazeneca": {
+      "metric": "val_mae",
+      "direction": "lower",
+      "best_arm": "mini_atomonly",
+      "best_value": 0.5478411369806244,
+      "ranked": [
+        "mini_atomonly",
+        "minib",
+        "mini_subonly",
+        "mini_jointA"
+      ]
+    },
+    "polaris/adme-fang-solu-1": {
+      "metric": "val_mae",
+      "direction": "lower",
+      "best_arm": "minib",
+      "best_value": 0.4200588013980879,
+      "ranked": [
+        "minib",
+        "mini_subonly",
+        "mini_jointA",
+        "mini_atomonly"
+      ]
+    }
+  },
+  "mean_rank_per_arm": {
+    "mini_jointA": 3.2,
+    "minib": 1.6,
+    "mini_atomonly": 2.2,
+    "mini_subonly": 3.0
+  },
+  "jointA_vs_minib": {
+    "wins": 3,
+    "ties": 0,
+    "losses": 2,
+    "mean_quality_delta": 0.01057393815884552
+  },
+  "jointA_vs_atomonly": {
+    "wins": 1,
+    "ties": 0,
+    "losses": 4,
+    "mean_quality_delta": 0.00109942546480446
+  },
+  "jointA_vs_subonly": {
+    "wins": 3,
+    "ties": 1,
+    "losses": 1,
+    "mean_quality_delta": 0.021164889229272454
+  },
+  "crashes": []
+}
