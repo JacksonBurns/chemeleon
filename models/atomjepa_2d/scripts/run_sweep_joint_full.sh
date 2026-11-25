@@ -9,6 +9,9 @@ source ~/miniforge3/etc/profile.d/conda.sh
 CKPT="${CKPT:-output/pretrain_joint/encoder_step684000.pt}"
 SEEDS="${SEEDS:-42 117 709 1701 9001}"
 OUT="${OUT:-output/sweep_joint_full}"
+# Sweep tag (ledger source = finetune_pretrained:<TAG>). Override for the
+# shuffled-pretrain rigor control: TAG=shuffle_full.
+TAG="${TAG:-joint_full}"
 # Optional benchmark restriction (space-separated names); empty = all 58.
 BENCH="${BENCH:-}"
 declare -a BENCH_ARGS=()
@@ -24,6 +27,6 @@ EOF
 exec conda run -n chemeleon --no-capture-output python scripts/run_finetune_sweep.py \
   --benchmark-set all \
   --impl pretrained --ckpt "$CKPT" --seeds $SEEDS \
-  ${BENCH_ARGS[@]+"${BENCH_ARGS[@]}"} --out "$OUT" --tag joint_full \
+  ${BENCH_ARGS[@]+"${BENCH_ARGS[@]}"} --out "$OUT" --tag "$TAG" \
   --params-yaml atomjepa2d_sweep_config.yaml \
   --timeout "${TIMEOUT:-1800}"
