@@ -1,0 +1,918 @@
+{
+  "dir": "/home/jackson/chemeleon-working/models/atomjepa_2d/output/sweep_joint_full",
+  "benchmarks": {
+    "CHEMBL1862_Ki": {
+      "main_metric": "overall_test_rmse",
+      "n_seeds": 5,
+      "atomjepa2d_mean": 0.722517,
+      "atomjepa2d_std": 0.00943,
+      "set": "moleculeace",
+      "CheMeleon": {
+        "value": 0.778279,
+        "verdict": "win"
+      },
+      "Chemprop": {
+        "value": 0.9475,
+        "verdict": "win"
+      }
+    },
+    "CHEMBL1871_Ki": {
+      "main_metric": "overall_test_rmse",
+      "n_seeds": 5,
+      "atomjepa2d_mean": 0.645821,
+      "atomjepa2d_std": 0.011623,
+      "set": "moleculeace",
+      "CheMeleon": {
+        "value": 0.677005,
+        "verdict": "win"
+      },
+      "Chemprop": {
+        "value": 0.81227,
+        "verdict": "win"
+      }
+    },
+    "CHEMBL2034_Ki": {
+      "main_metric": "overall_test_rmse",
+      "n_seeds": 5,
+      "atomjepa2d_mean": 0.721397,
+      "atomjepa2d_std": 0.015877,
+      "set": "moleculeace",
+      "CheMeleon": {
+        "value": 0.682849,
+        "verdict": "loss"
+      },
+      "Chemprop": {
+        "value": 0.89457,
+        "verdict": "win"
+      }
+    },
+    "CHEMBL2047_EC50": {
+      "main_metric": "overall_test_rmse",
+      "n_seeds": 5,
+      "atomjepa2d_mean": 0.587638,
+      "atomjepa2d_std": 0.010998,
+      "set": "moleculeace",
+      "CheMeleon": {
+        "value": 0.612683,
+        "verdict": "win"
+      },
+      "Chemprop": {
+        "value": 0.720691,
+        "verdict": "win"
+      }
+    },
+    "CHEMBL204_Ki": {
+      "main_metric": "overall_test_rmse",
+      "n_seeds": 5,
+      "atomjepa2d_mean": 0.742075,
+      "atomjepa2d_std": 0.007017,
+      "set": "moleculeace",
+      "CheMeleon": {
+        "value": 0.69521,
+        "verdict": "loss"
+      },
+      "Chemprop": {
+        "value": 0.939663,
+        "verdict": "win"
+      }
+    },
+    "CHEMBL2147_Ki": {
+      "main_metric": "overall_test_rmse",
+      "n_seeds": 5,
+      "atomjepa2d_mean": 0.599138,
+      "atomjepa2d_std": 0.011572,
+      "set": "moleculeace",
+      "CheMeleon": {
+        "value": 0.566766,
+        "verdict": "loss"
+      },
+      "Chemprop": {
+        "value": 0.842092,
+        "verdict": "win"
+      }
+    },
+    "CHEMBL214_Ki": {
+      "main_metric": "overall_test_rmse",
+      "n_seeds": 5,
+      "atomjepa2d_mean": 0.650757,
+      "atomjepa2d_std": 0.003881,
+      "set": "moleculeace",
+      "CheMeleon": {
+        "value": 0.651908,
+        "verdict": "win"
+      },
+      "Chemprop": {
+        "value": 0.714172,
+        "verdict": "win"
+      }
+    },
+    "CHEMBL218_EC50": {
+      "main_metric": "overall_test_rmse",
+      "n_seeds": 5,
+      "atomjepa2d_mean": 0.69272,
+      "atomjepa2d_std": 0.0082,
+      "set": "moleculeace",
+      "CheMeleon": {
+        "value": 0.687056,
+        "verdict": "loss"
+      },
+      "Chemprop": {
+        "value": 0.828516,
+        "verdict": "win"
+      }
+    },
+    "CHEMBL219_Ki": {
+      "main_metric": "overall_test_rmse",
+      "n_seeds": 5,
+      "atomjepa2d_mean": 0.699141,
+      "atomjepa2d_std": 0.011647,
+      "set": "moleculeace",
+      "CheMeleon": {
+        "value": 0.654385,
+        "verdict": "loss"
+      },
+      "Chemprop": {
+        "value": 0.83918,
+        "verdict": "win"
+      }
+    },
+    "CHEMBL228_Ki": {
+      "main_metric": "overall_test_rmse",
+      "n_seeds": 5,
+      "atomjepa2d_mean": 0.633203,
+      "atomjepa2d_std": 0.016433,
+      "set": "moleculeace",
+      "CheMeleon": {
+        "value": 0.661583,
+        "verdict": "win"
+      },
+      "Chemprop": {
+        "value": 0.811008,
+        "verdict": "win"
+      }
+    },
+    "CHEMBL231_Ki": {
+      "main_metric": "overall_test_rmse",
+      "n_seeds": 5,
+      "atomjepa2d_mean": 0.69326,
+      "atomjepa2d_std": 0.008274,
+      "set": "moleculeace",
+      "CheMeleon": {
+        "value": 0.653843,
+        "verdict": "loss"
+      },
+      "Chemprop": {
+        "value": 0.825139,
+        "verdict": "win"
+      }
+    },
+    "CHEMBL233_Ki": {
+      "main_metric": "overall_test_rmse",
+      "n_seeds": 5,
+      "atomjepa2d_mean": 0.808556,
+      "atomjepa2d_std": 0.009695,
+      "set": "moleculeace",
+      "CheMeleon": {
+        "value": 0.765569,
+        "verdict": "loss"
+      },
+      "Chemprop": {
+        "value": 0.887305,
+        "verdict": "win"
+      }
+    },
+    "CHEMBL234_Ki": {
+      "main_metric": "overall_test_rmse",
+      "n_seeds": 5,
+      "atomjepa2d_mean": 0.655473,
+      "atomjepa2d_std": 0.01062,
+      "set": "moleculeace",
+      "CheMeleon": {
+        "value": 0.612971,
+        "verdict": "loss"
+      },
+      "Chemprop": {
+        "value": 0.7545,
+        "verdict": "win"
+      }
+    },
+    "CHEMBL235_EC50": {
+      "main_metric": "overall_test_rmse",
+      "n_seeds": 5,
+      "atomjepa2d_mean": 0.664551,
+      "atomjepa2d_std": 0.014704,
+      "set": "moleculeace",
+      "CheMeleon": {
+        "value": 0.684463,
+        "verdict": "win"
+      },
+      "Chemprop": {
+        "value": 0.773694,
+        "verdict": "win"
+      }
+    },
+    "CHEMBL236_Ki": {
+      "main_metric": "overall_test_rmse",
+      "n_seeds": 5,
+      "atomjepa2d_mean": 0.734764,
+      "atomjepa2d_std": 0.012761,
+      "set": "moleculeace",
+      "CheMeleon": {
+        "value": 0.719912,
+        "verdict": "loss"
+      },
+      "Chemprop": {
+        "value": 0.836564,
+        "verdict": "win"
+      }
+    },
+    "CHEMBL237_EC50": {
+      "main_metric": "overall_test_rmse",
+      "n_seeds": 5,
+      "atomjepa2d_mean": 0.735425,
+      "atomjepa2d_std": 0.025171,
+      "set": "moleculeace",
+      "CheMeleon": {
+        "value": 0.744694,
+        "verdict": "win"
+      },
+      "Chemprop": {
+        "value": 0.981626,
+        "verdict": "win"
+      }
+    },
+    "CHEMBL237_Ki": {
+      "main_metric": "overall_test_rmse",
+      "n_seeds": 5,
+      "atomjepa2d_mean": 0.719563,
+      "atomjepa2d_std": 0.010216,
+      "set": "moleculeace",
+      "CheMeleon": {
+        "value": 0.681813,
+        "verdict": "loss"
+      },
+      "Chemprop": {
+        "value": 0.767845,
+        "verdict": "win"
+      }
+    },
+    "CHEMBL238_Ki": {
+      "main_metric": "overall_test_rmse",
+      "n_seeds": 5,
+      "atomjepa2d_mean": 0.637802,
+      "atomjepa2d_std": 0.010221,
+      "set": "moleculeace",
+      "CheMeleon": {
+        "value": 0.60506,
+        "verdict": "loss"
+      },
+      "Chemprop": {
+        "value": 0.827255,
+        "verdict": "win"
+      }
+    },
+    "CHEMBL239_EC50": {
+      "main_metric": "overall_test_rmse",
+      "n_seeds": 5,
+      "atomjepa2d_mean": 0.719032,
+      "atomjepa2d_std": 0.005919,
+      "set": "moleculeace",
+      "CheMeleon": {
+        "value": 0.689252,
+        "verdict": "loss"
+      },
+      "Chemprop": {
+        "value": 0.818487,
+        "verdict": "win"
+      }
+    },
+    "CHEMBL244_Ki": {
+      "main_metric": "overall_test_rmse",
+      "n_seeds": 5,
+      "atomjepa2d_mean": 0.682456,
+      "atomjepa2d_std": 0.004224,
+      "set": "moleculeace",
+      "CheMeleon": {
+        "value": 0.692171,
+        "verdict": "win"
+      },
+      "Chemprop": {
+        "value": 0.898918,
+        "verdict": "win"
+      }
+    },
+    "CHEMBL262_Ki": {
+      "main_metric": "overall_test_rmse",
+      "n_seeds": 5,
+      "atomjepa2d_mean": 0.705016,
+      "atomjepa2d_std": 0.00731,
+      "set": "moleculeace",
+      "CheMeleon": {
+        "value": 0.676239,
+        "verdict": "loss"
+      },
+      "Chemprop": {
+        "value": 0.962757,
+        "verdict": "win"
+      }
+    },
+    "CHEMBL264_Ki": {
+      "main_metric": "overall_test_rmse",
+      "n_seeds": 5,
+      "atomjepa2d_mean": 0.598806,
+      "atomjepa2d_std": 0.006876,
+      "set": "moleculeace",
+      "CheMeleon": {
+        "value": 0.590104,
+        "verdict": "loss"
+      },
+      "Chemprop": {
+        "value": 0.70701,
+        "verdict": "win"
+      }
+    },
+    "CHEMBL2835_Ki": {
+      "main_metric": "overall_test_rmse",
+      "n_seeds": 5,
+      "atomjepa2d_mean": 0.42818,
+      "atomjepa2d_std": 0.013042,
+      "set": "moleculeace",
+      "CheMeleon": {
+        "value": 0.444738,
+        "verdict": "win"
+      },
+      "Chemprop": {
+        "value": 0.6946,
+        "verdict": "win"
+      }
+    },
+    "CHEMBL287_Ki": {
+      "main_metric": "overall_test_rmse",
+      "n_seeds": 5,
+      "atomjepa2d_mean": 0.67294,
+      "atomjepa2d_std": 0.007257,
+      "set": "moleculeace",
+      "CheMeleon": {
+        "value": 0.676831,
+        "verdict": "win"
+      },
+      "Chemprop": {
+        "value": 0.815604,
+        "verdict": "win"
+      }
+    },
+    "CHEMBL2971_Ki": {
+      "main_metric": "overall_test_rmse",
+      "n_seeds": 5,
+      "atomjepa2d_mean": 0.572627,
+      "atomjepa2d_std": 0.007006,
+      "set": "moleculeace",
+      "CheMeleon": {
+        "value": 0.633734,
+        "verdict": "win"
+      },
+      "Chemprop": {
+        "value": 0.896843,
+        "verdict": "win"
+      }
+    },
+    "CHEMBL3979_EC50": {
+      "main_metric": "overall_test_rmse",
+      "n_seeds": 5,
+      "atomjepa2d_mean": 0.64192,
+      "atomjepa2d_std": 0.005056,
+      "set": "moleculeace",
+      "CheMeleon": {
+        "value": 0.606836,
+        "verdict": "loss"
+      },
+      "Chemprop": {
+        "value": 0.720178,
+        "verdict": "win"
+      }
+    },
+    "CHEMBL4005_Ki": {
+      "main_metric": "overall_test_rmse",
+      "n_seeds": 5,
+      "atomjepa2d_mean": 0.65452,
+      "atomjepa2d_std": 0.018718,
+      "set": "moleculeace",
+      "CheMeleon": {
+        "value": 0.670909,
+        "verdict": "win"
+      },
+      "Chemprop": {
+        "value": 0.706008,
+        "verdict": "win"
+      }
+    },
+    "CHEMBL4203_Ki": {
+      "main_metric": "overall_test_rmse",
+      "n_seeds": 5,
+      "atomjepa2d_mean": 0.886689,
+      "atomjepa2d_std": 0.014477,
+      "set": "moleculeace",
+      "CheMeleon": {
+        "value": 0.887189,
+        "verdict": "win"
+      },
+      "Chemprop": {
+        "value": 0.969877,
+        "verdict": "win"
+      }
+    },
+    "CHEMBL4616_EC50": {
+      "main_metric": "overall_test_rmse",
+      "n_seeds": 5,
+      "atomjepa2d_mean": 0.674798,
+      "atomjepa2d_std": 0.010231,
+      "set": "moleculeace",
+      "CheMeleon": {
+        "value": 0.777018,
+        "verdict": "win"
+      },
+      "Chemprop": {
+        "value": 0.814283,
+        "verdict": "win"
+      }
+    },
+    "CHEMBL4792_Ki": {
+      "main_metric": "overall_test_rmse",
+      "n_seeds": 5,
+      "atomjepa2d_mean": 0.609327,
+      "atomjepa2d_std": 0.020025,
+      "set": "moleculeace",
+      "CheMeleon": {
+        "value": 0.562688,
+        "verdict": "loss"
+      },
+      "Chemprop": {
+        "value": 0.808366,
+        "verdict": "win"
+      }
+    },
+    "polaris/adme-fang-hclint-1": {
+      "main_metric": "pearsonr",
+      "n_seeds": 5,
+      "atomjepa2d_mean": 0.698329,
+      "atomjepa2d_std": 0.00596,
+      "set": "polaris",
+      "CheMeleon": {
+        "value": 0.720122,
+        "verdict": "loss"
+      },
+      "Chemprop": {
+        "value": 0.661893,
+        "verdict": "win"
+      }
+    },
+    "polaris/adme-fang-hppb-1": {
+      "main_metric": "pearsonr",
+      "n_seeds": 5,
+      "atomjepa2d_mean": 0.708035,
+      "atomjepa2d_std": 0.0154,
+      "set": "polaris",
+      "CheMeleon": {
+        "value": 0.733018,
+        "verdict": "loss"
+      },
+      "Chemprop": {
+        "value": 0.568362,
+        "verdict": "win"
+      }
+    },
+    "polaris/adme-fang-perm-1": {
+      "main_metric": "pearsonr",
+      "n_seeds": 5,
+      "atomjepa2d_mean": 0.808954,
+      "atomjepa2d_std": 0.002031,
+      "set": "polaris",
+      "CheMeleon": {
+        "value": 0.796132,
+        "verdict": "win"
+      },
+      "Chemprop": {
+        "value": 0.714558,
+        "verdict": "win"
+      }
+    },
+    "polaris/adme-fang-rclint-1": {
+      "main_metric": "pearsonr",
+      "n_seeds": 5,
+      "atomjepa2d_mean": 0.730592,
+      "atomjepa2d_std": 0.004178,
+      "set": "polaris",
+      "CheMeleon": {
+        "value": 0.754079,
+        "verdict": "loss"
+      },
+      "Chemprop": {
+        "value": 0.695154,
+        "verdict": "win"
+      }
+    },
+    "polaris/adme-fang-rppb-1": {
+      "main_metric": "pearsonr",
+      "n_seeds": 5,
+      "atomjepa2d_mean": 0.590448,
+      "atomjepa2d_std": 0.328431,
+      "set": "polaris",
+      "CheMeleon": {
+        "value": 0.792607,
+        "verdict": "loss"
+      },
+      "Chemprop": {
+        "value": 0.199265,
+        "verdict": "win"
+      }
+    },
+    "polaris/adme-fang-solu-1": {
+      "main_metric": "pearsonr",
+      "n_seeds": 5,
+      "atomjepa2d_mean": 0.675746,
+      "atomjepa2d_std": 0.006806,
+      "set": "polaris",
+      "CheMeleon": {
+        "value": 0.676851,
+        "verdict": "loss"
+      },
+      "Chemprop": {
+        "value": 0.587288,
+        "verdict": "win"
+      }
+    },
+    "polaris/pkis2-egfr-wt-reg-v2": {
+      "main_metric": "mean_squared_error",
+      "n_seeds": 5,
+      "atomjepa2d_mean": 432.554028,
+      "atomjepa2d_std": 12.644856,
+      "set": "polaris",
+      "CheMeleon": {
+        "value": 481.225,
+        "verdict": "win"
+      },
+      "Chemprop": {
+        "value": 685.891,
+        "verdict": "win"
+      }
+    },
+    "polaris/pkis2-kit-wt-cls-v2": {
+      "main_metric": "pr_auc",
+      "n_seeds": 5,
+      "atomjepa2d_mean": 0.692359,
+      "atomjepa2d_std": 0.036771,
+      "set": "polaris",
+      "CheMeleon": {
+        "value": 0.737108,
+        "verdict": "loss"
+      },
+      "Chemprop": {
+        "value": 0.377296,
+        "verdict": "win"
+      }
+    },
+    "polaris/pkis2-kit-wt-reg-v2": {
+      "main_metric": "mean_squared_error",
+      "n_seeds": 5,
+      "atomjepa2d_mean": 845.07899,
+      "atomjepa2d_std": 26.438976,
+      "set": "polaris",
+      "CheMeleon": {
+        "value": 832.23,
+        "verdict": "loss"
+      },
+      "Chemprop": {
+        "value": 1204.43,
+        "verdict": "win"
+      }
+    },
+    "polaris/pkis2-ret-wt-cls-v2": {
+      "main_metric": "pr_auc",
+      "n_seeds": 5,
+      "atomjepa2d_mean": 0.793219,
+      "atomjepa2d_std": 0.036811,
+      "set": "polaris",
+      "CheMeleon": {
+        "value": 0.594504,
+        "verdict": "win"
+      },
+      "Chemprop": {
+        "value": 0.313821,
+        "verdict": "win"
+      }
+    },
+    "polaris/pkis2-ret-wt-reg-v2": {
+      "main_metric": "mean_squared_error",
+      "n_seeds": 5,
+      "atomjepa2d_mean": 711.34904,
+      "atomjepa2d_std": 56.012525,
+      "set": "polaris",
+      "CheMeleon": {
+        "value": 664.25,
+        "verdict": "loss"
+      },
+      "Chemprop": {
+        "value": 1092.72,
+        "verdict": "win"
+      }
+    },
+    "tdcommons/ames": {
+      "main_metric": "roc_auc",
+      "n_seeds": 5,
+      "atomjepa2d_mean": 0.852296,
+      "atomjepa2d_std": 0.001677,
+      "set": "polaris",
+      "CheMeleon": {
+        "value": 0.851019,
+        "verdict": "win"
+      },
+      "Chemprop": {
+        "value": 0.842468,
+        "verdict": "win"
+      }
+    },
+    "tdcommons/bbb-martins": {
+      "main_metric": "roc_auc",
+      "n_seeds": 5,
+      "atomjepa2d_mean": 0.901927,
+      "atomjepa2d_std": 0.003431,
+      "set": "polaris",
+      "CheMeleon": {
+        "value": 0.869098,
+        "verdict": "win"
+      },
+      "Chemprop": {
+        "value": 0.885163,
+        "verdict": "win"
+      }
+    },
+    "tdcommons/bioavailability-ma": {
+      "main_metric": "roc_auc",
+      "n_seeds": 5,
+      "atomjepa2d_mean": 0.692717,
+      "atomjepa2d_std": 0.025919,
+      "set": "polaris",
+      "CheMeleon": {
+        "value": 0.610575,
+        "verdict": "win"
+      },
+      "Chemprop": {
+        "value": 0.596608,
+        "verdict": "win"
+      }
+    },
+    "tdcommons/caco2-wang": {
+      "main_metric": "mean_absolute_error",
+      "n_seeds": 5,
+      "atomjepa2d_mean": 0.401694,
+      "atomjepa2d_std": 0.030862,
+      "set": "polaris",
+      "CheMeleon": {
+        "value": 0.355979,
+        "verdict": "loss"
+      },
+      "Chemprop": {
+        "value": 0.374442,
+        "verdict": "loss"
+      }
+    },
+    "tdcommons/clearance-hepatocyte-az": {
+      "main_metric": "spearmanr",
+      "n_seeds": 5,
+      "atomjepa2d_mean": 0.399027,
+      "atomjepa2d_std": 0.010328,
+      "set": "polaris",
+      "CheMeleon": {
+        "value": 0.402595,
+        "verdict": "loss"
+      },
+      "Chemprop": {
+        "value": 0.350121,
+        "verdict": "win"
+      }
+    },
+    "tdcommons/clearance-microsome-az": {
+      "main_metric": "spearmanr",
+      "n_seeds": 5,
+      "atomjepa2d_mean": 0.603184,
+      "atomjepa2d_std": 0.005061,
+      "set": "polaris",
+      "CheMeleon": {
+        "value": 0.599766,
+        "verdict": "win"
+      },
+      "Chemprop": {
+        "value": 0.569913,
+        "verdict": "win"
+      }
+    },
+    "tdcommons/cyp2c9-substrate-carbonmangels": {
+      "main_metric": "pr_auc",
+      "n_seeds": 5,
+      "atomjepa2d_mean": 0.537577,
+      "atomjepa2d_std": 0.014859,
+      "set": "polaris",
+      "CheMeleon": {
+        "value": 0.43875,
+        "verdict": "win"
+      },
+      "Chemprop": {
+        "value": 0.425856,
+        "verdict": "win"
+      }
+    },
+    "tdcommons/cyp2d6-substrate-carbonmangels": {
+      "main_metric": "pr_auc",
+      "n_seeds": 5,
+      "atomjepa2d_mean": 0.658826,
+      "atomjepa2d_std": 0.117436,
+      "set": "polaris",
+      "CheMeleon": {
+        "value": 0.652448,
+        "verdict": "win"
+      },
+      "Chemprop": {
+        "value": 0.701544,
+        "verdict": "loss"
+      }
+    },
+    "tdcommons/cyp3a4-substrate-carbonmangels": {
+      "main_metric": "roc_auc",
+      "n_seeds": 5,
+      "atomjepa2d_mean": 0.629182,
+      "atomjepa2d_std": 0.010332,
+      "set": "polaris",
+      "CheMeleon": {
+        "value": 0.613246,
+        "verdict": "win"
+      },
+      "Chemprop": {
+        "value": 0.605561,
+        "verdict": "win"
+      }
+    },
+    "tdcommons/dili": {
+      "main_metric": "roc_auc",
+      "n_seeds": 5,
+      "atomjepa2d_mean": 0.94087,
+      "atomjepa2d_std": 0.00372,
+      "set": "polaris",
+      "CheMeleon": {
+        "value": 0.922609,
+        "verdict": "win"
+      },
+      "Chemprop": {
+        "value": 0.908696,
+        "verdict": "win"
+      }
+    },
+    "tdcommons/half-life-obach": {
+      "main_metric": "spearmanr",
+      "n_seeds": 5,
+      "atomjepa2d_mean": 0.301087,
+      "atomjepa2d_std": 0.047182,
+      "set": "polaris",
+      "CheMeleon": {
+        "value": 0.339788,
+        "verdict": "loss"
+      },
+      "Chemprop": {
+        "value": 0.268837,
+        "verdict": "win"
+      }
+    },
+    "tdcommons/herg": {
+      "main_metric": "roc_auc",
+      "n_seeds": 5,
+      "atomjepa2d_mean": 0.810781,
+      "atomjepa2d_std": 0.013812,
+      "set": "polaris",
+      "CheMeleon": {
+        "value": 0.855817,
+        "verdict": "loss"
+      },
+      "Chemprop": {
+        "value": 0.705155,
+        "verdict": "win"
+      }
+    },
+    "tdcommons/ld50-zhu": {
+      "main_metric": "mean_absolute_error",
+      "n_seeds": 5,
+      "atomjepa2d_mean": 0.550646,
+      "atomjepa2d_std": 0.025527,
+      "set": "polaris",
+      "CheMeleon": {
+        "value": 0.53636,
+        "verdict": "loss"
+      },
+      "Chemprop": {
+        "value": 0.617433,
+        "verdict": "win"
+      }
+    },
+    "tdcommons/lipophilicity-astrazeneca": {
+      "main_metric": "mean_absolute_error",
+      "n_seeds": 5,
+      "atomjepa2d_mean": 0.466732,
+      "atomjepa2d_std": 0.006095,
+      "set": "polaris",
+      "CheMeleon": {
+        "value": 0.444617,
+        "verdict": "loss"
+      },
+      "Chemprop": {
+        "value": 0.456331,
+        "verdict": "loss"
+      }
+    },
+    "tdcommons/pgp-broccatelli": {
+      "main_metric": "roc_auc",
+      "n_seeds": 5,
+      "atomjepa2d_mean": 0.934031,
+      "atomjepa2d_std": 0.001516,
+      "set": "polaris",
+      "CheMeleon": {
+        "value": 0.934151,
+        "verdict": "loss"
+      },
+      "Chemprop": {
+        "value": 0.879432,
+        "verdict": "win"
+      }
+    },
+    "tdcommons/ppbr-az": {
+      "main_metric": "mean_absolute_error",
+      "n_seeds": 5,
+      "atomjepa2d_mean": 7.694116,
+      "atomjepa2d_std": 0.186525,
+      "set": "polaris",
+      "CheMeleon": {
+        "value": 7.80289,
+        "verdict": "win"
+      },
+      "Chemprop": {
+        "value": 8.20025,
+        "verdict": "win"
+      }
+    },
+    "tdcommons/vdss-lombardo": {
+      "main_metric": "spearmanr",
+      "n_seeds": 5,
+      "atomjepa2d_mean": 0.540374,
+      "atomjepa2d_std": 0.007494,
+      "set": "polaris",
+      "CheMeleon": {
+        "value": 0.536802,
+        "verdict": "win"
+      },
+      "Chemprop": {
+        "value": 0.328499,
+        "verdict": "win"
+      }
+    }
+  },
+  "missing_baseline": [],
+  "tally": {
+    "CheMeleon": {
+      "polaris": {
+        "win": 13,
+        "tie": 0,
+        "loss": 15,
+        "n": 28
+      },
+      "moleculeace": {
+        "win": 14,
+        "tie": 0,
+        "loss": 16,
+        "n": 30
+      },
+      "overall": {
+        "win": 27,
+        "tie": 0,
+        "loss": 31,
+        "n": 58
+      }
+    },
+    "Chemprop": {
+      "polaris": {
+        "win": 25,
+        "tie": 0,
+        "loss": 3,
+        "n": 28
+      },
+      "moleculeace": {
+        "win": 30,
+        "tie": 0,
+        "loss": 0,
+        "n": 30
+      },
+      "overall": {
+        "win": 55,
+        "tie": 0,
+        "loss": 3,
+        "n": 58
+      }
+    }
+  }
+}

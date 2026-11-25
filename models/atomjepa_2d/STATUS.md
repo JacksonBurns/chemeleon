@@ -339,3 +339,115 @@ bash scripts/ckpt_axis_proxy.sh                                  # ~45 min GPU
 ```
 
 
+
+---
+
+# Phase E — mini-arm shoot-out + full joint sweep (COMPLETE)
+
+Date: 2026-11-25 · owner: Hermes (Subagent E) · branch `dev/atomjepa2d`
+
+## Step 1 — mini_jointA control pretrain
+
+Ego-recipe joint control for the shoot-out (paper-faithful arm at the mini
+budget): 100k-mol head corpus, 20k steps, bs 256, lr 4.84e-4, seed 42, fp16,
+p-recipe-b 0.0, λ_atom 1.0, λ_sub 1.0. `output/mini_jointA/train_log.txt`:
+**DONE step=20000 samples=5120000 skipped=0** (06:56→07:38 EST, ~42 min,
+~8.0 steps/s, peak 8.59 GB); `encoder_step20000.pt` written.
+
+## Step 2 — mini shoot-out (5 proxies × 4 arms, seed 42, 20 epochs)
+
+`scripts/mini_shootout_proxy.sh` (ckpt_axis pattern, tags
+`mini_shootout_<arm>`): **20/20 cells, 0 crashes** (pass 2 all-resumed);
+20 ledger rows; arms verified `verify_sweep.py` PASS; pivot + verdict in
+`output/finetune/mini_shootout_summary.md` (+ `.json`).
+
+Mean rank over the 5 proxies (val convention = phase D: cls val_auroc, reg
+val_mae; rank 1 = best):
+
+| arm | view recipe | objective | mean rank |
+|---|---|---|---|
+| minib | patch views | joint | **1.60** |
+| mini_atomonly | ego | atom-only | 2.20 |
+| mini_subonly | ego | sub-only | 3.00 |
+| mini_jointA | ego (paper) | joint | 3.20 |
+
+Head-to-heads (proxy W/T/L, quality-signed val): jointA vs minib 3/0/2,
+jointA vs atom-only 1/0/4, jointA vs sub-only 3/1/1.
+
+**Verdict (FINDINGS, does NOT change the sweep config):** at the mini budget
+**recipe B (patch views) ranks best** (1.60 vs ego-joint 3.20; minib wins
+dili/bbb/solu, jointA wins herg/lipo — the mean-quality delta still favors
+jointA, i.e. seed-42 n=1 noise dominates), and **atom-only ≥ joint ≥
+sub-only** — sub-only is the clear loser (loses to joint 1/1/3). Single
+objective does NOT beat joint on the jointA-vs-atom-only mean delta (+0.0011
+for joint). The full sweep keeps **recipe-A joint encoder_step684000.pt**
+(phase-D validated mean rank 2.00), per task spec.
+
+## Step 3 — full joint sweep
+
+`scripts/run_sweep_joint_full.sh` (flags fixed: `--benchmark-set all`,
+`--params-yaml`, `--tag`, empty-array `set -u` guard) →
+`scripts/run_finetune_sweep.py`, ckpt `output/pretrain_joint/encoder_step684000.pt`,
+seeds 42/117/709/1701/9001, 28 polaris + 30 MoleculeACE, frozen
+`atomjepa2d_sweep_config.yaml` (50 epochs, early-stop patience 10).
+
+**290/290 cells OK, 0 failures, 0 retries, wall 559 min (08:07→17:26 EST).**
+Per-seed JSONs + `results_{polaris,moleculeace}_pretrained.json` in
+`output/sweep_joint_full/`; 290 ledger rows
+(`finetune_pretrained:joint_full`, `extra.section="finetune"`).
+
+## Step 4 — verify + summary
+
+* `scripts/verify_sweep.py output/sweep_joint_full polaris pretrained joint_full` → **VERIFY PASS** (140 cells, aggregate==JSON 1e-9, ledger complete, spot-checks ok)
+* `scripts/verify_sweep.py output/sweep_joint_full moleculeace pretrained joint_full` → **VERIFY PASS** (150 cells)
+* `scripts/make_phase_e_summary.py` → `output/sweep_joint_full/summary.md` (per-benchmark mean ± popstd + main metric + 10 published baselines parsed from `analysis/{polaris,moleculeace}_results/*.md`: RF-Morgan, RF-Mordred, CheMeleon, Chemprop, fastprop, GraphTM, Chemprop-Mordred, minimol, MolCLR, MoLFormer; win/tie/loss table; key-proxy table; MACE aggregate) + `results_{polaris,moleculeace}.md` + `winloss.json`.
+
+**Win/tie/loss vs published baselines (direction-aware, main metric, 5-seed
+mean per benchmark, n=58):**
+
+| opponent | polaris W/T/L | MACE W/T/L | overall W/T/L |
+|---|---|---|---|
+| CheMeleon | 13/0/15 | 14/0/16 | **27/0/31** |
+| Chemprop | 25/0/3 | 30/0/0 | **55/0/3** |
+
+Key proxies (Atom-JEPA-2D mean ± popstd vs CheMeleon | Chemprop, published):
+
+| benchmark | metric | ours | CheMeleon | Chemprop |
+|---|---|---|---|---|
+| pkis2-ret-wt-reg | MSE (lower) | 711.3 ± 56.0 | 664.3 | 1092.7 |
+| adme-fang-solu-1 | pearsonr | 0.676 ± 0.007 | 0.677 | 0.587 |
+| dili | roc_auc | 0.941 ± 0.004 | 0.923 | 0.909 |
+| bbb-martins | roc_auc | 0.902 ± 0.003 | 0.869 | 0.885 |
+| herg | roc_auc | 0.811 ± 0.014 | 0.856 | 0.705 |
+| lipo-astrazeneca | MAE (lower) | 0.467 ± 0.006 | 0.445 | 0.456 |
+| pgp-broccatelli | roc_auc | 0.934 ± 0.002 | 0.934 | 0.879 |
+| ames | roc_auc | 0.852 ± 0.002 | 0.851 | 0.843 |
+
+MoleculeACE aggregate (mean RMSE over the 30 tasks, lower better):
+overall **0.673** (CheMeleon 0.668, Chemprop 0.827, RF-Morgan 0.694),
+cliff **0.766** (CheMeleon 0.773, Chemprop 0.891), noncliff **0.621**
+(CheMeleon 0.611, Chemprop 0.797).
+
+**Read:** the frozen encoder_step684000 + H.1.4 recipe beats vanilla Chemprop
+nearly everywhere (55/58, incl. every MACE task) and is at parity with
+CheMeleon (27/58 wins, MACE aggregate within 0.005 RMSE, cliff *better* than
+CheMeleon) on a 2D-only graph featurization — no 3D, no descriptors.
+CheMeleon stays ahead on the descriptor-heavy pkis2 regressions (MSE),
+herg, and lipo.
+
+## Regenerate
+
+```bash
+cd ~/chemeleon-working/models/atomjepa_2d
+conda run -n chemeleon --no-capture-output python -m atomjepa2d.train \
+  --data /media/jackson/pciedisk/unimol/unimol_2d/train_canonical.smiles \
+  --smiles-limit 100000 --steps 20000 --batch-size 256 --lr 4.84e-4 --seed 42 \
+  --dtype fp16 --p-recipe-b 0.0 --lambda-atom 1.0 --lambda-sub 1.0 \
+  --ckpt-every 20000 --num-workers 8 --outdir output/mini_jointA --run-name mini_jointA
+bash scripts/mini_shootout_proxy.sh                       # ~23 min GPU
+/home/jackson/miniforge3/envs/chemeleon/bin/python scripts/summarize_mini_shootout.py
+bash scripts/run_sweep_joint_full.sh                      # ~9.3 h GPU, resumable
+/home/jackson/miniforge3/envs/chemeleon/bin/python scripts/verify_sweep.py output/sweep_joint_full polaris pretrained joint_full
+/home/jackson/miniforge3/envs/chemeleon/bin/python scripts/verify_sweep.py output/sweep_joint_full moleculeace pretrained joint_full
+/home/jackson/miniforge3/envs/chemeleon/bin/python scripts/make_phase_e_summary.py
+```
