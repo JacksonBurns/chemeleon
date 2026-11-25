@@ -9,6 +9,10 @@ source ~/miniforge3/etc/profile.d/conda.sh
 CKPT="${CKPT:-output/pretrain_joint/encoder_step684000.pt}"
 SEEDS="${SEEDS:-42 117 709 1701 9001}"
 OUT="${OUT:-output/sweep_joint_full}"
+# Optional benchmark restriction (space-separated names); empty = all 58.
+BENCH="${BENCH:-}"
+declare -a BENCH_ARGS=()
+if [ -n "$BENCH" ]; then BENCH_ARGS=(--benchmarks $BENCH); fi
 
 python - <<'EOF'
 import subprocess, sys
@@ -18,6 +22,8 @@ if int(r.stdout.strip().split("\n")[0]) > 4000:
 EOF
 
 exec conda run -n chemeleon --no-capture-output python scripts/run_finetune_sweep.py \
+  --benchmark-set all \
   --impl pretrained --ckpt "$CKPT" --seeds $SEEDS \
-  --benchmarks all --out "$OUT" --sweep-tag joint_full \
-  --config atomjepa2d_sweep_config.yaml
+  --benchmarks $BENCH_ARGS --out "$OUT" --tag joint_full \
+  --params-yaml atomjepa2d_sweep_config.yaml \
+  --timeout "${TIMEOUT:-1800}"
