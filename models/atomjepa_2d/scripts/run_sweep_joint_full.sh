@@ -24,6 +24,6 @@ EOF
 exec conda run -n chemeleon --no-capture-output python scripts/run_finetune_sweep.py \
   --benchmark-set all \
   --impl pretrained --ckpt "$CKPT" --seeds $SEEDS \
-  --benchmarks $BENCH_ARGS --out "$OUT" --tag joint_full \
+  ${BENCH_ARGS[@]+"${BENCH_ARGS[@]}"} --out "$OUT" --tag joint_full \
   --params-yaml atomjepa2d_sweep_config.yaml \
   --timeout "${TIMEOUT:-1800}"
