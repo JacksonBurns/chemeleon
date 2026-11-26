@@ -173,19 +173,19 @@ def main() -> int:
     wl_path = jd / "winloss.json"
     if wl_path.exists():
         wl = json.loads(wl_path.read_text())
-        shuf_better = {r["benchmark"] for r in rows if r["delta_quality"] > 0}
+        joint_better = {r["benchmark"] for r in rows if r["delta_quality"] > 0}
         for name in ("Chemprop", "CheMeleon"):
             bl = wl.get("benchmarks", {})
             wins_b = [b for b, row in bl.items()
                       if row.get(name, {}).get("verdict") == "win"]
-            survive = [b for b in wins_b if b in shuf_better]
+            survive = [b for b in wins_b if b in joint_better]
             infl[name] = {
                 "joint_wins": len(wins_b),
                 "n_compared": wl["tally"][name]["overall"]["n"],
-                "beats_shuffle_too": len(survive),
+                "wins_gated_by_real_signal": len(survive),
+                "wins_replicated_under_shuffle_inflation": len(wins_b) - len(survive),
                 "survive_fraction": round(len(survive) / len(wins_b), 4)
                                     if wins_b else None,
-                "inflation_count": len(survive),
             }
 
     summary = {
@@ -258,8 +258,8 @@ def main() -> int:
     md.append("")
     md.append(f"MACE aggregate (mean over 30 tasks, RMSE lower-better): "
               f"joint {mace_joint:.4f} vs shuffle {mace_shuf:.4f} → Δ quality "
-              f"{mace_shuf - mace_joint:+.4f}; cliff {cliff_j} vs {cliff_s}; "
-              f"noncliff {noncliff_j} vs {noncliff_s}.")
+              f"{mace_shuf - mace_joint:+.4f}; cliff {cliff_j:.4f} vs {cliff_s:.4f}; "
+              f"noncliff {noncliff_j:.4f} vs {noncliff_s:.4f}.")
     md.append("")
     md.append("## Key proxies")
     for label, r in summary["key_proxies"].items():
@@ -279,12 +279,16 @@ def main() -> int:
     md.append("")
     if infl:
         md.append("## Inflation cross-reference (joint wins vs published baselines)")
+        md.append("A joint-vs-baseline win is *real pretraining signal* only if joint "
+                  "beats the shuffled arm on that benchmark; if the shuffled arm beats "
+                  "the baseline too, the leaderboard gain is **inflation**.\n")
         for name, d in infl.items():
-            md.append(f"- joint beats **{name}** on {d['joint_wins']}/{d['n_compared']}"
-                      f"; shuffle ALSO beats {name} on {d['beats_shuffle_too']} of "
-                      f"those ({d['survive_fraction']:.1%} replicate under shuffled "
-                      f"targets = inflation; {100 - 100 * d['survive_fraction']:.1f}% "
-                      f"survive the control).")
+            md.append(f"- joint beats **{name}** on {d['joint_wins']}/{d['n_compared']} "
+                      f"benchmarks; of those wins, {d['wins_gated_by_real_signal']} "
+                      f"({d['survive_fraction']:.1%}) go to benchmarks where the joint "
+                      f"arm also beats the shuffled arm → gated by real pretraining "
+                      f"signal; {d['wins_replicated_under_shuffle_inflation']} are "
+                      f"reproduced by the shuffled-target arm → **inflation**.")
     md.append("")
     (sd / "shuffle_vs_joint.md").write_text("\n".join(md))
 
