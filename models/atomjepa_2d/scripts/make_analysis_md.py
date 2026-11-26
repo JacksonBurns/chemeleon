@@ -1,6 +1,8 @@
 #!/usr/bin/env python
 # Copyright (c) 2026 Jackson Burns. MIT license.
-"""Emit analysis-ready GraphTM.md from a tuned sweep dir.
+"""Emit analysis-ready AtomJEPA_2D.md from a tuned sweep dir.
+(adapted from models/graph_tsetlin_machine/scripts/make_analysis_md.py;
+moleculeace metric keys mapped from atomjepa evaluate.py names).
 
 Format copies analysis/{polaris,moleculeace}_results/RF_Morgan.md verbatim in
 shape so analysis/hsd.ipynb / cliffs.ipynb parse it with their existing cell
@@ -58,14 +60,29 @@ def load_eval_runs(sweep_dir: Path) -> dict[int, dict[str, dict]]:
     return dict(out)
 
 
+_META_CACHE: dict[str, tuple[str, list[str]]] = {}
+
+
 def polaris_metric_order(bench_name: str) -> tuple[str, list[str]]:
-    """(target label, metric order) from the benchmark itself (CPU-only)."""
-    import polaris as po
-    bm = po.load_benchmark(bench_name)
-    tc = list(bm.target_cols)[0]
+    """(target label, metric order) from the benchmark itself (CPU-only).
+
+    polaris 0.13.0: po.load_benchmark('owner/slug') crashes
+    (get_benchmark() missing 'slug' — the path is split and splatted as one
+    positional), so call PolarisHubClient.get_benchmark(owner, slug)
+    directly; target_cols is a set, not a list.
+    """
+    from polaris.hub.client import PolarisHubClient
+    if bench_name in _META_CACHE:
+        return _META_CACHE[bench_name]
+    owner, slug = bench_name.split("/", 1)
+    with PolarisHubClient() as client:
+        bm = client.get_benchmark(owner, slug)
+    tc = sorted(bm.target_cols)[0] if isinstance(bm.target_cols, set) \
+        else list(bm.target_cols)[0]
     main = bm.main_metric
     labels = list(dict.fromkeys(
-        [main.label] + [str(x.label) for x in bm.metrics]))
+        [str(main.label)] + [str(x.label) for x in bm.metrics]))
+    _META_CACHE[bench_name] = (tc, labels)
     return tc, labels
 
 
@@ -89,13 +106,18 @@ def main() -> int:
     all_bench = sorted({b for r in runs.values() for b in r})
 
     agg = json.loads((sweep_dir / f"results_{setname}_{impl}.json").read_text())
+    # this sweep dir holds BOTH sets; filter to the requested one
+    all_bench = [b for b in all_bench
+                 if (b.startswith(("polaris/", "tdcommons/"))
+                     if setname == "polaris"
+                     else not b.startswith(("polaris/", "tdcommons/")))]
     meta = {}
     if setname == "polaris":
         for b in all_bench:
             meta[b] = polaris_metric_order(b)
 
     lines: list[str] = []
-    lines.append(f"# Graph Tsetlin Machine Results ({impl} impl)")
+    lines.append(f"# Atom-JEPA 2D Results ({impl} impl)")
     lines.append("timestamp: " + __import__("datetime").datetime.now().isoformat())
     if provenance:  # provenance line (sweep origin, config, commit)
         for pl in provenance.split("\n"):
@@ -122,11 +144,15 @@ def main() -> int:
                 lines.append(df.to_markdown(floatfmt=".6f"))
                 lines.append("\n")
             else:
-                rows = [("overall test rmse", m.get("rmse")),
-                        ("noncliff test rmse", m.get("noncliff_rmse")),
-                        ("cliff test rmse", m.get("cliff_rmse")),
-                        ("overall test mae", m.get("mae")),
-                        ("spearman", m.get("spearman"))]
+                rows = [("overall test rmse",
+                         m.get("rmse", m.get("overall_test_rmse"))),
+                        ("noncliff test rmse",
+                         m.get("noncliff_rmse", m.get("noncliff_test_rmse"))),
+                        ("cliff test rmse",
+                         m.get("cliff_rmse", m.get("cliff_test_rmse"))),
+                        ("overall test mae",
+                         m.get("mae", m.get("mean_absolute_error"))),
+                        ("spearman", m.get("spearman", m.get("spearman")))]
                 rows = [(k, v) for k, v in rows if v is not None]
                 ser = pd.Series(dict(rows), name="value").to_frame()
                 ser.index.name = "metric"
@@ -152,7 +178,8 @@ def main() -> int:
                 items.append(f'    "{b}": {v!r},')
             else:
                 m = runs[seed][b]["metrics"]
-                cl, nc = m.get("cliff_rmse"), m.get("noncliff_rmse")
+                cl = m.get("cliff_rmse", m.get("cliff_test_rmse"))
+                nc = m.get("noncliff_rmse", m.get("noncliff_test_rmse"))
                 if cl is None or nc is None or not (
                         _finite(cl) and _finite(nc)):
                     print(f"WARN {b} seed={seed}: cliff/noncliff rmse missing "
@@ -169,7 +196,7 @@ def main() -> int:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text("\n".join(lines))
     print(f"wrote {out_path}: seeds={seeds} "
-          f"benchmarks={len({b for r in runs.values() for b in r})}")
+          f"benchmarks={len(all_bench)}")
     return 0
 
 
