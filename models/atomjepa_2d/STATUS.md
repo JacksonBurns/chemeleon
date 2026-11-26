@@ -451,3 +451,105 @@ bash scripts/run_sweep_joint_full.sh                      # ~9.3 h GPU, resumabl
 /home/jackson/miniforge3/envs/chemeleon/bin/python scripts/verify_sweep.py output/sweep_joint_full moleculeace pretrained joint_full
 /home/jackson/miniforge3/envs/chemeleon/bin/python scripts/make_phase_e_summary.py
 ```
+
+---
+
+# Phase F — SHUFFLED-LABEL control sweep + rigor comparison (COMPLETE)
+
+Date: 2026-11-26 · owner: Hermes (Subagent F) · branch `dev/atomjepa2d`
+
+**Question (Jackson rule):** pooled gains that the shuffled arm reproduces are
+inflation, not pretraining signal. The shuffle arm (phase-B `--shuffle-targets`
+pretrain, target atom/graph features permuted across molecules within each
+batch — no label signal by construction, `encoder_step684000.pt`, DONE
+175,104,000 samples skip=0) is fine-tuned with the EXACT joint-arm protocol;
+per-benchmark delta = joint − shuffle in quality direction.
+
+## Step 1 — full shuffle sweep
+
+`CKPT=output/pretrain_shuffle/encoder_step684000.pt TAG=shuffle_full
+OUT=output/sweep_shuffle_full bash scripts/run_sweep_joint_full.sh`
+(launcher parameterized `--tag "$TAG"`, default joint_full unchanged).
+Identical frozen config (`atomjepa2d_sweep_config.yaml`, 50 epochs, patience
+10), same seeds 42/117/709/1701/9001, 28 polaris + 30 MoleculeACE,
+sequential-GPU per-cell subprocess harness.
+
+**290/290 cells OK, 0 failures, 0 retries, wall 599.0 min (17:45→03:44 EST).**
+GPU verified idle (1087 MiB) at launch and after completion.
+
+## Step 2 — verify
+
+* `verify_sweep.py output/sweep_shuffle_full polaris pretrained shuffle_full` → **VERIFY PASS** (140 cells, aggregate==JSON 1e-9, 290 ledger rows `finetune_pretrained:shuffle_full`, spot-checks ok)
+* `verify_sweep.py output/sweep_shuffle_full moleculeace pretrained shuffle_full` → **VERIFY PASS** (150 cells)
+
+## Step 3 — shuffle-vs-joint comparison
+
+`scripts/compare_shuffle_vs_joint.py` (adapted from
+graph_tsetlin_machine `compare_sweeps.py`) →
+`output/sweep_shuffle_full/shuffle_vs_joint.{md,json}`.
+
+**Headline: joint beats shuffle on 50/58 benchmarks (8 shuffle-better, 0 ties);
+37/58 unanimous 5/5 seeds.** Mean Δ quality (joint−shuffle, signed):
+**+0.6489** all, polaris **+1.3197** (median +0.0468 — pkis2 MSE scale
+dominates the mean), moleculeace **+0.0229** (median +0.0158).
+
+MACE aggregates (mean over 30 tasks, RMSE): joint **0.6730** vs shuffle
+**0.6959** → Δ quality **+0.0229**; cliff 0.7663 vs 0.7905 (**+0.0242**),
+noncliff 0.6212 vs 0.6462 (**+0.0250**) — the cliff-stratum advantage vs
+Chemprop (0.891) and vs CheMeleon (0.773) is NOT a shuffle artifact: the
+shuffled arm lands at 0.790.
+
+Top-5 Δ: pkis2-ret-wt-reg-v2 **+56.59** MSE, pkis2-egfr-wt-reg-v2 **+26.60**
+MSE, adme-fang-rppb-1 **+0.358** pearsonr, ppbr-az **+0.225** MAE,
+adme-fang-hppb-1 **+0.149** pearsonr.
+Bottom-5 Δ: pkis2-kit-wt-reg-v2 **−47.94** MSE (shuffle 5/5 better —
+kit-reg is the one regression where the real pretraining HURT),
+pkis2-kit-wt-cls-v2 −0.025 pr_auc, CHEMBL2034_Ki −0.0135, CHEMBL233_Ki
+−0.0093, CHEMBL219_Ki −0.0045 RMSE.
+
+Key proxies (Δ quality, seeds J/S): dili +0.0817 (5/0), bbb +0.0031 (5/0),
+herg +0.0387 (5/0), lipo +0.0044 (4/1), solu-1 +0.0376 (5/0), pkis2-ret-wt-reg
++56.59 (5/0), pgp +0.0236 (5/0), ames −0.0015 (2/3 — noise, joint's CheMeleon
+win there is inflation).
+
+**Inflation verdict (the leaderboard cross-reference):** of the joint arm's
+**55 wins vs Chemprop, 47 (85.5%) survive** the shuffled control (joint beats
+shuffle on the same benchmark); **8 replicate under shuffled targets →
+inflation** — CHEMBL2034/219/233/234/236, pkis2-kit-wt-cls, pkis2-kit-wt-reg,
+ames. (The 3 Chemprop wins lost — caco2, cyp2d6, lipo — are benchmarks where
+joint beats shuffle, i.e. real pretraining gains the baseline still edges.)
+Of the **27 wins vs CheMeleon, 26 (96.3%) survive**; only ames is
+inflation. The shuffled arm does NOT reproduce the joint arm's aggregate
+advantage (MACE 0.6959 vs joint 0.6730 vs Chemprop 0.827): most of the
+gap to vanilla Chemprop (0.154 RMSE) is the fine-tuning recipe, and the
+pretraining-specific part is the 0.023 RMSE joint-over-shuffle gap.
+
+**Read:** the Atom-JEPA-2D leaderboard gains are predominantly REAL signal —
+85–96% of the wins vs the two main baselines are gated by the shuffled
+control, and the polaris pkis2-regression/ADME gains (rppb, hppb, caco2,
+cyp2c9, dili, pgp) are large and seed-unanimous. Label the 8 Chemprop +
+1 CheMeleon replicating wins (ames, pkis2-kit, CHEMBL2034/219/233/234/236)
+as inflation; pkis2-kit-wt-reg is a genuine pretraining NEGATIVE (−47.9 MSE,
+5/5 seeds).
+
+## Files
+
+* `scripts/run_sweep_joint_full.sh` — TAG parameterized (default joint_full)
+* `scripts/compare_shuffle_vs_joint.py` — direction-aware per-benchmark Δ,
+  per-seed paired Δ±popstd, sign counts, MACE cliff strata, key proxies,
+  top/bottom-5, inflation cross-ref via `winloss.json`
+* `scripts/shuffle_progress.sh` — monitoring helper
+* `output/sweep_shuffle_full/` — 290 per_seed JSONs, sweep.log,
+  results_{polaris,moleculeace}_pretrained.json, shuffle_vs_joint.{md,json}
+* 290 ledger rows appended (`finetune_pretrained:shuffle_full`, `section=finetune`)
+
+## Regenerate
+
+```bash
+cd ~/chemeleon-working/models/atomjepa_2d
+CKPT=output/pretrain_shuffle/encoder_step684000.pt TAG=shuffle_full \
+  OUT=output/sweep_shuffle_full bash scripts/run_sweep_joint_full.sh   # ~10 h
+/home/jackson/miniforge3/envs/chemeleon/bin/python scripts/verify_sweep.py output/sweep_shuffle_full polaris pretrained shuffle_full
+/home/jackson/miniforge3/envs/chemeleon/bin/python scripts/verify_sweep.py output/sweep_shuffle_full moleculeace pretrained shuffle_full
+/home/jackson/miniforge3/envs/chemeleon/bin/python scripts/compare_shuffle_vs_joint.py output/sweep_joint_full output/sweep_shuffle_full
+```
