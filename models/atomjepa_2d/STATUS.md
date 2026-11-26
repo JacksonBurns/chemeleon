@@ -553,3 +553,38 @@ CKPT=output/pretrain_shuffle/encoder_step684000.pt TAG=shuffle_full \
 /home/jackson/miniforge3/envs/chemeleon/bin/python scripts/verify_sweep.py output/sweep_shuffle_full moleculeace pretrained shuffle_full
 /home/jackson/miniforge3/envs/chemeleon/bin/python scripts/compare_shuffle_vs_joint.py output/sweep_joint_full output/sweep_shuffle_full
 ```
+
+---
+
+# Phase G — leaderboard integration + FINDINGS capstone (COMPLETE)
+
+Date: 2026-11-26 · owner: Hermes (wrap subagent) · branch `dev/atomjepa2d`
+
+* Leaderboard MDs emitted + parse-verified: `analysis/polaris_results/AtomJEPA_2D.md`
+  (140 rows: 28 benchmarks × 5 seeds), `analysis/moleculeace_results/AtomJEPA_2D.md`
+  (300 rows: 30 × {cliff, noncliff} × 5 seeds). Provenance header: ckpt
+  encoder_step684000.pt, sweep dir `output/sweep_joint_full`, commit f1e8121,
+  frozen config yaml, date. Verified by `scripts/verify_analysis_md.py
+  --model AtomJEPA_2D` PASS + standalone replication of both notebooks'
+  parsing cells (hsd regex, cliffs brace-scan) BEFORE the notebook runs.
+* `analysis/hsd.ipynb` + `analysis/cliffs.ipynb` executed (nbconvert, kernel
+  `chemeleon` — kernelspec written this phase): AtomJEPA_2D in all ranking
+  cells. Polaris: Friedman 179.02 (p=3.7e-30, 28b×16m), avg rank **4.32 = #1**
+  (CheMeleon 4.57, CD 2.49 → tied), Tukey winner sets 25/28, win-rate table
+  89.3% (#1). MACE: Friedman 336.76 (p=2.4e-63, 30b×15m), avg rank
+  **2.73 = #2** (behind CheMeleon 2.20, CD 2.26 → tied), winner sets
+  **26/30**, 0/30 nonsignificant cliff gaps. Full tables + exact commands:
+  **`output/sweep_joint_full/stats_digest.md`**.
+* **`FINDINGS.md` is the campaign capstone** (thesis result, what worked,
+  mini shoot-out, dead ends — pkis2-kit-wt-reg pretraining NEGATIVE −47.9
+  5/5 + inflation rows —, open ideas incl. patch-views-at-scale + the 8
+  chemprop PR API gaps, exact reproduction recipe per phase).
+* Full test suite green (count in the closing commit). result_ledger:
+  NO pointer rows appended — the ledger schema is per-FIT records
+  (source/benchmark/seed/params/metrics, `record()`); a capstone MD is not
+  a fit, and the graph_tsetlin_machine precedent (FINDINGS.md) added no
+  ledger row. All 648 existing rows (290 joint + 290 shuffle + 35 ckpt-axis
+  + 20 shoot-out + 10 proxies + 2 smoke/pretrain/corpus + mini pretrains)
+  already carry the campaign's evidence.
+
+CAMPAIGN STATE: COMPLETE — phases A–G. No training outstanding; GPU idle.
