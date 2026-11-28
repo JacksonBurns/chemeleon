@@ -122,8 +122,20 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--ft-dir", default=str(HERE / "output" / "finetune"))
+    ap.add_argument("--prefix", default="ckpt_axis",
+                    help="per-cell out-dir prefix: <ft-dir>/<prefix>_<step> "
+                         "(phase G patchb arm: ckpt_axis_patchb)")
+    ap.add_argument("--out-name", default="ckpt_axis_summary",
+                    help="base name of the summary .md/.json files")
+    ap.add_argument("--title", default="Phase D: checkpoint-axis proxy validation",
+                    help="title line of the generated markdown")
+    ap.add_argument("--purpose", default=None,
+                    help="purpose paragraph override")
     args = ap.parse_args()
     ft = Path(args.ft_dir)
+    prefix, out_name = args.prefix, args.out_name
+    import datetime
+    _today = datetime.date.today().isoformat()
 
     ledger_rows: list[dict] = []
     lp = HERE / "output" / "ledger" / "runs.jsonl"
@@ -134,7 +146,7 @@ def main() -> int:
     data: dict[str, dict[int, dict]] = {b: {} for b in PROXIES}
     crashes: list[dict] = []
     for step in STEPS:
-        out_dir = ft / f"ckpt_axis_{step}"
+        out_dir = ft / f"{prefix}_{step}"
         fails = load_failures(out_dir, args.seed)
         for b in PROXIES:
             cell = load_cell(out_dir, b, args.seed)
@@ -243,10 +255,11 @@ def main() -> int:
 
     n_ok = sum(len(v) for v in data.values())
     summary = {
-        "phase": "D", "purpose": "checkpoint-axis proxy validation: does "
-        "downstream transfer peak at an early pretraining checkpoint "
-        "(suspected corpus overfitting past ~100-200k)?",
-        "date": "2026-11-24", "seed": args.seed,
+        "phase": "D", "purpose": args.purpose or (
+            "checkpoint-axis proxy validation: does "
+            "downstream transfer peak at an early pretraining checkpoint "
+            "(suspected corpus overfitting past ~100-200k)?"),
+        "date": _today, "seed": args.seed,
         "max_epochs": 20,
         "config": "frozen phase-C family config "
                   "(atomjepa2d_sweep_config.yaml __default__ + cls/reg)",
@@ -267,23 +280,27 @@ def main() -> int:
                                    if d and d["in_ledger"]),
     }
 
-    out_json = ft / "ckpt_axis_summary.json"
+    out_json = ft / f"{out_name}.json"
     out_json.write_text(json.dumps(summary, indent=2))
 
     # ---- markdown ----
     def fmt(v):
         return "—" if v is None else f"{v:.4f}"
 
+    import datetime
+    _today = datetime.date.today().isoformat()
     L: list[str] = []
-    L.append("# Atom-JEPA 2D — Phase D: checkpoint-axis proxy validation\n")
-    L.append(f"Date: 2026-11-24 · branch `dev/atomjepa2d` · seed {args.seed} · "
+    L.append(f"# Atom-JEPA 2D — {args.title}\n")
+    L.append(f"Date: {_today} · branch `dev/atomjepa2d` · seed {args.seed} · "
              "max_epochs 20 · frozen phase-C family config "
              "(`atomjepa2d_sweep_config.yaml`) · grid driver "
-             "`scripts/ckpt_axis_proxy.sh` (wraps `run_finetune_sweep.py`, "
-             "sweep_tag `ckpt_axis_<step>`).\n")
-    L.append("Purpose: pick the encoder checkpoint to freeze for the full "
-             "58-benchmark sweep. Suspected overfitting: pretraining loss "
-             "bottomed ~100-200k steps and rose to 0.0054 by 684k.\n")
+             f"`scripts/{prefix.replace('_summary','')}`-driven "
+             "`run_finetune_sweep.py` grid (sweep_tag "
+             f"`{prefix}_<step>`).\n")
+    L.append((args.purpose if args.purpose else
+              "Purpose: pick the encoder checkpoint to freeze for the full "
+              "58-benchmark sweep. Suspected overfitting: pretraining loss "
+              "bottomed ~100-200k steps and rose to 0.0054 by 684k.") + "\n")
     L.append("Metric convention = the phase C smoke table's **val metric** "
              "for internal comparison: cls = val AUROC (higher better), reg = "
              "val MAE on the seeded 10% train-fold carve, raw units "
@@ -428,7 +445,7 @@ def main() -> int:
              "and cross-checked against `output/ledger/runs.jsonl` "
              f"({summary['ledger_rows_in_grid']}/{n_ok} grid cells have a "
              "matching ledger row.*\n")
-    out_md = ft / "ckpt_axis_summary.md"
+    out_md = ft / f"{out_name}.md"
     out_md.write_text("\n".join(L))
 
     print(json.dumps({"cells_ok": n_ok,
