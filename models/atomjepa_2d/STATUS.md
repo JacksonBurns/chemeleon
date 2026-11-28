@@ -738,3 +738,111 @@ CKPT=output/pretrain_patchb/encoder_step684000.pt TAG=patchb_full OUT=output/swe
 None in steps 1–2: 35/35 ckpt-axis + 290/290 sweep cells, 0 failures.jsonl
 entries, 0 timeouts. Step 4 launched and streaming steady; not awaited.
 
+---
+
+# Phase H — PATCH-B arm leaderboard integration + both-arms notebooks (COMPLETE)
+
+Date: 2026-11-28 · owner: Hermes (Subagent H) · branch `dev/atomjepa2d` · CPU-only
+
+**Task:** put the recipe-B (patch views) arm on the CheMeleon leaderboards
+alongside the ego arm and regenerate all four analysis notebooks with both
+arms in the pool.
+
+## Step 1 — leaderboard MDs
+
+`make_analysis_md.py output/sweep_patchb_full {polaris,moleculeace}
+analysis/{polaris,moleculeace}_results/AtomJEPA_2D_PatchB.md --impl pretrained
+"<provenance>"` → **140 + 300 rows**, 5 seed blocks each. Provenance header:
+ckpt `output/pretrain_patchb/encoder_step684000.pt` (recipe-B p-recipe-b 1.0),
+sweep dir `output/sweep_patchb_full` (commits 485fed8 / d793906, 290/290,
+verify PASS), frozen `atomjepa2d_sweep_config.yaml`, seeds 42/117/709/1701/9001,
+date 2026-11-28.
+
+* `verify_analysis_md.py polaris moleculeace --model AtomJEPA_2D_PatchB` →
+  **PARSE VERIFY PASS** (MODEL_SRC entry added); `--model AtomJEPA_2D` → PASS.
+* `scripts/verify_parses_both_arms.py` (NEW — standalone replication of the
+  hsd regex + cliffs brace-scan parsing cells, incl. cliff/noncliff pair
+  ordering) → **PASS for BOTH arms**.
+
+## Step 2 — four notebooks re-executed with both arms
+
+`scripts/run_phase_h_notebooks.sh` — `conda run -n graph-tm jupyter nbconvert
+--execute --inplace --ExecutePreprocessor.kernel_name=chemeleon` over
+hsd/cliffs (full pool, MDs auto-glob) + hsd_subset/cliffs_subset (pool filters
+extended with `AtomJEPA_2D_PatchB`; cliffs selected-strip plot cells now show
+CheMeleon/minimol/[RF]/both arms; subset notebooks gained friedman+Nemenyi
+cells mirroring the full-pool notebooks). **All four exit 0, 0 cell errors**
+(first pass 09:26–09:31; subset notebooks re-run 09:32–09:33 after the friedman
+cells were appended — a mid-batch edit race clobbered one append, redone).
+AtomJEPA_2D AND AtomJEPA_2D_PatchB rows present in every ranking table.
+
+**Full pool:** Polaris (28b × k=17): Friedman 193.23 p=1.84e-32, CD 2.65 —
+avg rank **ego 4.64 #1**, CheMeleon 5.07, **patchb 5.25 #3**; Tukey winner
+sets **ego 25/28 (89.3%)**, **patchb 22/28 (78.6%)**, CheMeleon 20/28.
+MACE (30b × k=16): Friedman 362.21 p=5.86e-68, CD 2.41 — **CheMeleon 2.47,
+ego 3.00, patchb 3.77** (both arms tied with CheMeleon); winner sets
+**ego 26/30 (86.7%)**, **patchb 20/30 (66.7%)** (patchb excluded on
+2034/204/2147/218/231/234/235/287/3979/4792). Cliff t-test nonsignificant
+count /30: **ego 0** (best, with RF), **patchb 2** (tied RF_Mordred),
+CheMeleon 3, Chemprop 8, GraphTM 13. Consistency (cell 14): ego 1/30,
+patchb 2/30 — lowest in pool.
+
+**Published-paper pool (k=10):** Polaris Friedman 101.56 p=7.59e-18, CD 1.59 —
+**ego 3.36 #1**, CheMeleon 3.64, **patchb 3.89 #3**; winner rate ego 82.1% /
+patchb 71.4% / CheMeleon 67.9%; small (<600) strata ego 85.7% patchb 71.4%;
+large strata ego 78.6% patchb 71.4%. MACE Friedman 212.65 p=7.35e-41, CD 1.53 —
+CheMeleon 2.10, **ego 2.60**, **patchb 3.30**; winner rate 73.3% / 63.3%;
+nonsignif cliff 0 / 2.
+
+## Step 3 — digest
+
+`output/sweep_patchb_full/stats_digest_both_arms.md` — full avg-rank +
+winner-set tables for both pools, both arms + all baselines, strata (small/
+large) + cliff tables, sweep aggregates (ego overall 0.6730 / cliff 0.7663 /
+noncliff 0.6212 vs patchb 0.6836 / 0.7809 / 0.6307, CheMeleon 0.6681 /
+0.7733 / —). Raw extracted cells: `stats_digest_raw.json`.
+
+**Read:** the ego arm keeps rank 1 (Polaris) / rank 2 (MACE) with the patchb
+arm added; patchb lands #3 on both boards, inside the CheMeleon CD on
+avg-rank everywhere, strictly behind ego on ranks, winner sets and all three
+MACE strata — the leaderboard view of the phase-G2 verdict (recipe-B's
+mini-budget win does not transfer at 684k).
+
+## Step 4 — plots
+
+12 executed-notebook PNGs → `analysis/{hsd,cliffs,hsd_subset,cliffs_subset}/
+exec_20261128_cell{N}_{i}.png` (scripts/export_notebook_pngs.py). Combined
+grids + Nemenyi ranking bars copied to `output/sweep_patchb_full/plots/`:
+polaris_grid, polaris_ranking, mace_grid, mace_ranking, polaris_subset_grid,
+polaris_subset_selected, mace_subset_grid, mace_subset_cliffdiff (.png).
+New subset Nemenyi CSV/EPS in `analysis/{hsd,cliffs}_subset/`.
+
+## Files (phase H)
+
+* `analysis/polaris_results/AtomJEPA_2D_PatchB.md`,
+  `analysis/moleculeace_results/AtomJEPA_2D_PatchB.md` (NEW)
+* `analysis/{hsd,cliffs,hsd_subset,cliffs_subset}.ipynb` re-executed
+  (pool filters + selected-model cells + subset friedman cells updated)
+* `analysis/*/exec_20261128_*.png`, updated EPS/CSVs (138 modified tracked files)
+* `scripts/verify_parses_both_arms.py`, `scripts/export_notebook_pngs.py`,
+  `scripts/run_phase_h_notebooks.sh` (NEW); `verify_analysis_md.py` +MODEL_SRC
+* `output/sweep_patchb_full/{stats_digest_both_arms.md,stats_digest_raw.json,plots/*}`
+
+## Regenerate
+
+```bash
+cd ~/chemeleon-working
+/home/jackson/miniforge3/envs/chemeleon/bin/python models/atomjepa_2d/scripts/verify_analysis_md.py polaris moleculeace --model AtomJEPA_2D_PatchB
+/home/jackson/miniforge3/envs/chemeleon/bin/python models/atomjepa_2d/scripts/verify_parses_both_arms.py
+bash models/atomjepa_2d/scripts/run_phase_h_notebooks.sh    # ~5 min, CPU
+/home/jackson/miniforge3/envs/chemeleon/bin/python models/atomjepa_2d/scripts/export_notebook_pngs.py 20261128
+```
+
+## Crashes / incomplete cells
+
+None: all four notebooks executed clean (exit 0, zero output errors, all code
+cells executed). One transient: the first hsd_subset friedman-cell append was
+overwritten by the concurrent nbconvert write of that notebook; detected in
+the post-run cell audit and fixed by re-appending + re-executing both subset
+notebooks (exit 0).
+

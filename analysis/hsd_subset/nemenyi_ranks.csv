@@ -1,0 +1,11 @@
+model,mean score,avg rank,rank diff vs CheMeleon,significant vs CheMeleon (Nemenyi)
+AtomJEPA_2D,0.7246,3.36,-0.29,False
+AtomJEPA_2D_PatchB,0.6904,3.89,0.25,False
+CheMeleon,0.7333,3.64,0.0,False
+Chemprop,0.5785,7.25,3.61,True
+MoLFormer,0.5249,6.79,3.14,True
+MolCLR,0.4001,9.25,5.61,True
+RF,0.6577,4.43,0.79,False
+RF_Mordred,0.6331,6.32,2.68,True
+fastprop,0.6512,5.93,2.29,True
+minimol,0.6603,4.14,0.5,False

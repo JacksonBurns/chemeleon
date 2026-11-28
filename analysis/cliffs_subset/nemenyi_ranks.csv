@@ -1,0 +1,11 @@
+model,mean RMSE,avg rank,rank diff vs CheMeleon,significant vs CheMeleon (Nemenyi)
+AtomJEPA_2D,0.6686,2.6,0.5,False
+AtomJEPA_2D_PatchB,0.679,3.3,1.2,False
+CheMeleon,0.6614,2.1,0.0,False
+Chemprop,0.8287,8.9,6.8,True
+MoLFormer,0.7414,7.0,4.9,True
+MolCLR,0.9749,10.0,7.9,True
+RF,0.6985,4.2,2.1,True
+RF_Mordred,0.7316,6.6,4.5,True
+fastprop,0.7296,6.37,4.27,True
+minimol,0.6958,3.93,1.83,True
