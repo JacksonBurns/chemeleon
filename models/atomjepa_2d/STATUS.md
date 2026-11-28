@@ -588,3 +588,153 @@ Date: 2026-11-26 · owner: Hermes (wrap subagent) · branch `dev/atomjepa2d`
   already carry the campaign's evidence.
 
 CAMPAIGN STATE: COMPLETE — phases A–G. No training outstanding; GPU idle.
+
+---
+
+# Phase G2 — PATCH-VIEWS (recipe B) validation chain (COMPLETE)
+
+Date: 2026-11-28 · owner: Hermes (Subagent G-patchb) · branch `dev/atomjepa2d`
+
+**Question:** the phase-E mini shoot-out ranked recipe-B patch views first
+(minib mean rank 1.60 vs recipe-A ego mini_jointA 3.20, "RECIPE B BETTER").
+Does that hold at the FULL 684k-step pretraining budget? Chain: ckpt-axis →
+full 58×5 sweep → ego-vs-patch comparison → shuffle-target rigor control.
+The joint (ego) arm and its numbers are UNCHANGED throughout.
+
+## Step 1 — ckpt-axis on the 7 patchb checkpoints
+
+`CKPT_DIR=output/pretrain_patchb SWEEP_TAG=ckpt_axis_patchb
+bash scripts/ckpt_axis_proxy_patchb.sh` — identical phase-D grid: 5 proxies
+(dili, bbb-martins, herg | lipo-astrazeneca, adme-fang-solu-1) × 7 ckpts ×
+seed 42, max-epochs 20, frozen family config. **35/35 cells, 0 crashes**,
+35 ledger rows (`finetune_pretrained:ckpt_axis_patchb_<step>`).
+Full report: `output/finetune/ckpt_axis_patchb_summary.{md,json}`.
+
+Pivot (val metric: cls AUROC higher-better, reg MAE lower-better):
+
+| proxy | 100k | 200k | 300k | 400k | 500k | 600k | 684k |
+|---|---|---|---|---|---|---|---|
+| dili | 0.7756 | 0.7867 | 0.7922 | 0.7618 | 0.7895 | **0.7978** | 0.7950 |
+| bbb-martins | **0.9493** | 0.9204 | 0.9328 | 0.9330 | 0.9394 | 0.9308 | 0.9321 |
+| herg | 0.7934 | **0.8299** | 0.8247 | 0.8212 | 0.8125 | 0.8160 | **0.8299** |
+| lipo-astrazeneca | 0.5063 | 0.5195 | 0.5336 | 0.5127 | **0.5046** | 0.5183 | 0.5132 |
+| adme-fang-solu-1 | 0.4111 | 0.4227 | 0.4117 | 0.4060 | 0.4001 | **0.3960** | 0.3990 |
+
+Mean rank (1 = best): **684k 2.90** > 500k 3.20 > 600k 3.60 > 100k 4.20 =
+400k 4.20 > 300k 4.60 > 200k 5.30. Monotonicity: 0/5 proxies show the
+overfitting signature (Spearman ρ < −0.4); dili +0.68 and solu-1 +0.86
+IMPROVE with steps — same shape as the joint arm's phase D.
+
+**RankMe-drift question (248@364k → 197@564k → 219@684k): NO transfer
+deficit at 684k.** Despite the mid-run RankMe collapse (−21% 364k→564k) and
+the 10× pretraining-loss rise (0.0032@200k → 0.0337@684k), 684k is best by
+mean rank AND z-quality (+0.542) and best on the TEST main metric on 3/5
+proxies (dili 0.9170, bbb 0.9184, lipo 0.5092). The axis is U-shaped — the
+200k/300k trough is the weak region, not 684k. The collapse tracks the JEPA
+loss floor, not transfer: a representation-collapse warning sign, not a
+measured deficit. Full sweep = arbiter.
+
+## Step 2 — full 58×5 sweep at the winner
+
+DECISION: 684k is rank #1 by mean rank (2.90) → top-3 → default to 684k per
+spec. `CKPT=output/pretrain_patchb/encoder_step684000.pt TAG=patchb_full
+OUT=output/sweep_patchb_full bash scripts/run_sweep_joint_full.sh` —
+identical frozen config, seeds 42/117/709/1701/9001. **290/290 cells, 0
+failures, 0 retries, wall 572.0 min (23:13→08:45 EST).**
+`verify_sweep.py` → **PASS** on polaris (140 cells) and moleculeace
+(150 cells); 290 ledger rows `finetune_pretrained:patchb_full`.
+Summary: `output/sweep_patchb_full/summary.md` + `winloss.json`.
+
+Win/tie/loss vs published baselines (direction-aware, main metric):
+
+| arm | vs Chemprop | vs CheMeleon |
+|---|---|---|
+| patchb | **55 W / 0 T / 3 L** | **21 W / 0 T / 37 L** |
+| ego (joint, phase E) | 55 / 0 / 3 | 27 / 0 / 31 |
+
+The patch arm matches the ego arm exactly vs vanilla Chemprop — **the same
+3 losses** (`tdcommons/caco2-wang`, `tdcommons/cyp2d6-substrate-carbonmangels`,
+`tdcommons/lipophilicity-astrazeneca`) and 55 wins — confirming the
+Chemprop-facing strength is the shared frozen fine-tune recipe, not the view
+recipe. It LOSES 6 CheMeleon matchups (21 vs 27): parity with the
+foundation-model baseline is view-recipe-dependent and ego wins it.
+
+## Step 3 — ego-vs-patch comparison (scripts/compare_arms.py)
+
+Generalized phase-F comparator: `compare_arms.py <a_dir> <b_dir> --tag-a
+patchb --tag-b ego` → `output/sweep_patchb_full/patchb_vs_ego.{md,json}`
+(validated by exact replication of phase-F shuffle_vs_joint: 50/8/0,
++0.6489, cliff 0.7663).
+
+* **Ego beats patchb on 43/58 benchmarks** (patchb 15, 0 ties); 27 of ego's
+  43 are unanimous 5/5 seeds, 9 of patchb's 15. Mean rank ego **1.2586** vs
+  patchb **1.7414**. Mean Δ quality (patchb − ego): **−3.661** all /
+  **−7.573** polaris (pkis2-scale) / −0.0106 moleculeace (RMSE).
+* MACE aggregates (mean over 30 tasks, RMSE lower-better):
+  overall patchb **0.6836** vs ego **0.6730** (CheMeleon 0.6681);
+  cliff **0.7809** vs **0.7663** (CheMeleon 0.7733 — ego beats it, patchb
+  does NOT); noncliff **0.6307** vs **0.6212**.
+* Key proxies (Δ = patchb − ego, quality): bbb **+0.0137 (5/5)**, pgp
+  **+0.0078 (5/5)**, ames **+0.0029 (5/5)**; dili −0.0094 (0/5), solu-1
+  −0.0153 (0/5), herg −0.0111 (1/5), lipo −0.0051 (1/5), pkis2-ret-reg
+  **−107.3 MSE (0/5)**, pkis2-kit-reg **−104.4 MSE (0/5)** — the two big
+  polaris regressions the joint arm was strongest on collapse for the patch
+  arm; patchb's top wins are bioavailability-ma +0.0356 and pkis2-egfr-reg
+  +0.026.
+
+**VERDICT: the full-scale evidence INVERTS the mini shoot-out.** At 34× the
+pretraining budget the ego-view arm dominates: 43/58 head-to-head (mean-rank
+gap 1.26 vs 1.74), all three MACE strata, and +6 CheMeleon wins.
+The mini-budget ranking (patch 1.60 vs ego 3.20) is confirmed as a
+small-budget design-space probe that does NOT transfer — matching its own
+published caveat ("not a leaderboard claim"). The patchb RankMe compression
+is consistent with the mechanism: patch-target prediction saturates early
+(loss floor 0.0032@200k then 10× rise), compressing the EMA target rank,
+while ego views keep improving transfer through 684k (joint loss 0.0054
+final, RankMe 241 stable).
+
+## Step 4 — shuffle-patchb pretrain (rigor control) LAUNCHED
+
+`scripts/launch_patchb_shuffle.sh` (mkdir outdir BEFORE redirect — the
+phase-F pitfall): exact `queue_all_pretrains.sh` shuffle recipe +
+`--p-recipe-b 1.0 --lambda-atom 1.0 --lambda-sub 1.0 --shuffle-targets`,
+684k steps, bs256, lr 4.84e-4, seed 42, fp16.
+**Launched 2026-11-28 08:51 EST; conda-run PID 3125738, training python PID
+3125751.** Verified in `output/pretrain_patchb_shuffle/console.log`:
+`SHUFFLED-TARGET control arm` line present, step 1000/1500+ reached,
+7.9 steps/s ≈ 24 h ETA, n_skipped=0, peak 3.88 GB. NOT awaited (task spec)
+— next phase: sweep `output/pretrain_patchb_shuffle/encoder_step684000.pt`
+with TAG=patchb_shuffle_full and gate the patchb arm's 55 Chemprop wins the
+same way phase F gated the joint arm's.
+
+## Files (phase G2)
+
+* `scripts/ckpt_axis_proxy_patchb.sh` — patchb ckpt-axis grid driver
+* `scripts/summarize_ckpt_axis.py` — +`--prefix/--out-name/--title/--purpose`
+* `scripts/compare_arms.py` — generalized arm-vs-arm comparator (phase-F
+  validated by exact replication)
+* `scripts/make_phase_e_summary.py` — +`--sweep/--title/--header`
+* `scripts/launch_patchb_shuffle.sh`, `scripts/_shuffle_patchb_status.sh`
+* `output/finetune/ckpt_axis_patchb_<step>/` (35 cells) + `ckpt_axis_patchb_summary.{md,json}`
+* `output/sweep_patchb_full/` — 290 per_seed JSONs, results_{polaris,moleculeace}_pretrained.json, summary.md, winloss.json, patchb_vs_ego.{md,json}
+* `output/pretrain_patchb_shuffle/` — running (console.log, metrics.jsonl)
+* 325 ledger rows appended (35 ckpt_axis_patchb + 290 patchb_full)
+
+## Regenerate
+
+```bash
+cd ~/chemeleon-working/models/atomjepa_2d
+CKPT_DIR=output/pretrain_patchb SWEEP_TAG=ckpt_axis_patchb bash scripts/ckpt_axis_proxy_patchb.sh   # ~40 min
+/home/jackson/miniforge3/envs/chemeleon/bin/python scripts/summarize_ckpt_axis.py --prefix ckpt_axis_patchb --out-name ckpt_axis_patchb_summary --title "Phase G: checkpoint-axis proxy validation — PATCH-VIEWS (recipe B) arm"
+CKPT=output/pretrain_patchb/encoder_step684000.pt TAG=patchb_full OUT=output/sweep_patchb_full bash scripts/run_sweep_joint_full.sh   # ~10 h
+/home/jackson/miniforge3/envs/chemeleon/bin/python scripts/verify_sweep.py output/sweep_patchb_full polaris pretrained patchb_full    # PASS
+/home/jackson/miniforge3/envs/chemeleon/bin/python scripts/verify_sweep.py output/sweep_patchb_full moleculeace pretrained patchb_full # PASS
+/home/jackson/miniforge3/envs/chemeleon/bin/python scripts/make_phase_e_summary.py --sweep output/sweep_patchb_full --title "Phase G full patchb (recipe-B views) sweep (summary)"
+/home/jackson/miniforge3/envs/chemeleon/bin/python scripts/compare_arms.py output/sweep_patchb_full output/sweep_joint_full --tag-a patchb --tag-b ego
+```
+
+## Crashes / incomplete cells
+
+None in steps 1–2: 35/35 ckpt-axis + 290/290 sweep cells, 0 failures.jsonl
+entries, 0 timeouts. Step 4 launched and streaming steady; not awaited.
+
