@@ -13,6 +13,7 @@ Run AFTER verify_sweep.py PASSES:
 """
 from __future__ import annotations
 
+import argparse
 import json
 import subprocess
 import sys
@@ -26,12 +27,20 @@ sys.path.insert(0, str(HERE / "scripts"))
 from summarize_benchmarks import (ANALYSIS, LOWER_BETTER, REPO,  # noqa: E402
                                   collect, fmt, parse_baseline_md)
 
-SWEEP = HERE / "output" / "sweep_joint_full"
+DEFAULT_SWEEP = HERE / "output" / "sweep_joint_full"
 SETS = ("polaris", "moleculeace")
 BASE_NAMES = list(ANALYSIS["polaris"])  # RF-Morgan, RF-Mordred, CheMeleon, Chemprop, fastprop, GraphTM, +6 more
 
 
 def main() -> int:
+    ap = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
+    ap.add_argument("--sweep", default=str(DEFAULT_SWEEP),
+                    help="verified sweep dir (phase E: output/sweep_joint_full)")
+    ap.add_argument("--title", default="Phase E full joint sweep (summary)")
+    ap.add_argument("--header", default=None,
+                    help="provenance paragraph override (ckpt/seeds/tag)")
+    args = ap.parse_args()
+    SWEEP = Path(args.sweep)
     # 1) per-set results.md via the frozen summarizer (also used standalone)
     for s in SETS:
         subprocess.run([sys.executable, str(HERE / "scripts" / "summarize_benchmarks.py"),
@@ -49,8 +58,9 @@ def main() -> int:
                    for b, runs in evals.items()}
 
     L: list[str] = []
-    L.append("# Atom-JEPA 2D — Phase E full joint sweep (summary)\n")
-    L.append("Date: 2026-11-25 · branch `dev/atomjepa2d` · ckpt "
+    L.append(f"# Atom-JEPA 2D — {args.title}\n")
+    L.append(args.header if args.header else
+             "Date: 2026-11-25 · branch `dev/atomjepa2d` · ckpt "
              "`output/pretrain_joint/encoder_step684000.pt` (frozen, phase D) · "
              "seeds 42/117/709/1701/9001 · 28 polaris + 30 MoleculeACE · "
              "frozen family config `atomjepa2d_sweep_config.yaml` "
