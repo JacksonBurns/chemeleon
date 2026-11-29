@@ -19,7 +19,9 @@ E=/media/jackson/pciedisk/conda-envs/chemeleon/bin/python
 D=~/chemeleon-working/models/atomjepa_2d/scripts/mvc_finetune.py
 cd ~/src/model-validation-central/studies/atomjepa2d
 mkdir -p logs
-export AJ_NUM_WORKERS=2
+export AJ_NUM_WORKERS=1   # each dataloader worker is ~0.5 GB RSS; pool 2 x
+                          # 3 loaders must stay under the systemd-oomd 50%
+                          # (15.5 GB) ceiling with the session baseline
 
 # small -> large, biogen first (complete data set early, cheap endpoints first)
 JOBS="biogen:LOG_RPPB biogen:LOG_HPPB biogen:LOG_SOL biogen:LOG_MDR1_ER

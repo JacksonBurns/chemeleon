@@ -7,7 +7,7 @@ E=/media/jackson/pciedisk/conda-envs/chemeleon/bin/python
 D=~/chemeleon-working/models/atomjepa_2d/scripts/mvc_finetune.py
 cd ~/src/model-validation-central/studies/atomjepa2d
 mkdir -p logs
-export AJ_NUM_WORKERS=2
+export AJ_NUM_WORKERS=1   # RSS-bound (OOM kill history); see st sweep note
 N=${1:-2}
 
 FAMS="biogen:permeability biogen:physchem_binding biogen:metabolism
