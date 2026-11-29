@@ -858,3 +858,93 @@ Per Jackson ("remove our 2nd atom jepa 2d effort, keep only the first, better on
 the ego arm only as "AtomJEPA 2D"; the phase-G verdict that motivated this (recipe-B does
 not transfer at 684k; ego beats patchb 43/58) is retained in FINDINGS.md, and the sweep
 data stays on disk at `output/sweep_patchb_full/` (untracked-in-pool, not deleted).
+
+
+---
+
+# WSP Phase I — leaderboard cleanup (ego-only) + weight-space diagnostics D1–D4 (COMPLETE)
+
+Date: 2026-11-28 · owner: Hermes (Subagent I) · branch `dev/atomjepa2d` · **CPU-only** (no GPU; phase-II proxies NOT run)
+
+## Job 1 — ego-only leaderboards finished
+
+- Subset notebooks (`analysis/hsd_subset.ipynb`, `analysis/cliffs_subset.ipynb`): the
+  crashed agent had already removed `AtomJEPA_2D_PatchB` from every pool filter / model
+  list (verified: 0 occurrences in cell SOURCES of all four notebooks); remaining 1+23
+  grep hits were STALE executed outputs. Two stale "phase H: both arms" comment headers
+  reworded to "WSP phase I: ego arm only".
+- All FOUR notebooks re-executed fresh, ego-only pools
+  (`conda run -n graph-tm jupyter nbconvert --to notebook --execute --inplace
+  --ExecutePreprocessor.kernel_name=chemeleon --ExecutePreprocessor.timeout=900`):
+  exit 0 each, **0 cell errors, 0 PatchB occurrences** in the executed notebooks
+  (source + outputs), AtomJEPA_2D present in every ranking table.
+  Logs: `analysis/*_exec_20261128c.log`.
+- Ego-only standings: Polaris full pool (k=16) Friedman 179.02 p=3.7e-30 CD 2.49 —
+  **ego avg rank 4.32 #1**, CheMeleon 4.57; winner-set **ego 25/28 (89.3%)**.
+  MACE full pool (k=15) Friedman 336.76 p=2.4e-63 CD 2.26 — CheMeleon 2.20,
+  **ego 2.73 #2** (inside CD), winner-set **26/30 (86.7%)**, cliff nonsignificant **0/30**.
+  Published-paper pool: Polaris (k=9) CD 1.43 — **ego 3.04 #1**, winner 24/28 (85.7%),
+  small/large strata 12/14 + 12/14; MACE (k=9) CD 1.39 — CheMeleon 1.83, **ego 2.33**,
+  winner 22/30 (73.3%), cliff nonsignificant 0/30.
+- Digest: `output/sweep_joint_full/stats_digest_ego_only.md` (+ raw cells JSON).
+- Plots: `analysis/*/exec_20261128c_cell{N}_{i}.png` (12 figures) + readable copies in
+  `output/sweep_joint_full/plots/` (polaris_grid, polaris_ranking, mace_grid,
+  mace_ranking, polaris_subset_grid, polaris_subset_selected, mace_subset_grid,
+  mace_subset_cliffdiff).
+
+## Job 2 — WSP diagnostics D1–D4 (protocol `WSP_PILOT_PROTOCOL.md`)
+
+`scripts/wsp_diagnostics.py` (NEW) on ckpt `output/pretrain_joint/encoder_step684000.pt`
+(strict load into chemprop 2.3.1 `BondMessagePassing(d_v=52,d_e=2,d_h=2048,depth=6,
+bias=False)` — verified). Outputs `output/wsp/diagnostics.{md,json}` + 3 ledger rows
+(section="wsp", source wsp_diagnostics:*). CPU only, no proxy evaluations.
+
+- **D1**: erank W_i **19.9**/54, W_h **1466**/2048, W_o **1440**/2048; cond W_i 3224,
+  W_h **35556**, W_o 2262; dead(<½med) rows W_i 296, W_o 2; dead cols W_i 25, W_o 33.
+- **D2**: atom pathway mean|W_o[:,0:52]|/mean|W_o[:,52:2100]| = **0.900** (per-row median
+  0.787; 0 rows < 0.1). NOTE the protocol's "cols 2048..2099" label is inside the hidden
+  block (W_o consumes cat(x_v, m_v)); the task-literal slices report ratio 1.020. **The
+  "suppressed atom pathway" hypothesis is FALSIFIED** — the direct path is balanced.
+- **D3** (20k corpus mols, RIGR, mean-pooled 2048-d fp32, 16k/4k, RidgeCV 1e-2..1e4,
+  train standardization; test R²): ExactMolWt **0.837**, TPSA **0.832**, MolLogP **0.841**,
+  NumAromaticRings **0.833**, RingCount **0.896**, NumHalogenAtoms **0.887**,
+  NumHDonors **0.849**, NumHAcceptors **0.789** (mean 0.845; all alpha 1e3..3.2e3).
+  Encode wall 274 s; 20000/20000 kept (0 featurizer skips).
+- **D4** (ego arm, 5 seeds): pkis2-ret-wt-reg MSE **711.3±62.6** (CheMeleon 664.3,
+  Chemprop 1092.7 — ego −47 vs CheMeleon); pkis2-kit-wt-reg **845.1±29.6** (832.2 /
+  1204.4); herg AUC **0.811±0.015** (0.856 / 0.705); pgp **0.9340±0.0017** (0.9342 /
+  0.8794 — parity); ames **0.8523±0.0019** (0.8510 / 0.8425 — win); CHEMBL1862_Ki
+  **0.7225±0.0105** (0.7783 / 0.9475 — win). Linkage: deficits sit in atom-resolution
+  contact/physchem detail (pkis2-reg, herg), not bulk size (decodable at R²~0.85) →
+  repair targets are in the MP subspace (D1), not the readout gain (D2).
+- **PROPOSED EDIT PRIORS** (ranked by derived evidence scores): **E1 channel gains 4/4**
+  (296 dead W_i rows, cond 3.6e4) → g[j]=median/norm clipped [0.5,4] on the k=64
+  lowest-norm W_o rows/W_h cols; **E3 low-rank 3/4** (28–30% of W_h/W_o erank unused;
+  r≤8 / r≤4 on TRAIN-only residuals); **E4 residual readout 2/4** (mean R² 0.845 →
+  ~15% injectable residual; beta{0.5,1,2}); **E2 atom boost 1/4** (hypothesis falsified;
+  alpha{1.5,2} demoted to control).
+- `tests/test_wsp.py` (NEW, 10 tests): D1 stats ranges/identity erank, D2 mock-column
+  indexing (atom=0→ratio 0, atom=2→ratio 2), literal-slice mock, 500-mol synthetic
+  encode+probe pipeline (incl. cache reuse + row alignment asserts), linear-target R²>0.99,
+  descriptor/halogen SMARTS, reservoir determinism, ckpt strict-load, D4 tabulation.
+  **Full suite: 79 passed** (69 pre-existing + 10 new), CPU, 27 s.
+
+## Files (WSP phase I)
+
+* `scripts/wsp_diagnostics.py`, `tests/test_wsp.py` (NEW)
+* `output/wsp/{diagnostics.md,diagnostics.json,embeddings20k.npz,embeddings20k.meta.json}`
+* `output/sweep_joint_full/{stats_digest_ego_only.md,stats_digest_raw_ego_only.json,plots/*}`
+* `analysis/{hsd,cliffs,hsd_subset,cliffs_subset}.ipynb` re-executed +
+  `analysis/*/exec_20261128c_*.png` + EPS/CSVs
+* `output/ledger/runs.jsonl` (+3 wsp rows from the final run; an earlier smoke run's
+  3 rows predate the priors-rank revision)
+
+## Regenerate
+
+```bash
+cd ~/chemeleon-working/models/atomjepa_2d
+/home/jackson/miniforge3/envs/chemeleon/bin/python scripts/wsp_diagnostics.py   # ~6 min CPU
+bash /tmp/wsp_reexec.sh   # notebooks; then:
+sed -e 's#sweep_patchb_full#sweep_joint_full#' scripts/export_notebook_pngs.py > /tmp/e.py
+/home/jackson/miniforge3/envs/chemeleon/bin/python /tmp/e.py 20261128c
+```

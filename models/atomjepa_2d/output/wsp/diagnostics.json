@@ -1,0 +1,299 @@
+{
+ "meta": {
+  "date": "2026-11-28",
+  "protocol": "WSP_PILOT_PROTOCOL.md",
+  "phase": "I",
+  "device": "cpu",
+  "d3": {
+   "ckpt": "/home/jackson/chemeleon-working/models/atomjepa_2d/output/pretrain_joint/encoder_step684000.pt",
+   "corpus": "/media/jackson/pciedisk/unimol/unimol_2d/train_canonical.smiles",
+   "seed": 20261128,
+   "n_sampled": 20000,
+   "n_feat_skipped": 0,
+   "n_final": 20000,
+   "d_h": 2048,
+   "props": [
+    "ExactMolWt",
+    "TPSA",
+    "MolLogP",
+    "NumAromaticRings",
+    "RingCount",
+    "NumHalogenAtoms",
+    "NumHDonors",
+    "NumHAcceptors"
+   ],
+   "encode_wall_s": 274.2
+  }
+ },
+ "D1": {
+  "W_i": {
+   "name": "W_i",
+   "shape": [
+    2048,
+    54
+   ],
+   "frobenius": 25.588727951049805,
+   "spectral": 14.23081111907959,
+   "effective_rank": 19.94516342441051,
+   "condition_number": 3224.097900390625,
+   "row_norm_mean": 0.5187325477600098,
+   "row_norm_median": 0.5200468301773071,
+   "row_norm_std": 0.22502383589744568,
+   "row_norm_min": 0.06338263303041458,
+   "row_norm_max": 1.735328197479248,
+   "col_norm_mean": 2.0129804611206055,
+   "col_norm_median": 0.2806316912174225,
+   "col_norm_std": 2.841399908065796,
+   "col_norm_min": 0.004693156573921442,
+   "col_norm_max": 10.082676887512207,
+   "n_dead_rows": 296,
+   "n_dead_cols": 25,
+   "n_dead_cols_10pct": 15
+  },
+  "W_h": {
+   "name": "W_h",
+   "shape": [
+    2048,
+    2048
+   ],
+   "frobenius": 75.40071868896484,
+   "spectral": 12.020048141479492,
+   "effective_rank": 1466.1955361359328,
+   "condition_number": 35555.9296875,
+   "row_norm_mean": 1.65712308883667,
+   "row_norm_median": 1.663547158241272,
+   "row_norm_std": 0.17327988147735596,
+   "row_norm_min": 0.5821388959884644,
+   "row_norm_max": 2.397583246231079,
+   "col_norm_mean": 1.6523537635803223,
+   "col_norm_median": 1.627823829650879,
+   "col_norm_std": 0.2140320986509323,
+   "col_norm_min": 0.9827283024787903,
+   "col_norm_max": 3.7700929641723633,
+   "n_dead_rows": 4,
+   "n_dead_cols": 0,
+   "n_dead_cols_10pct": 0
+  },
+  "W_o": {
+   "name": "W_o",
+   "shape": [
+    2048,
+    2100
+   ],
+   "frobenius": 79.1074447631836,
+   "spectral": 16.704837799072266,
+   "effective_rank": 1439.973335209687,
+   "condition_number": 2261.761962890625,
+   "row_norm_mean": 1.7302932739257812,
+   "row_norm_median": 1.69333815574646,
+   "row_norm_std": 0.24866211414337158,
+   "row_norm_min": 0.12242698669433594,
+   "row_norm_max": 3.631458044052124,
+   "col_norm_mean": 1.67243230342865,
+   "col_norm_median": 1.6340636014938354,
+   "col_norm_std": 0.4278457462787628,
+   "col_norm_min": 0.0007456920575350523,
+   "col_norm_max": 7.551438808441162,
+   "n_dead_rows": 2,
+   "n_dead_cols": 33,
+   "n_dead_cols_10pct": 26
+  }
+ },
+ "D2_atom_pathway": {
+  "atom_cols": "0:52",
+  "hidden_cols": "52:2100",
+  "mean_abs_atom": 0.02568354457616806,
+  "mean_abs_hidden": 0.02853211760520935,
+  "global_ratio": 0.9001625776290894,
+  "per_row_atom_mean": 0.02568354457616806,
+  "per_row_hid_mean": 0.02853211760520935,
+  "per_row_ratio_mean": 0.9187710285186768,
+  "per_row_ratio_median": 0.7868647575378418,
+  "per_row_ratio_min": 0.21300660073757172,
+  "per_row_ratio_max": 5.667930603027344,
+  "per_row_ratio_p10": 0.43236881494522095,
+  "per_row_ratio_p90": 1.5422046184539795,
+  "n_rows_ratio_lt_0p1": 0
+ },
+ "D2_literal_slices": {
+  "slice_a": "2048:2100",
+  "slice_b": "0:2048",
+  "mean_a": 0.0290078055113554,
+  "mean_b": 0.0284477099776268,
+  "global_ratio": 1.019688606262207,
+  "per_row_ratio_mean": 1.0206019878387451,
+  "per_row_ratio_median": 1.0150796175003052
+ },
+ "D3_ridge_probes": {
+  "ExactMolWt": {
+   "alpha": 3162.2776601683795,
+   "r2_test": 0.8365296222312887,
+   "y_std": 99.36290865143505
+  },
+  "TPSA": {
+   "alpha": 1778.2794100389228,
+   "r2_test": 0.8323483447584479,
+   "y_std": 30.52310676301815
+  },
+  "MolLogP": {
+   "alpha": 1778.2794100389228,
+   "r2_test": 0.8407807236721812,
+   "y_std": 1.7207449953525285
+  },
+  "NumAromaticRings": {
+   "alpha": 1778.2794100389228,
+   "r2_test": 0.8325205396245718,
+   "y_std": 1.0889958390655945
+  },
+  "RingCount": {
+   "alpha": 1778.2794100389228,
+   "r2_test": 0.8958512510209712,
+   "y_std": 1.19174897570593
+  },
+  "NumHalogenAtoms": {
+   "alpha": 1000.0,
+   "r2_test": 0.8874133340621774,
+   "y_std": 1.0653410527131115
+  },
+  "NumHDonors": {
+   "alpha": 1778.2794100389228,
+   "r2_test": 0.8491128729015136,
+   "y_std": 1.0925885547644114
+  },
+  "NumHAcceptors": {
+   "alpha": 1778.2794100389228,
+   "r2_test": 0.7891379437529983,
+   "y_std": 1.8161993110624264
+  }
+ },
+ "D4_ego_arm_linkage": {
+  "polaris/pkis2-ret-wt-reg-v2": {
+   "metric": "mean_squared_error",
+   "ego_mean": 711.3490396949476,
+   "ego_std": 62.62390725471251,
+   "ego_per_seed": {
+    "117": 670.2988132527113,
+    "1701": 675.6289619460299,
+    "42": 675.534294261587,
+    "709": 717.1164355904665,
+    "9001": 818.1666934239435
+   },
+   "CheMeleon": 664.25,
+   "CheMeleon_verdict": "loss",
+   "Chemprop": 1092.72,
+   "Chemprop_verdict": "win",
+   "gap_vs_CheMeleon_signed": -47.09903969494758
+  },
+  "polaris/pkis2-kit-wt-reg-v2": {
+   "metric": "mean_squared_error",
+   "ego_mean": 845.0789897792696,
+   "ego_std": 29.559674000120534,
+   "ego_per_seed": {
+    "117": 852.9147526167649,
+    "1701": 888.2498683737037,
+    "42": 834.5083383968441,
+    "709": 806.9626700588625,
+    "9001": 842.7593194501724
+   },
+   "CheMeleon": 832.23,
+   "CheMeleon_verdict": "loss",
+   "Chemprop": 1204.43,
+   "Chemprop_verdict": "win",
+   "gap_vs_CheMeleon_signed": -12.848989779269573
+  },
+  "tdcommons/herg": {
+   "metric": "roc_auc",
+   "ego_mean": 0.810780559646539,
+   "ego_std": 0.015441950875388626,
+   "ego_per_seed": {
+    "117": 0.7916053019145803,
+    "1701": 0.8319587628865979,
+    "42": 0.8185567010309278,
+    "709": 0.809720176730486,
+    "9001": 0.802061855670103
+   },
+   "CheMeleon": 0.855817,
+   "CheMeleon_verdict": "loss",
+   "Chemprop": 0.705155,
+   "Chemprop_verdict": "win",
+   "gap_vs_CheMeleon_signed": -0.045036440353461105
+  },
+  "tdcommons/pgp-broccatelli": {
+   "metric": "roc_auc",
+   "ego_mean": 0.9340309250866434,
+   "ego_std": 0.0016949011524726584,
+   "ego_per_seed": {
+    "117": 0.9352839242868568,
+    "1701": 0.9351506264996001,
+    "42": 0.9319514796054386,
+    "709": 0.9324180218608371,
+    "9001": 0.9353505731804852
+   },
+   "CheMeleon": 0.934151,
+   "CheMeleon_verdict": "loss",
+   "Chemprop": 0.879432,
+   "Chemprop_verdict": "win",
+   "gap_vs_CheMeleon_signed": -0.00012007491335652709
+  },
+  "tdcommons/ames": {
+   "metric": "roc_auc",
+   "ego_mean": 0.8522955217450899,
+   "ego_std": 0.001874993652277337,
+   "ego_per_seed": {
+    "117": 0.8537253519747793,
+    "1701": 0.850309385341401,
+    "42": 0.8546623196068066,
+    "709": 0.8507450703949558,
+    "9001": 0.8520354814075074
+   },
+   "CheMeleon": 0.851019,
+   "CheMeleon_verdict": "win",
+   "Chemprop": 0.842468,
+   "Chemprop_verdict": "win",
+   "gap_vs_CheMeleon_signed": 0.0012765217450899646
+  },
+  "CHEMBL1862_Ki": {
+   "metric": "overall_test_rmse",
+   "ego_mean": 0.7225172455280882,
+   "ego_std": 0.010542779729321862,
+   "ego_per_seed": {
+    "117": 0.7311528578566477,
+    "1701": 0.7177849413167625,
+    "42": 0.7341822912275349,
+    "709": 0.7080110078198353,
+    "9001": 0.7214551294196606
+   },
+   "CheMeleon": 0.778279,
+   "CheMeleon_verdict": "win",
+   "Chemprop": 0.9475,
+   "Chemprop_verdict": "win",
+   "gap_vs_CheMeleon_signed": 0.055761754471911895
+  }
+ },
+ "proposed_edit_priors": [
+  {
+   "edit": "E1 channel gains",
+   "param": "W_o rows and W_h cols scaled by per-channel vector g, init 1, patch-localized: g[j] = median_norm / norm[j] clipped to [0.5, 4] for the k=64 lowest-norm W_o rows and W_h cols (dead-channel list from D1), identity elsewhere",
+   "evidence": "W_i has 296/2048 dead output rows (<\u00bd median norm) and 25/54 dead input cols; erank(W_i)=19.9/54 (bond features live in a low-dim subspace), cond(W_h)=35556; W_o dead rows 2. Per-channel gain rebalancing has concrete, numerous targets.",
+   "score": 4
+  },
+  {
+   "edit": "E3 low-rank patches",
+   "param": "W_o += U V^T, r<=8 (fit supervised least-squares on TRAIN-only proxy residuals, init zero); W_h += U V^T, r<=4",
+   "evidence": "erank(W_h)=1466/2048 (28% unused) and erank(W_o)=1440/2048 (30% unused): hundreds of orthogonal directions carry no signal \u2014 supervised low-rank patches have room; target the pkis2-reg/herg residual structure D4 flags.",
+   "score": 3
+  },
+  {
+   "edit": "E4 feature-residual readout",
+   "param": "W_o += beta * B; B = 52-wide closed-form block mapping the 8 D3 ridge descriptors (residualized: y - ridge-LOO-yhat) into the atom-feature columns of W_o, fit on TRAIN molecules only; beta in {0.5, 1, 2}",
+   "evidence": "mean probe R^2=0.845 (range 0.789..0.896): bulk descriptors are already ~linearly decodable, so the INJECTABLE signal is the ~15% residual; R^2>0.9 props: none \u2014 moderate, not top, prior.",
+   "score": 2
+  },
+  {
+   "edit": "E2 atom-pathway boost",
+   "param": "W_o[:, 0:52] *= alpha, alpha in {1.5, 2} (protocol range 0->2), inference-time delta on the archived ckpt",
+   "evidence": "atom pathway mean|W_o[:,0:52]| / mean|W_o[:,52:2100]| = 0.900, per-row median 0.787, min ratio row 0.213, rows < 0.1: 0/2048. PROTOCOL HYPOTHESIS FALSIFIED: the direct atom-feature path is NOT suppressed (ratio ~ 1, balanced); alpha>1 amplification is a control candidate, not a repair target. (Task-literal slices 2048:2100 vs 0:2048: ratio 1.020 \u2014 same conclusion.)",
+   "score": 1
+  }
+ ]
+}

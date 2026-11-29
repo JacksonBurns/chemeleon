@@ -1,0 +1,20 @@
+{
+ "ckpt": "/home/jackson/chemeleon-working/models/atomjepa_2d/output/pretrain_joint/encoder_step684000.pt",
+ "corpus": "/media/jackson/pciedisk/unimol/unimol_2d/train_canonical.smiles",
+ "seed": 20261128,
+ "n_sampled": 20000,
+ "n_feat_skipped": 0,
+ "n_final": 20000,
+ "d_h": 2048,
+ "props": [
+  "ExactMolWt",
+  "TPSA",
+  "MolLogP",
+  "NumAromaticRings",
+  "RingCount",
+  "NumHalogenAtoms",
+  "NumHDonors",
+  "NumHAcceptors"
+ ],
+ "encode_wall_s": 274.2
+}
