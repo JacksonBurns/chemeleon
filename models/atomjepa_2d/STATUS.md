@@ -846,3 +846,15 @@ overwritten by the concurrent nbconvert write of that notebook; detected in
 the post-run cell audit and fixed by re-appending + re-executing both subset
 notebooks (exit 0).
 
+
+
+---
+
+## Phase H addendum (2026-11-28, Jackson directive) — PATCHB ARM RETIRED FROM LEADERBOARDS
+
+Per Jackson ("remove our 2nd atom jepa 2d effort, keep only the first, better one"):
+`analysis/{polaris,moleculeace}_results/AtomJEPA_2D_PatchB.md` deleted (git rm) and
+`AtomJEPA_2D_PatchB` removed from all four notebooks' pools — the leaderboards now show
+the ego arm only as "AtomJEPA 2D"; the phase-G verdict that motivated this (recipe-B does
+not transfer at 684k; ego beats patchb 43/58) is retained in FINDINGS.md, and the sweep
+data stays on disk at `output/sweep_patchb_full/` (untracked-in-pool, not deleted).
