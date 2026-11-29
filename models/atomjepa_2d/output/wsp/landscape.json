@@ -1,0 +1,676 @@
+{
+ "cand_000_identity": {
+  "vals": {
+   "polaris/pkis2-ret-wt-cls-v2": [
+    "val_auroc",
+    0.77442
+   ],
+   "CHEMBL1862_Ki": [
+    "val_mae",
+    0.70169
+   ],
+   "tdcommons/bbb-martins": [
+    "val_auroc",
+    0.94841
+   ],
+   "polaris/adme-fang-solu-1": [
+    "val_mae",
+    0.38611
+   ],
+   "tdcommons/dili": [
+    "val_auroc",
+    0.81717
+   ],
+   "tdcommons/lipophilicity-astrazeneca": [
+    "val_mae",
+    0.46827
+   ],
+   "tdcommons/herg": [
+    "val_auroc",
+    0.8316
+   ]
+  },
+  "qdelta": {
+   "polaris/pkis2-ret-wt-cls-v2": 0.0,
+   "CHEMBL1862_Ki": 0.0,
+   "tdcommons/bbb-martins": 0.0,
+   "polaris/adme-fang-solu-1": 0.0,
+   "tdcommons/dili": 0.0,
+   "tdcommons/lipophilicity-astrazeneca": 0.0,
+   "tdcommons/herg": 0.0
+  },
+  "ratio": {
+   "tdcommons/bbb-martins": 0.0,
+   "tdcommons/dili": 0.0,
+   "tdcommons/herg": 0.0,
+   "polaris/adme-fang-solu-1": 0.0,
+   "tdcommons/lipophilicity-astrazeneca": 0.0
+  },
+  "n_cells": 7
+ },
+ "cand_001_e1wo64": {
+  "vals": {
+   "polaris/pkis2-ret-wt-cls-v2": [
+    "val_auroc",
+    0.77907
+   ],
+   "CHEMBL1862_Ki": [
+    "val_mae",
+    0.69941
+   ],
+   "tdcommons/bbb-martins": [
+    "val_auroc",
+    0.94819
+   ],
+   "polaris/adme-fang-solu-1": [
+    "val_mae",
+    0.38748
+   ],
+   "tdcommons/dili": [
+    "val_auroc",
+    0.81994
+   ],
+   "tdcommons/lipophilicity-astrazeneca": [
+    "val_mae",
+    0.46801
+   ],
+   "tdcommons/herg": [
+    "val_auroc",
+    0.82986
+   ]
+  },
+  "qdelta": {
+   "polaris/pkis2-ret-wt-cls-v2": 0.00465,
+   "CHEMBL1862_Ki": 0.00228,
+   "tdcommons/bbb-martins": -0.00022,
+   "polaris/adme-fang-solu-1": -0.00137,
+   "tdcommons/dili": 0.00277,
+   "tdcommons/lipophilicity-astrazeneca": 0.00026,
+   "tdcommons/herg": -0.00174
+  },
+  "ratio": {
+   "tdcommons/bbb-martins": -0.009,
+   "tdcommons/dili": 0.069,
+   "tdcommons/herg": -0.04,
+   "polaris/adme-fang-solu-1": -0.09,
+   "tdcommons/lipophilicity-astrazeneca": 0.012
+  },
+  "n_cells": 7
+ },
+ "cand_002_e1wh64": {
+  "vals": {
+   "polaris/adme-fang-solu-1": [
+    "val_mae",
+    0.38969
+   ],
+   "tdcommons/dili": [
+    "val_auroc",
+    0.81717
+   ],
+   "tdcommons/herg": [
+    "val_auroc",
+    0.81597
+   ]
+  },
+  "qdelta": {
+   "polaris/adme-fang-solu-1": -0.00358,
+   "tdcommons/dili": 0.0,
+   "tdcommons/herg": -0.01563
+  },
+  "ratio": {
+   "tdcommons/dili": 0.0,
+   "tdcommons/herg": -0.356,
+   "polaris/adme-fang-solu-1": -0.235
+  },
+  "n_cells": 3
+ },
+ "cand_003_e1wo16": {
+  "vals": {
+   "polaris/adme-fang-solu-1": [
+    "val_mae",
+    0.38748
+   ],
+   "tdcommons/dili": [
+    "val_auroc",
+    0.8144
+   ],
+   "tdcommons/herg": [
+    "val_auroc",
+    0.8316
+   ]
+  },
+  "qdelta": {
+   "polaris/adme-fang-solu-1": -0.00137,
+   "tdcommons/dili": -0.00277,
+   "tdcommons/herg": 0.0
+  },
+  "ratio": {
+   "tdcommons/dili": -0.069,
+   "tdcommons/herg": 0.0,
+   "polaris/adme-fang-solu-1": -0.09
+  },
+  "n_cells": 3
+ },
+ "cand_004_e1wo256": {
+  "vals": {
+   "polaris/pkis2-ret-wt-cls-v2": [
+    "val_auroc",
+    0.77907
+   ],
+   "CHEMBL1862_Ki": [
+    "val_mae",
+    0.69419
+   ],
+   "tdcommons/bbb-martins": [
+    "val_auroc",
+    0.94797
+   ],
+   "polaris/adme-fang-solu-1": [
+    "val_mae",
+    0.38726
+   ],
+   "tdcommons/dili": [
+    "val_auroc",
+    0.81717
+   ],
+   "tdcommons/lipophilicity-astrazeneca": [
+    "val_mae",
+    0.46718
+   ],
+   "tdcommons/herg": [
+    "val_auroc",
+    0.83333
+   ]
+  },
+  "qdelta": {
+   "polaris/pkis2-ret-wt-cls-v2": 0.00465,
+   "CHEMBL1862_Ki": 0.00751,
+   "tdcommons/bbb-martins": -0.00044,
+   "polaris/adme-fang-solu-1": -0.00115,
+   "tdcommons/dili": 0.0,
+   "tdcommons/lipophilicity-astrazeneca": 0.00109,
+   "tdcommons/herg": 0.00174
+  },
+  "ratio": {
+   "tdcommons/bbb-martins": -0.019,
+   "tdcommons/dili": 0.0,
+   "tdcommons/herg": 0.04,
+   "polaris/adme-fang-solu-1": -0.076,
+   "tdcommons/lipophilicity-astrazeneca": 0.051
+  },
+  "n_cells": 7
+ },
+ "cand_005_e1both64": {
+  "vals": {
+   "polaris/adme-fang-solu-1": [
+    "val_mae",
+    0.38979
+   ],
+   "tdcommons/dili": [
+    "val_auroc",
+    0.81717
+   ],
+   "tdcommons/herg": [
+    "val_auroc",
+    0.81424
+   ]
+  },
+  "qdelta": {
+   "polaris/adme-fang-solu-1": -0.00368,
+   "tdcommons/dili": 0.0,
+   "tdcommons/herg": -0.01736
+  },
+  "ratio": {
+   "tdcommons/dili": 0.0,
+   "tdcommons/herg": -0.395,
+   "polaris/adme-fang-solu-1": -0.242
+  },
+  "n_cells": 3
+ },
+ "cand_006_e2a2": {
+  "vals": {
+   "polaris/adme-fang-solu-1": [
+    "val_mae",
+    0.38197
+   ],
+   "tdcommons/dili": [
+    "val_auroc",
+    0.82825
+   ],
+   "tdcommons/herg": [
+    "val_auroc",
+    0.83681
+   ]
+  },
+  "qdelta": {
+   "polaris/adme-fang-solu-1": 0.00414,
+   "tdcommons/dili": 0.01108,
+   "tdcommons/herg": 0.00521
+  },
+  "ratio": {
+   "tdcommons/dili": 0.278,
+   "tdcommons/herg": 0.119,
+   "polaris/adme-fang-solu-1": 0.272
+  },
+  "n_cells": 3
+ },
+ "cand_007_e4b05": {
+  "vals": {
+   "polaris/pkis2-ret-wt-cls-v2": [
+    "val_auroc",
+    0.77674
+   ],
+   "CHEMBL1862_Ki": [
+    "val_mae",
+    0.70387
+   ],
+   "tdcommons/bbb-martins": [
+    "val_auroc",
+    0.94731
+   ],
+   "polaris/adme-fang-solu-1": [
+    "val_mae",
+    0.38688
+   ],
+   "tdcommons/dili": [
+    "val_auroc",
+    0.81717
+   ],
+   "tdcommons/lipophilicity-astrazeneca": [
+    "val_mae",
+    0.46276
+   ],
+   "tdcommons/herg": [
+    "val_auroc",
+    0.83333
+   ]
+  },
+  "qdelta": {
+   "polaris/pkis2-ret-wt-cls-v2": 0.00233,
+   "CHEMBL1862_Ki": -0.00217,
+   "tdcommons/bbb-martins": -0.0011,
+   "polaris/adme-fang-solu-1": -0.00077,
+   "tdcommons/dili": 0.0,
+   "tdcommons/lipophilicity-astrazeneca": 0.00551,
+   "tdcommons/herg": 0.00174
+  },
+  "ratio": {
+   "tdcommons/bbb-martins": -0.047,
+   "tdcommons/dili": 0.0,
+   "tdcommons/herg": 0.04,
+   "polaris/adme-fang-solu-1": -0.05,
+   "tdcommons/lipophilicity-astrazeneca": 0.256
+  },
+  "n_cells": 7
+ },
+ "cand_008_e4b10": {
+  "vals": {
+   "polaris/pkis2-ret-wt-cls-v2": [
+    "val_auroc",
+    0.77674
+   ],
+   "CHEMBL1862_Ki": [
+    "val_mae",
+    0.70036
+   ],
+   "tdcommons/bbb-martins": [
+    "val_auroc",
+    0.94533
+   ],
+   "polaris/adme-fang-solu-1": [
+    "val_mae",
+    0.38589
+   ],
+   "tdcommons/dili": [
+    "val_auroc",
+    0.81717
+   ],
+   "tdcommons/lipophilicity-astrazeneca": [
+    "val_mae",
+    0.45832
+   ],
+   "tdcommons/herg": [
+    "val_auroc",
+    0.8316
+   ]
+  },
+  "qdelta": {
+   "polaris/pkis2-ret-wt-cls-v2": 0.00233,
+   "CHEMBL1862_Ki": 0.00133,
+   "tdcommons/bbb-martins": -0.00309,
+   "polaris/adme-fang-solu-1": 0.00021,
+   "tdcommons/dili": 0.0,
+   "tdcommons/lipophilicity-astrazeneca": 0.00995,
+   "tdcommons/herg": 0.0
+  },
+  "ratio": {
+   "tdcommons/bbb-martins": -0.132,
+   "tdcommons/dili": 0.0,
+   "tdcommons/herg": 0.0,
+   "polaris/adme-fang-solu-1": 0.014,
+   "tdcommons/lipophilicity-astrazeneca": 0.463
+  },
+  "n_cells": 7
+ },
+ "cand_009_e4b20": {
+  "vals": {
+   "polaris/pkis2-ret-wt-cls-v2": [
+    "val_auroc",
+    0.77674
+   ],
+   "CHEMBL1862_Ki": [
+    "val_mae",
+    0.6889
+   ],
+   "tdcommons/bbb-martins": [
+    "val_auroc",
+    0.94577
+   ],
+   "polaris/adme-fang-solu-1": [
+    "val_mae",
+    0.38351
+   ],
+   "tdcommons/dili": [
+    "val_auroc",
+    0.80886
+   ],
+   "tdcommons/lipophilicity-astrazeneca": [
+    "val_mae",
+    0.45209
+   ],
+   "tdcommons/herg": [
+    "val_auroc",
+    0.82292
+   ]
+  },
+  "qdelta": {
+   "polaris/pkis2-ret-wt-cls-v2": 0.00233,
+   "CHEMBL1862_Ki": 0.01279,
+   "tdcommons/bbb-martins": -0.00265,
+   "polaris/adme-fang-solu-1": 0.00259,
+   "tdcommons/dili": -0.00831,
+   "tdcommons/lipophilicity-astrazeneca": 0.01618,
+   "tdcommons/herg": -0.00868
+  },
+  "ratio": {
+   "tdcommons/bbb-martins": -0.113,
+   "tdcommons/dili": -0.208,
+   "tdcommons/herg": -0.198,
+   "polaris/adme-fang-solu-1": 0.17,
+   "tdcommons/lipophilicity-astrazeneca": 0.753
+  },
+  "n_cells": 7
+ },
+ "cand_010_e3g05": {
+  "vals": {
+   "polaris/pkis2-ret-wt-cls-v2": [
+    "val_auroc",
+    0.75581
+   ],
+   "CHEMBL1862_Ki": [
+    "val_mae",
+    0.67756
+   ],
+   "tdcommons/bbb-martins": [
+    "val_auroc",
+    0.94907
+   ],
+   "polaris/adme-fang-solu-1": [
+    "val_mae",
+    0.38507
+   ],
+   "tdcommons/dili": [
+    "val_auroc",
+    0.79224
+   ],
+   "tdcommons/lipophilicity-astrazeneca": [
+    "val_mae",
+    0.46991
+   ],
+   "tdcommons/herg": [
+    "val_auroc",
+    0.83854
+   ]
+  },
+  "qdelta": {
+   "polaris/pkis2-ret-wt-cls-v2": -0.0186,
+   "CHEMBL1862_Ki": 0.02413,
+   "tdcommons/bbb-martins": 0.00066,
+   "polaris/adme-fang-solu-1": 0.00104,
+   "tdcommons/dili": -0.02493,
+   "tdcommons/lipophilicity-astrazeneca": -0.00164,
+   "tdcommons/herg": 0.00694
+  },
+  "ratio": {
+   "tdcommons/bbb-martins": 0.028,
+   "tdcommons/dili": -0.625,
+   "tdcommons/herg": 0.158,
+   "polaris/adme-fang-solu-1": 0.068,
+   "tdcommons/lipophilicity-astrazeneca": -0.076
+  },
+  "n_cells": 7
+ },
+ "cand_011_e3g10": {
+  "vals": {
+   "polaris/pkis2-ret-wt-cls-v2": [
+    "val_auroc",
+    0.75814
+   ],
+   "CHEMBL1862_Ki": [
+    "val_mae",
+    0.64518
+   ],
+   "tdcommons/bbb-martins": [
+    "val_auroc",
+    0.94775
+   ],
+   "polaris/adme-fang-solu-1": [
+    "val_mae",
+    0.38375
+   ],
+   "tdcommons/dili": [
+    "val_auroc",
+    0.79224
+   ],
+   "tdcommons/lipophilicity-astrazeneca": [
+    "val_mae",
+    0.46774
+   ],
+   "tdcommons/herg": [
+    "val_auroc",
+    0.81944
+   ]
+  },
+  "qdelta": {
+   "polaris/pkis2-ret-wt-cls-v2": -0.01628,
+   "CHEMBL1862_Ki": 0.05651,
+   "tdcommons/bbb-martins": -0.00066,
+   "polaris/adme-fang-solu-1": 0.00236,
+   "tdcommons/dili": -0.02493,
+   "tdcommons/lipophilicity-astrazeneca": 0.00052,
+   "tdcommons/herg": -0.01215
+  },
+  "ratio": {
+   "tdcommons/bbb-martins": -0.028,
+   "tdcommons/dili": -0.625,
+   "tdcommons/herg": -0.277,
+   "polaris/adme-fang-solu-1": 0.155,
+   "tdcommons/lipophilicity-astrazeneca": 0.024
+  },
+  "n_cells": 7
+ },
+ "cand_012_e3wo025": {
+  "vals": {
+   "polaris/adme-fang-solu-1": [
+    "val_mae",
+    0.38787
+   ],
+   "tdcommons/dili": [
+    "val_auroc",
+    0.80609
+   ],
+   "tdcommons/herg": [
+    "val_auroc",
+    0.82986
+   ]
+  },
+  "qdelta": {
+   "polaris/adme-fang-solu-1": -0.00177,
+   "tdcommons/dili": -0.01108,
+   "tdcommons/herg": -0.00174
+  },
+  "ratio": {
+   "tdcommons/dili": -0.278,
+   "tdcommons/herg": -0.04,
+   "polaris/adme-fang-solu-1": -0.116
+  },
+  "n_cells": 3
+ },
+ "cand_013_e3wh05": {
+  "vals": {
+   "polaris/pkis2-ret-wt-cls-v2": [
+    "val_auroc",
+    0.76047
+   ],
+   "CHEMBL1862_Ki": [
+    "val_mae",
+    0.68511
+   ],
+   "tdcommons/bbb-martins": [
+    "val_auroc",
+    0.94996
+   ],
+   "polaris/adme-fang-solu-1": [
+    "val_mae",
+    0.38607
+   ],
+   "tdcommons/dili": [
+    "val_auroc",
+    0.80332
+   ],
+   "tdcommons/lipophilicity-astrazeneca": [
+    "val_mae",
+    0.4713
+   ],
+   "tdcommons/herg": [
+    "val_auroc",
+    0.83507
+   ]
+  },
+  "qdelta": {
+   "polaris/pkis2-ret-wt-cls-v2": -0.01395,
+   "CHEMBL1862_Ki": 0.01659,
+   "tdcommons/bbb-martins": 0.00154,
+   "polaris/adme-fang-solu-1": 4e-05,
+   "tdcommons/dili": -0.01385,
+   "tdcommons/lipophilicity-astrazeneca": -0.00303,
+   "tdcommons/herg": 0.00347
+  },
+  "ratio": {
+   "tdcommons/bbb-martins": 0.066,
+   "tdcommons/dili": -0.347,
+   "tdcommons/herg": 0.079,
+   "polaris/adme-fang-solu-1": 0.003,
+   "tdcommons/lipophilicity-astrazeneca": -0.141
+  },
+  "n_cells": 7
+ },
+ "cand_014_e3g01": {
+  "vals": {
+   "polaris/pkis2-ret-wt-cls-v2": [
+    "val_auroc",
+    0.77209
+   ],
+   "CHEMBL1862_Ki": [
+    "val_mae",
+    0.69494
+   ],
+   "tdcommons/bbb-martins": [
+    "val_auroc",
+    0.94819
+   ],
+   "polaris/adme-fang-solu-1": [
+    "val_mae",
+    0.38818
+   ],
+   "tdcommons/dili": [
+    "val_auroc",
+    0.8144
+   ],
+   "tdcommons/lipophilicity-astrazeneca": [
+    "val_mae",
+    0.46865
+   ],
+   "tdcommons/herg": [
+    "val_auroc",
+    0.83333
+   ]
+  },
+  "qdelta": {
+   "polaris/pkis2-ret-wt-cls-v2": -0.00233,
+   "CHEMBL1862_Ki": 0.00676,
+   "tdcommons/bbb-martins": -0.00022,
+   "polaris/adme-fang-solu-1": -0.00207,
+   "tdcommons/dili": -0.00277,
+   "tdcommons/lipophilicity-astrazeneca": -0.00039,
+   "tdcommons/herg": 0.00174
+  },
+  "ratio": {
+   "tdcommons/bbb-martins": -0.009,
+   "tdcommons/dili": -0.069,
+   "tdcommons/herg": 0.04,
+   "polaris/adme-fang-solu-1": -0.136,
+   "tdcommons/lipophilicity-astrazeneca": -0.018
+  },
+  "n_cells": 7
+ },
+ "cand_016_e4b40": {
+  "vals": {
+   "polaris/pkis2-ret-wt-cls-v2": [
+    "val_auroc",
+    0.74884
+   ],
+   "CHEMBL1862_Ki": [
+    "val_mae",
+    0.65015
+   ],
+   "tdcommons/bbb-martins": [
+    "val_auroc",
+    0.94511
+   ],
+   "polaris/adme-fang-solu-1": [
+    "val_mae",
+    0.38442
+   ],
+   "tdcommons/dili": [
+    "val_auroc",
+    0.79778
+   ],
+   "tdcommons/lipophilicity-astrazeneca": [
+    "val_mae",
+    0.45365
+   ],
+   "tdcommons/herg": [
+    "val_auroc",
+    0.80382
+   ]
+  },
+  "qdelta": {
+   "polaris/pkis2-ret-wt-cls-v2": -0.02558,
+   "CHEMBL1862_Ki": 0.05154,
+   "tdcommons/bbb-martins": -0.00331,
+   "polaris/adme-fang-solu-1": 0.00169,
+   "tdcommons/dili": -0.01939,
+   "tdcommons/lipophilicity-astrazeneca": 0.01462,
+   "tdcommons/herg": -0.02778
+  },
+  "ratio": {
+   "tdcommons/bbb-martins": -0.141,
+   "tdcommons/dili": -0.486,
+   "tdcommons/herg": -0.633,
+   "polaris/adme-fang-solu-1": 0.111,
+   "tdcommons/lipophilicity-astrazeneca": 0.68
+  },
+  "n_cells": 7
+ }
+}

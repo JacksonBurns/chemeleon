@@ -1,0 +1,47 @@
+{
+ "tdcommons/bbb-martins": {
+  "metric": "val_auroc",
+  "higher_is_better": true,
+  "n": 7,
+  "mean": 0.9352796674225247,
+  "std": 0.01173539428857409,
+  "min": 0.914241622574956,
+  "max": 0.9486331569664903
+ },
+ "tdcommons/dili": {
+  "metric": "val_auroc",
+  "higher_is_better": true,
+  "n": 7,
+  "mean": 0.8068856351404828,
+  "std": 0.01995705249522711,
+  "min": 0.7756232686980609,
+  "max": 0.8365650969529086
+ },
+ "tdcommons/herg": {
+  "metric": "val_auroc",
+  "higher_is_better": true,
+  "n": 7,
+  "mean": 0.8206845238095238,
+  "std": 0.0219537247639477,
+  "min": 0.7864583333333333,
+  "max": 0.8506944444444444
+ },
+ "polaris/adme-fang-solu-1": {
+  "metric": "val_mae",
+  "higher_is_better": false,
+  "n": 7,
+  "mean": 0.39531619560604586,
+  "std": 0.007611596929549674,
+  "min": 0.3860381044092815,
+  "max": 0.4052865956394109
+ },
+ "tdcommons/lipophilicity-astrazeneca": {
+  "metric": "val_mae",
+  "higher_is_better": false,
+  "n": 7,
+  "mean": 0.4771214626780173,
+  "std": 0.010744679365435066,
+  "min": 0.45887732265960596,
+  "max": 0.4893281496138799
+ }
+}

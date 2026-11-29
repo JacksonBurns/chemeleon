@@ -1,0 +1,36 @@
+{
+ "n_train_mols": 7464,
+ "r_wo": 8,
+ "r_wh": 4,
+ "e3_rel_fro_target": 0.25,
+ "resid_r2": {
+  "ExactMolWt": 0.8582,
+  "TPSA": 0.8635,
+  "MolLogP": 0.8298,
+  "NumAromaticRings": 0.918,
+  "RingCount": 0.9037,
+  "NumHalogenAtoms": 0.869,
+  "NumHDonors": 0.8593,
+  "NumHAcceptors": 0.8608
+ },
+ "r2_wo_patch": [
+  0.8461,
+  0.8708,
+  0.8846,
+  0.9325,
+  0.9036,
+  0.9198,
+  0.874,
+  0.8845
+ ],
+ "r2_wh_patch": [
+  0.844,
+  0.8697,
+  0.8712,
+  0.9327,
+  0.903,
+  0.9146,
+  0.874,
+  0.8837
+ ]
+}

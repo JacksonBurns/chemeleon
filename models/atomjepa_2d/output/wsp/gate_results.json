@@ -1,0 +1,79 @@
+{
+ "cand_000_identity": {
+  "wins": 0,
+  "regress": [],
+  "big_ok": true,
+  "pass": false,
+  "n": 7
+ },
+ "cand_001_e1wo64": {
+  "wins": 0,
+  "regress": [],
+  "big_ok": true,
+  "pass": false,
+  "n": 7
+ },
+ "cand_004_e1wo256": {
+  "wins": 0,
+  "regress": [],
+  "big_ok": true,
+  "pass": false,
+  "n": 7
+ },
+ "cand_007_e4b05": {
+  "wins": 0,
+  "regress": [],
+  "big_ok": true,
+  "pass": false,
+  "n": 7
+ },
+ "cand_008_e4b10": {
+  "wins": 0,
+  "regress": [],
+  "big_ok": true,
+  "pass": false,
+  "n": 7
+ },
+ "cand_009_e4b20": {
+  "wins": 0,
+  "regress": [],
+  "big_ok": true,
+  "pass": false,
+  "n": 7
+ },
+ "cand_010_e3g05": {
+  "wins": 0,
+  "regress": [],
+  "big_ok": true,
+  "pass": false,
+  "n": 7
+ },
+ "cand_011_e3g10": {
+  "wins": 0,
+  "regress": [],
+  "big_ok": true,
+  "pass": false,
+  "n": 7
+ },
+ "cand_013_e3wh05": {
+  "wins": 0,
+  "regress": [],
+  "big_ok": true,
+  "pass": false,
+  "n": 7
+ },
+ "cand_014_e3g01": {
+  "wins": 0,
+  "regress": [],
+  "big_ok": true,
+  "pass": false,
+  "n": 7
+ },
+ "cand_016_e4b40": {
+  "wins": 0,
+  "regress": [],
+  "big_ok": true,
+  "pass": false,
+  "n": 7
+ }
+}
