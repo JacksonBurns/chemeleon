@@ -1008,3 +1008,119 @@ $PY scripts/wsp_search.py gate --iter N --name X
 $PY scripts/wsp_search.py report           # rebuilds search_log.md
 bash scripts/wsp_screen_loop.py            # full slate (resumable)
 ```
+
+# Bio Phase III — 2D PCBA corpus + benchmark-aware strict splits (COMPLETE, 2026-11-29)
+
+Stage-2 supervised-pretraining corpus for Chemprop-JEPA-Bio: PCBA prepared
+EXACTLY as MONROE publishes it (atom-jepa's `scripts/data/pcba_monroe_prep.py`
+driving monroe@de075ea `monroe/preprocessing/pcba_prep.py`), then a STRICT
+exclusion pass (Jackson-approved): benchmark test molecules get ZERO train
+membership; val keeps them (MONROE routes every benchmark test mol to val by
+construction — verified: 6,782 of the 30,543 canonical union mols present in
+PCBA, all in val, none left in train).
+
+## Pipeline (CPU only; scripts in models/atomjepa_2d/scripts/)
+
+1. `pcba_fetch_benchmarks.py` — canonical 58 lists AST-extracted from
+   evaluate.py (28 polaris hub fetches via `po.load_benchmark(...).get_train_test_split()`
+   test smiles, NO login; 30 MACE test rows from the local pinned CSVs
+   `data/moleculeace/`). STRICT gate: exits non-zero listing any benchmark
+   that fails to fetch. Result: 28/28 + 30/30, 19,218 test rows →
+   16,705 raw unique SMILES.
+2. MONROE prep (their script, verbatim) on the float32-slim parquet
+   (`make_slim_parquet.py`: SMILES + 1328 assay cols cast FLOAT4 — the exact
+   downcast MONROE does internally; the float64 load OOMs this 31 GB box at
+   ~40 GB peak): 1,563,664 rows → InChI 1,563,664 ok → dedup 1,562,549 →
+   split seed=1 val_frac=0.10 → train 1,396,815 / val 165,734 (9,726 routed
+   from benchmark overlap) → assay filter (≥100 pos, ≥100 neg, ≥1,000 valid
+   on train rows) 1,328→1,089. `benchmark_inchis.json`: 24,389 InChIs.
+   `prep_info.json`: monroe_commit de075eabe98e… + versions.
+3. `pcba_strict_exclude.py --stage all --workers 12` — RDKit canonicalize
+   (multiprocessing, 12 workers, ~83 s train) + filters (same rules as the
+   unimol_2d corpus audit: parseable, 2≤n_atoms≤100, single fragment) +
+   dedup-by-InChI (MONROE) + dedup-by-canonical (0 extra dups — InChI dedup
+   subsumes it) + STRICT drop from train. Benchmark set = UNION of the
+   canonicalized 58-list test smiles (16,637) and MONROE's 24,389 held-out
+   InChIs → canonical (30,543 union). The 58-list covers 66 train-side mols
+   that MONROE's own list misses (extra pkis2 variants / tdcommons diffs).
+4. `pcba_sanity.py` — 1,000-row parquet→canonical→label-row round-trip exact
+   (seed 20261129); asserts train∩test=0, train∩val=0, shapes/dtype/sorted/
+   unique. 15/15 PASS.
+5. `record_ledger.py` — ledger row section="pcba_prep".
+
+## Corpus — /media/jackson/pciedisk/pcba/bio2d/
+
+| file | content |
+|---|---|
+| train.smiles | 1,337,298 canonical SMILES (sorted, unique) |
+| val.smiles   | 158,749 canonical SMILES (sorted, unique; incl. 6,782 benchmark test mols) |
+| labels_train.npy | float32 memmap [1337298, 1089], 1.0/0.0/NaN, assay order = manifest |
+| labels_val.npy   | float32 memmap [158749, 1089] |
+| assay_ids.json   | 1,089 kept assayIDs (manifest order) |
+| audit.json       | full counts (below) |
+| benchmarks/      | 58 *__test.csv + benchmarks.json + test_smiles_union.txt |
+| work/            | intermediates (canonicalize npz/npy, benchmark canonical set) |
+
+Audit numbers: raw 1,564,029 nominal (parquet 1,563,664) → InChI dedup
+1,562,549 → assay filter 1,328→1,089 kept (239 dropped: 235 n_pos, 16
+n_valid, 7 n_neg) → canonicalize train 1,396,815 raw: 0 parse_fail, 432
+size, 59,019 fragment, 1,337,364 ok, 0 canonical dups; val 165,734: 0/45/
+6,940/158,749/0 → STRICT: 66 benchmark-test mols dropped from train →
+final 1,337,298 / 158,749; train×test overlap = 0 (ASSERTED); val coverage
+of PCBA-present test mols = 100% (6,782/6,782 in val; 22.20% of the union
+is in PCBA at all). Label stats (train): density 0.1211; pos-rate per
+assay median 0.00833, mean 0.0346, min 0.000316, max 0.915; n_valid
+median 166,408; n_pos median 766.
+
+## Env + pitfalls
+
+- conda env `pcba-prep` (py3.11): CPU torch first
+  (`--index-url https://download.pytorch.org/whl/cpu`) to dodge CUDA wheels;
+  monroe[preprocessing,eval] deps + `polaris-lib==0.13.0` + `httpx<0.28`
+  `authlib<1.6`; monroe editable install `--no-deps` from worktree
+  `~/src/monroe-pcba` @ de075ea (git worktree of ~/src/monroe; main clone
+  sits at 48fc84f). `torch-geometric` needed for `import monroe`
+  (`monroe/__init__` → grit). MoleculeACE drags `rdkit-pypi 2022.9.5`
+  (numpy-1 compiled, `_ARRAY_API not found` under numpy 2.4) → uninstall it,
+  install modern `rdkit` (2026.9.2) — monroe's pyproject documents this
+  override. MACE package CSVs == canonical local CSVs for the test-split
+  smiles SETS (byte-different serialization, 30/30 verified).
+- polaris hub fetches work ANONYMOUSLY for these 58 public benchmarks
+  (`polaris login` not needed; atom-jepa's header note is about private
+  artifacts).
+- MEMORY: agent background shells run in a systemd scope capped ~3-4 GB
+  (kernel "Memory cgroup out of memory"); heavy stages run via
+  `systemd-run --user --collect -p MemoryMax=30G -p MemorySwapMax=8G -u NAME
+  /bin/bash -lc '…'` and are monitored with `systemctl --user is-active NAME`
+  (the proven loop in pcba_bio_prep.sh `run_big`).
+- MONROE prep must run with CWD = out-dir (DuckDB temp pragma `./.duckdb_tmp`
+  is relative) and gets the SLIM parquet (float64 read peaks ~40 GB on this
+  box).
+- Strict-exclude keeps label matrices as plain .npy on the nvme scratch disk
+  (~6 GB; np.savez_compressed of 6 GB is slow, float32 arrays are not
+  compressible at speed) and does every [G,A] op in 200k-row chunks
+  (peak ~3 GB per split; canonicalize train ~83 s, whole pass ~2 min).
+
+## Regenerate
+
+```bash
+cd ~/chemeleon-working
+bash models/atomjepa_2d/scripts/pcba_bio_prep.sh   # end-to-end, resumable
+# logs: /media/jackson/pciedisk/pcba/logs/{pcba_bio_prep,monroe_prep,strict_exclude,fetch_benchmarks}.log
+conda run -n pcba-prep python -m pytest -q models/atomjepa_2d/tests/test_pcba_prep.py  # 8 CPU tests
+```
+
+## Files (bio phase III)
+
+- scripts/pcba_bio_prep.sh — end-to-end resumable driver (systemd-run big-mem
+  stages, STRICT fetch gate, manifest/prep_info asserts)
+- scripts/pcba_fetch_benchmarks.py — 58 benchmark test-set fetch + gate
+- scripts/pcba_strict_exclude.py — canonicalize/dedup/STRICT-exclude/emit
+  (stages resumable, --workers 12)
+- scripts/make_slim_parquet.py — float32 slimming with n_pos/n_neg + SMILES
+  integrity signature
+- scripts/pcba_sanity.py — round-trip + strict asserts
+- scripts/record_ledger.py — ledger row (section="pcba_prep")
+- tests/test_pcba_prep.py — 8 CPU tests (NaN label semantics incl. parquet
+  round-trip, memmap, canonical filter/dedup rules, synthetic end-to-end
+  strict-exclusion corpus)
