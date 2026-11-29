@@ -4,6 +4,7 @@
 set -u
 S=~/src/model-validation-central/studies/atomjepa2d
 R=~/chemeleon-working/models/atomjepa_2d/scripts
+PYM=/media/jackson/pciedisk/conda-envs/mvc/bin/python
 LOG=$S/logs/watchdog.log
 echo "watchdog start $(date)" >> $LOG
 
@@ -22,7 +23,7 @@ done
 echo "ST sweep complete $(date)" >> $LOG
 
 # --- stage 2: audit + score ST
-python $R/mvc_audit_cells.py st > $S/audit_st.txt 2>&1
+$PYM $R/mvc_audit_cells.py st > $S/audit_st.txt 2>&1
 bash $R/score_mvc_st.sh > $S/logs/score_st.log 2>&1
 echo "ST scored rc=$? $(date)" >> $LOG
 head -1 $S/audit_st.txt >> $LOG
@@ -42,12 +43,12 @@ done
 echo "MT sweep complete $(date)" >> $LOG
 
 # --- stage 4: audit + score MT
-python $R/mvc_audit_cells.py mt > $S/audit_mt.txt 2>&1
+$PYM $R/mvc_audit_cells.py mt > $S/audit_mt.txt 2>&1
 bash $R/score_mvc_st.sh > $S/logs/score_mt.log 2>&1
 echo "MT scored rc=$? $(date)" >> $LOG
 head -1 $S/audit_mt.txt >> $LOG
 for ds in biogen expansion; do
-  ADME_DATASET=$ds python ~/src/mvc-exploration/mvc_analysis.py \
+  ADME_DATASET=$ds $PYM ~/src/mvc-exploration/mvc_analysis.py \
     --focus atomjepa2d_mt --study-dir $S \
     --out ~/src/mvc-exploration/results_atomjepa2d_mt --min-folds 25 \
     > $S/logs/analysis_mt_$ds.log 2>&1 || true
