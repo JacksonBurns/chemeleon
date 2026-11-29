@@ -539,8 +539,16 @@ def finalize_ledger(name: str, iter_n: int) -> int:
 def run_eval(iter_n: int, name: str, benches: tuple[str, ...],
              timeout: int = 1200) -> dict:
     """Sequential GPU proxy fits via the standard driver (two invocations:
-    polaris set + moleculeace set), resumable via the per-cell JSONs."""
+    polaris set + moleculeace set), resumable via the per-cell JSONs.
+
+    Integrity guard: evaluate.py swallows cell failures (rc=0 + "CELL FAIL"
+    line), so after each sweep we REQUIRE the per-cell JSON for every
+    requested benchmark; missing = the ckpt path was bogus / the fit crashed
+    -> raise (a vacuous 5-second 'OK' is never scored)."""
     name = cand_name(iter_n, name)
+    ckpt_p = WSP / f"{name}.pt"
+    if not ckpt_p.exists():
+        raise FileNotFoundError(f"candidate ckpt missing: {ckpt_p}")
     out_dir = EVALS / name
     pol = [b for b in benches if b.startswith(("polaris/", "tdcommons/"))]
     mol = [b for b in benches if b not in pol]
@@ -562,6 +570,13 @@ def run_eval(iter_n: int, name: str, benches: tuple[str, ...],
                            text=True, timeout=timeout * (len(blist) + 1) + 600)
         if r.returncode != 0:
             print(r.stdout[-2000:], r.stderr[-2000:], flush=True)
+        for b in blist:
+            cell = out_dir / "per_seed" / (
+                f"{b.replace('/', '_')}__seed42.json")
+            if not cell.exists():
+                raise RuntimeError(
+                    f"cell missing after sweep: {b} ({name}) — "
+                    "fit crashed (see last_errors/)")
     vals = read_eval(out_dir)
     finalize_ledger(name, iter_n)
     return vals

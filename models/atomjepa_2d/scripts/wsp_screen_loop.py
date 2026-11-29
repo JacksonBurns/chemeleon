@@ -21,21 +21,23 @@ HERE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(HERE))
 import scripts.wsp_search as ws  # noqa: E402
 
-# iteration-1 slate (phase-I priors: E1 first, then E4/E3, E2 control last)
+# slate (phase-I priors: E1 first, then E4/E3, E2 control); names match
+# the materialized files in output/wsp/cand_<iter>_<name>.pt
 SLATE = [
     (1, "e1wo64",   "cheap3"),
     (2, "e1wh64",   "cheap3"),
     (3, "e1wo16",   "cheap3"),
     (4, "e1wo256",  "cheap3"),
     (5, "e1both64", "cheap3"),
-    (6, "e4b10",    "cheap3"),
     (7, "e4b05",    "cheap3"),
-    (8, "e4b20",    "cheap3"),
-    (9, "e3g05",    "cheap3"),
-    (10, "e3g10",   "cheap3"),
-    (11, "e3wo025", "cheap3"),
-    (12, "e3wh05",  "cheap3"),
-    (13, "e2a2",    "all7"),      # control: one full eval, logged, no pruning
+    (8, "e4b10",    "cheap3"),
+    (9, "e4b20",    "cheap3"),
+    (10, "e3g05",   "cheap3"),
+    (11, "e3g10",   "cheap3"),
+    (12, "e3wo025", "cheap3"),
+    (13, "e3wh05",  "cheap3"),
+    (14, "e3g01",   "cheap3"),
+    (6, "e2a2",     "all7"),      # control: one full eval, logged, no pruning
 ]
 
 PROGRESS = ws.WSP / "screen_progress.jsonl"
@@ -51,6 +53,9 @@ def main() -> int:
     n_evals = 7
     for it, name, mode in SLATE:
         dname = ws.cand_name(it, name)
+        if not (ws.WSP / f"{dname}.pt").exists():
+            log(f"{dname}: SKIP (no materialized ckpt)")
+            continue
         vals = ws.read_eval(ws.EVALS / dname)
         have = {b: vals[b] for b in ws.CHEAP3 if b in vals}
         if len(have) < 3:

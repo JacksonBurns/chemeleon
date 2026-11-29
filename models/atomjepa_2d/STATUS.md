@@ -948,3 +948,63 @@ bash /tmp/wsp_reexec.sh   # notebooks; then:
 sed -e 's#sweep_patchb_full#sweep_joint_full#' scripts/export_notebook_pngs.py > /tmp/e.py
 /home/jackson/miniforge3/envs/chemeleon/bin/python /tmp/e.py 20261128c
 ```
+
+
+---
+
+# WSP Phase II — LLM-in-the-loop weight-space edit search (COMPLETE: gate FAIL)
+
+Date: 2026-11-29 · owner: Hermes (Subagent J) · branch `dev/atomjepa2d` · GPU
+(Quadro RTX 6000, sole owner; verified 1040 MiB idle at start) · protocol
+`WSP_PILOT_PROTOCOL.md` (gate FIXED, honored verbatim).
+
+**VERDICT: gate FAIL — 0/11 fully-evaluated candidates win even 1/5 core proxies
+by >2×seed-noise (gate needs ≥3/5). No promotion; the 58×5 sweep was NOT run
+(protocol fail branch: the landscape write-up IS the deliverable).**
+
+Full report: `output/wsp/phase_II_report.md` · leaderboard
+`output/wsp/search_log.md` · machine-readable `landscape.json` +
+`gate_results.json` + `noise_calibration.json` + `screen_progress.jsonl`.
+
+* Noise unit = per-core-proxy std of val metric across the 7 ckpt-axis ckpts @
+  seed 42: dili 0.0200, bbb 0.0117, herg 0.0220, lipo 0.0107, solu-1 0.0076
+  (2× thresholds 0.040/0.023/0.044/0.021/0.015).
+* Identity baseline re-run reproduces ckpt_axis_684k within ~1e-3 on all 7
+  proxies (driver bit-stable at recipe level).
+* 16 candidates materialized (deterministic delta(state_dict), sha256 per file,
+  strict-load verified), 95/100 proxy fits consumed: E1×5 (k∈{16,64,256},
+  wo/wh/both) all dead (max |Δ|=0.017, ratio ≤0.07); E2 α=2 control ~no effect
+  (confirming D2); E3 r=8/4 train-fit low-rank patches move 1862_Ki
+  (+0.024/+0.057 MAE at g=.5/1) and hurt dili/pkis2 (subspace collision),
+  0 core wins; E4 β-scan 0.5/1/2/4 is the only rising core axis (lipo
+  0.26→0.46→0.75→0.68 of threshold; saturates), 1862_Ki also improves;
+  measured composition E1∘E4 does NOT stack (dili −0.008, herg −0.007);
+  additive best-case ceiling over ALL families = 0.83 (lipo) → gate
+  unreachable, not merely unmet.
+* Screening protocol: 3-cheap-proxy prune (dili/herg/solu-1) → full 7 on
+  survivors; ALL selection on VAL only (phase-D convention: cls val AUROC,
+  reg val MAE).
+* Infra: `scripts/wsp_search.py` (calibrate/fitmaps/materialize/run/gate/report;
+  fitmaps = train-only proxy pooled encodings + LOO-residual ridge maps, cached
+  `proxytrain_stats.npz`, `fitmaps.npz`), `scripts/wsp_screen_loop.py`,
+  `tests/test_wsp_search.py` (20 CPU tests: E1-E4 round-trips on mock sds,
+  composition order/determinism, noise-calibration ddof=1 + patchb exclusion,
+  gate arithmetic incl. strict-2σ boundary, 5% guard edges, big-proxy block).
+  Pitfall found+fixed: evaluate.py swallows cell failures (rc=0, "CELL FAIL"
+  line) — `run_eval` now requires every per-cell JSON post-sweep.
+* Ledger: +92 proxy-fit rows section="wsp" sweep_tag wsp_<iter>_<name>, +17
+  candidate param/sha rows (source wsp_candidate:*); identity tags normalized.
+
+## Regenerate / audit (phase II)
+
+```bash
+cd ~/chemeleon-working/models/atomjepa_2d
+PY=/home/jackson/miniforge3/envs/chemeleon/bin/python
+$PY scripts/wsp_search.py calibrate        # noise unit from ckpt_axis ledger
+$PY scripts/wsp_search.py fitmaps          # ~2 min CPU (cached encodings)
+$PY scripts/wsp_search.py materialize --iter N --name X --params-json '{...}'
+$PY scripts/wsp_search.py run --iter N --name X --proxies cheap3|all7
+$PY scripts/wsp_search.py gate --iter N --name X
+$PY scripts/wsp_search.py report           # rebuilds search_log.md
+bash scripts/wsp_screen_loop.py            # full slate (resumable)
+```
