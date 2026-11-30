@@ -5,7 +5,8 @@ Backbone: plain-torch port of OpenGT's GRIT transformer (Li et al.,
 "Graph Inductive Biased Transformers...", arXiv 2301.12943; reference repo
 `~/src/OpenGT` @ b6201de) configured per the approved Monroe spec
 (Jackson 2026-11-30). P0 = backbone + parity gates + contract. The
-Atom-JEPA-2D objective attaches in **P3** (not built here).
+Atom-JEPA-2D objective attached in **P1** (GRITJEPA — see "Predictor
+(P1, built)" and STATUS.md P1).
 
 ## Approved architecture (spec → implementation)
 
@@ -134,19 +135,70 @@ the determinism test).
   attention math + segment_softmax (clamp_min 1e-30 guard) for P3.
 - **D9 — K/V bias use_bias=False** (reference default `attn.get("use_bias",
   False)`); Q/E keep bias per the reference Linear construction.
+- **D10 — predictor virtual node (P1).** The JEPA predictor's GRIT stack
+  runs with a `VirtualNodeEncoder` at d_p (encoder-consistent; required for
+  correctness: single-atom ego contexts have 0 internal edges and
+  BatchNorm1d raises on the empty edge stream in train mode). No RRWP in
+  the predictor. See "Predictor (P1, built)".
+- **D10a — predictor heads 8, not 10** (384/10 = 38.4 non-integer; 384/8 =
+  48). Approved spec.
+- **D11 — training-only activation checkpointing** (`cfg.grad_checkpoint`,
+  default OFF = exact P0 math; BN running-stat double-update caveat
+  documented at the call site in `grit.py`).
 - No rezero, no GELU, no pre-mp layers, no graphormer path — spec lists
   none; defaults of the mol config reproduced.
 
-## Predictor note (P3)
+## Predictor (P1, built)
 
 The JEPA predictor consumes `s_ctx = encoder(ctx)` node states; GRIT's
 `forward(ctx)` returns atom-aligned `[N, d_h]` rows exactly like
-BondMessagePassing. P3 replaces `Predictor.mp` (a D-MPNN) with whatever
-body Monroe specifies; the graph head uses `pool(...)` (attention, spec)
-and the atom head keeps `g_feat = pool(s_ctx)` via
-`forward_graph(ctx)[1]` — pool_mean is no longer needed on the GRIT path.
+BondMessagePassing. P1 replaces `Predictor.mp` (a D-MPNN) with a **shallow
+GRIT stack: d_p 384, L 3, H 8** (deviation D10a — the reference's 10 heads
+give d_head 38.4 at 384, not an integer; 8 heads give d_head 48, the
+closest divisor pattern; approved spec Jackson 2026-11-30). Layers reuse
+`GritTransformerLayer` verbatim at d_p (same attention math, parity-gated
+at P0 — it is the same class), dropout 0 (matching the reference predictor;
+the encoder keeps 0.1). Heads (mirroring `atomjepa2d.model.Predictor`
+shapes, parameterised by d_h):
+
+* graph head: predictor MH attention pool `hbar [G, 384]` ->
+  `MLP(384, 384, 720)` -> `g_pred [G, 720]`.
+* atom head: `concat[g_feat (720, the ONLINE encoder's MH-attention pool of
+  s_ctx — replaces pool_mean per DESIGN D8), rpe_emb (4 x 128)]` ->
+  `MLP(1232, 720, 720)`.
+
+Edge stream: `edge_enc Linear(2 -> 384)` on `ctx.E` (the D-MPNN consumed
+d_e=2 raw; GRIT layers need edges at layer width). **Virtual node inside
+the predictor** (D10b): an ego context can be a single atom with zero
+internal edges (recipe A shrinks k to 0 on tiny/dense graphs) and
+BatchNorm1d raises on an empty edge stream in train mode; the vn (same
+`VirtualNodeEncoder` as the encoder, at d_p) guarantees 2 edges per atom
+and keeps the predictor architecture-consistent with the encoder. The vn
+rows are stripped before pooling (pool over atom rows with `ctx.batch`).
+**No RRWP inside the predictor** — the positional encoding is the
+encoder's job (P0 spec; adding it to the ctx subgraph would also change
+the PE semantics mid-network).
+
 Batch ids: pooling takes `bmg.batch` (atom rows); after `encode()` atoms
 are rows `0..N-1`, matching `bmg.batch` verbatim.
+EMA target: `.eval()` (dropout off, BN on running stats) AND the BN
+running-stat buffers (running_mean/running_var) are EMA'd with the same
+tau; `num_batches_tracked` is copied (the P0 STATUS left this to P3;
+with BatchNorm in the backbone a smooth-snapshot target needs the
+buffers to track — the D-MPNN reference had no BN so it had nothing to
+mirror).
+
+## fp16 autocast integration (P1)
+
+Under `torch.amp.autocast(fp16)`, `torch.exp` (inside `segment_softmax`)
+promotes fp16 -> fp32, so scatter buffers allocated from the *input*
+dtype crashed with "index_add_(): self (Half) and source (Float) must
+have the same scalar type". Fixed in `scatter.py` (softmax denominator
+follows `out.dtype`) and `grit.py` (`wV = msg.new_zeros(...)`). Both are
+dtype no-ops in fp32 — all P0 parity tests stay green. GradScaler runs
+with `init_scale=4096`: GRIT's init dual-MSE loss is O(1) (BatchNorm on
+both sides), where the default 65536 overflows fp16 (max 65504) at the
+scaled loss node; measured 0 inf-skips at 4096.
 
 ## Data contract (chemprop BatchCuikMolGraph)
 

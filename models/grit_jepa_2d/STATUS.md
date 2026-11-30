@@ -1,5 +1,138 @@
 # STATUS — GRIT-JEPA-2D campaign
 
+## P1 (2026-11-30): GRITJEPA integration + 500-step GPU smoke (real corpus)
+
+Branch `dev/gritjepa2d` (never pushed). The Atom-JEPA-2D objective (validated
+in `models/atomjepa_2d/`, READ-ONLY reference) is wired onto the P0-verified
+GRIT backbone. Commits: "P1: GRITJEPA model + train fork", "P1: GPU smoke
+500 steps + ledger + STATUS".
+
+### Files (new/changed, LOC)
+
+| File | LOC | Role |
+|---|---|---|
+| `gritjepa2d/model.py` | 342 | `GRITJEPA` + `GRITPredictor` (shallow GRIT d_p 384/L3/H8 + graph/atom heads + RPE), schedules/EMA/permute |
+| `gritjepa2d/train.py` | 444 | `--arch grit` fork of atomjepa2d train.py (reuses its data/views/metrics + loop machinery by import) |
+| `gritjepa2d/config.py` | +19 | JEPA fields: d_p 384, pred_layers 3, pred_heads 8, pred_dropout 0, rpe_emb 128, tau 0.995->1.0, lambda 1/1; `grad_checkpoint` flag |
+| `gritjepa2d/grit.py` | +13 | training-only activation checkpointing (cfg-gated, OFF default) + fp16 autocast dtype fix (wV) |
+| `gritjepa2d/scatter.py` | +3 | fp16 autocast dtype fix (segment_softmax denom follows exp's fp32 promotion) |
+| `tests/test_jepa_model.py` | 253 | 10 JEPA unit tests |
+| `gritjepa2d/_probe_vram.py` | 84 | bs256 VRAM probe (ckpt on/off) |
+| `scripts/p1_smoke.sh` | 42 | smoke launcher (idle check, mkdir-before-redirect) |
+
+Param counts: online encoder 58,261,690 (= P0), EMA target 58,261,690
+(frozen), predictor 7,207,416, **trainable 65,469,106**.
+
+### Integration decisions (spec-exact, plus P3-deferred calls resolved)
+
+- `GRITEncoder.forward(bmg) -> [N,720]` atom rows feed `s_ctx` directly;
+  target-atom indices `tgt_a/tgt_b` align (contract-tested). MH attention
+  `pool()` replaces `pool_mean` for BOTH the atom-head `g_feat` and the
+  predictor's `hbar` (DESIGN D8); `pool_mean` stays for the substructure
+  TARGET pooling (mean of EMA atom feats per graph, as in the reference).
+- EMA target: `.eval()` + **BN running-stat buffers are EMA'd with the same
+  tau** (params + float buffers; `num_batches_tracked` copied). The P0
+  STATUS left this to P3; with BN in the backbone, a smooth-snapshot target
+  needs the running stats to track (the D-MPNN reference had no BN).
+- Predictor GRIT stack runs with a **virtual node** (deviation D10) — an ego
+  ctx can be 1 atom with 0 internal edges (recipe A shrinks k to 0), which
+  crashes BatchNorm1d on the empty edge stream in train mode; the vn makes
+  the stream >= 2 edges/atom and matches the encoder. No RRWP inside the
+  predictor (the encoder carries the PE).
+- fp16: GradScaler `init_scale=4096` (not the default 65536). GRIT's init
+  dual-MSE loss is O(1) (BN'd on both sides, measured first-step ~0.11);
+  65536 x O(1) overflows fp16 (max 65504) at the loss node -> inf-skips.
+  Measured: 0 inf-skips across 650 total steps at 4096.
+
+### fp16 autocast bug fixed (P0 backbone had never run under autocast)
+
+`segment_softmax` (`scatter.py`) and the attention aggregation (`grit.py`
+`wV`): `torch.exp` promotes fp16 -> fp32 under autocast, so the scatter
+buffers built from the input dtype (`torch.zeros_like(V_h)`, the denom)
+crashed with "index_add_(): self (Half) and source (Float) must have the
+same scalar type". Both now follow the source dtype — no-ops in fp32, all
+P0 parity suites stay green (gritpar 11 passed / 3 skipped).
+
+### Unit tests (chemeleon env)
+
+`pytest -q tests/` = **27 passed, 2 skipped** in 6.2s (P0 was 17/2; the 10
+new JEPA tests: construction + param counts, full-spec instantiate, CPU
+fp32 fwd+bwd (grads on online+predictor, target grads None, final-layer
+edge-stream mask), target eval/no-grad, EMA moves params (exact
+`tau*a+(1-tau)*b`), EMA copies BN buffers, schedules, shuffle-targets
+changes loss, state_dict strict round-trip + `refresh_param_cache` rebind,
+atom-row/target-index alignment, `--arch grit` CLI + smoke preset).
+`gritpar` env: 11 passed, 3 skipped (JEPA module chemprop-skips by design).
+`test_no_banned_imports` green — runtime imports stay plain torch/numpy/
+chemprop (+ views by importlib file-load, chemprop-free).
+
+### P1 GPU smoke (bs 256, recipe A, fp16, real corpus stream, seed 42)
+
+Quadro RTX 6000 24G; idle pre-flight 685 MiB (no compute apps).
+Two segments: run1 steps 1-400 (SIGTERM for the resume test), run2 resumed
+from the step-250 `latest.pt` -> steps 251-500.
+
+| Metric | Value |
+|---|---|
+| steps/s (mean last 200) | **1.511** (windows 1.493/1.523/1.484/1.487/1.527/1.495) |
+| peak VRAM | **13.02 GB** (of 24; bs256 fits without checkpointing) |
+| loss start (step-100 window mean) | 0.062394 |
+| loss end (step-500 window mean) | 0.011604 (L_sub 0.001785, L_atom 0.009818) |
+| loss min (per-step, resumed segment) | 0.010407 |
+| GradScaler inf-skips | **0** (loss_scale 4096 -> 4096, no over/undershoot) |
+| data skips | 0 |
+| RankMe online / alpha-ReQ online (end) | **41.68 / 3.357** |
+| RankMe target / alpha-ReQ target (end) | 4.875 / 4.085 |
+| tau at end | **1.0** (0.995 -> 1.0 linear) |
+| resume verified | **y** — resumed at exactly step 250, n_samples=64000=250x256, lr matches the schedule (4.5755e-05 at step 300 in both segments), loss continuous (run1 step-400 window 0.011193; first resumed step 0.011143) |
+| ckpt files | encoder_step250.pt, encoder_step500.pt, latest.pt |
+| ledger | `output/ledger/runs.jsonl` row `grit_jepa_2d/p1_jepa_smoke` (section=smoke) |
+
+Logs: `output/p1_smoke/console.log` (run1) + `console_resume.log` (run2);
+metrics `output/p1_smoke/metrics.jsonl`. CUDACachingAllocator OOM *warnings*
+at ~4-5 GB single-alloc requests are recoverable cache-flush retries (the
+run completes; 0 skips). Note: the first step after resume logs sps=8.7 —
+that window includes no warmup artifact, it is the prefetch queue filling;
+steady windows are ~1.5.
+
+### Projection (data-matched budget: 175M samples = 684k steps @ bs 256)
+
+- 684,000 steps / 1.511 sps = **125.7 h ≈ 5.24 days** on this box.
+- Mini-budget gate NOT met: 1.511 << 5.5 steps/s (20k steps < 1h). 20k
+  steps = 3.67 h. STOPPED at 500 steps per the gate; the mini-budget
+  decision is Jackson's at Check-in B.
+- **bs 128 fallback (measured, 80-step probe `output/p1_probe_bs128/`):**
+  2.42 steps/s, peak 7.29 GB, 0 inf-skips, loss 0.187 -> 0.0185. Same
+  175M-sample budget = 1.368M steps @ bs128 = 158.5 h ≈ 6.6 days (worse
+  than bs256's 5.24 days: 310 mol/s vs 387 mol/s — bs256 is the efficient
+  point; bs128 only matters if VRAM gets tight).
+- bs 256 fits (13 GB); bs 512 untested. `--grad-checkpoint` measured 2.86 GB
+  peak at bs256 (3-step probe, `output/p1_probe/console.log`: 1.48 sps with
+  ckpt ON vs 0.97 OFF — too noisy for a projection; expect <= native sps).
+
+### Gotchas for P3
+
+- GRIT+JEPA is compute-bound: ~1.5 steps/s bs256 = ~380 mol/s. A full
+  684k-step arm = ~5.2 days; two arms (A/B recipe, shuffle control) need
+  sequencing (single-GPU box).
+- The 8-head predictor (not 10) at d_p=384 — documented D-Dev; the graph
+  head reads 384-dim hbar, not 1024 (D-MPNN) — fine-tune-phase loaders
+  must not assume 1024.
+- Encoder ckpt `encoder_step<N>.pt` = bare GRITEncoder state_dict (GRIT key
+  names) — the phase-C chemprop-BondMessagePassing loader does NOT apply;
+  GRIT fine-tune needs the GRIT encoder class (models/grit_jepa_2d).
+- BN-buffer EMA is ON (params + float buffers, nbt copied). If P3 wants the
+  target fully static (no BN drift), set buffers to copy-only-on-load.
+- `atomjepa2d`'s train.py `save_checkpoints`/`load_state` are reused VERBATIM
+  (they read `model.encoder/target_encoder/predictor` attrs — same names).
+- Import shim: model.py loads views.py BY FILE PATH (importlib) — the
+  atomjepa2d package __init__ drags chemprop; gritpar env lacks it.
+- `result_ledger` import must be by absolute path (`_ROOT/result_ledger.py`)
+  — sys.path carries atomjepa_2d/ first and a bare import writes rows to
+  the REFERENCE's ledger (fixed; hit live in P1).
+- Corpus: stream is fine, 0 data skips; 6 workers keep bs256 fed
+  (collate ~1.5 s/bs256 on the head subset vs 0.66 s/step GPU).
+
 ## P0 (2026-11-30): scaffold + plain-torch GRIT port + parity + contract + GPU smoke
 
 Branch `dev/gritjepa2d` from `dev/atomjepa2d` HEAD ee609a8. Model dir
