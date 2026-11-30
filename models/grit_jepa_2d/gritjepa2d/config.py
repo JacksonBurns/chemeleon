@@ -46,6 +46,25 @@ class GRITConfig:
     rw_len: int = 20             # posenc_RRWP.ksteps (Monroe R = 20)
     virtual_node: bool = True    # 1 virtual node per molecule
 
+    # ---- memory ------------------------------------------------------------- #
+    # Activation checkpointing of the transformer layers (TRAINING mode only;
+    # eval/EMA-target path never recomputes). OFF = the exact P0 spec; enable
+    # only when bs 256 does not fit VRAM (documented deviation if used).
+    grad_checkpoint: bool = False
+
     # ---- data contract (chemprop RIGR featurizer) --------------------------- #
     d_v: int = 52                # atom feature width (RIGR)
     d_e: int = 2                 # bond feature width
+
+    # ---- JEPA objective (P1: GRITJEPA) ------------------------------------- #
+    # Approved spec (Jackson 2026-11-30). Predictor = shallow GRIT stack.
+    d_p: int = 384               # predictor hidden width
+    pred_layers: int = 3         # predictor GRIT blocks
+    pred_heads: int = 8          # 384/8 = 48 (10 heads -> 38.4, non-integer)
+    pred_dropout: float = 0.0    # predictor dropout (reference D-MPNN pred: 0)
+    pred_attn_dropout: float = 0.0
+    rpe_emb: int = 128           # RPE embedding width (atomjepa2d RPE_EMB)
+    tau_start: float = 0.995     # EMA tau, linear 0.995 -> 1.0
+    tau_end: float = 1.0
+    lambda_atom: float = 1.0
+    lambda_sub: float = 1.0

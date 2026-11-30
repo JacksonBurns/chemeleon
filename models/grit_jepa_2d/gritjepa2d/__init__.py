@@ -13,6 +13,7 @@ from gritjepa2d.grit import (
 )
 from gritjepa2d.pooling import AttentionPooling
 from gritjepa2d.rrwp import compute_rrwp_batch
+from gritjepa2d.model import GRITJEPA, GRITPredictor
 
 __all__ = [
     "GRITConfig",
@@ -21,4 +22,6 @@ __all__ = [
     "MultiHeadAttentionLayerGrit",
     "AttentionPooling",
     "compute_rrwp_batch",
+    "GRITJEPA",
+    "GRITPredictor",
 ]

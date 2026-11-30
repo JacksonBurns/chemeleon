@@ -40,7 +40,10 @@ def segment_softmax(src: Tensor, index: Tensor, num_segments: int) -> Tensor:
     m = torch.where(torch.isfinite(m), m, torch.zeros_like(m))
 
     out = (flat - m[index]).exp()
-    denom = torch.zeros(nseg, nfeat, dtype=flat.dtype, device=flat.device)
+    # autocast note: torch.exp runs in the fp32 cast policy, so `out` can be
+    # fp32 while `flat` is fp16 — build the denominator in out's dtype
+    # (index_add_ requires self.dtype == source.dtype). Mathematically a no-op.
+    denom = torch.zeros(nseg, nfeat, dtype=out.dtype, device=flat.device)
     denom.index_add_(0, index, out)
     out = out / (denom[index] + 1e-16)                  # OpenGT eps 1e-16
     return out.reshape(shape)

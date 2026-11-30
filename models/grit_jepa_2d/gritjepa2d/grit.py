@@ -26,6 +26,7 @@ import numpy as np
 import torch
 from torch import Tensor, nn
 import torch.nn.functional as F
+from torch.utils.checkpoint import checkpoint as _act_ckpt
 
 from gritjepa2d.config import GRITConfig
 from gritjepa2d.scatter import segment_softmax, segment_sum
@@ -127,7 +128,10 @@ class MultiHeadAttentionLayerGrit(nn.Module):
 
         # Aggregate with Attn-Score (grit_layer.py:115-122)
         msg = V_h[edge_index[0]] * score
-        wV = torch.zeros_like(V_h)
+        # autocast note: `score` is fp32 under fp16 autocast (exp in the
+        # softmax promotes), so msg is promoted; build wV in msg's dtype
+        # (index_add_ requires self.dtype == source.dtype). Identical in fp32.
+        wV = msg.new_zeros(V_h.shape)
         wV.index_add_(0, edge_index[1], msg)       # scatter(..., reduce='add')
 
         if self.edge_enhance and E is not None:
@@ -352,8 +356,18 @@ class GRITEncoder(nn.Module):
         else:
             num_nodes = n_atoms
 
+        # Activation checkpointing (TRAINING-ONLY, cfg.grad_checkpoint):
+        # trades ~1.5x compute for O(L) -> O(1) layer activations. BatchNorm
+        # running stats update on BOTH the initial forward and the recompute
+        # in backward (known checkpoint+BN caveat: effective momentum ~2x
+        # during training, harmless — eval mode never recomputes).
+        use_ckpt = (cfg.grad_checkpoint and self.training
+                    and torch.is_grad_enabled())
         for layer in self.layers:
-            x, e = layer(x, edge_index, e)
+            if use_ckpt:
+                x, e = _act_ckpt(layer, x, edge_index, e, use_reentrant=False)
+            else:
+                x, e = layer(x, edge_index, e)
         return x[:n_atoms], edge_index, batch, num_nodes
 
     def forward(self, bmg) -> Tensor:
