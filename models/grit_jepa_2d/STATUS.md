@@ -103,7 +103,7 @@ steady windows are ~1.5.
   decision is Jackson's at Check-in B.
 - **bs 128 fallback (measured, 80-step probe `output/p1_probe_bs128/`):**
   2.42 steps/s, peak 7.29 GB, 0 inf-skips, loss 0.187 -> 0.0185. Same
-  175M-sample budget = 1.368M steps @ bs128 = 158.5 h ≈ 6.6 days (worse
+  175M-sample budget = 1.368M steps @ bs128 = 157.0 h ≈ 6.5 days (worse
   than bs256's 5.24 days: 310 mol/s vs 387 mol/s — bs256 is the efficient
   point; bs128 only matters if VRAM gets tight).
 - bs 256 fits (13 GB); bs 512 untested. `--grad-checkpoint` measured 2.86 GB
