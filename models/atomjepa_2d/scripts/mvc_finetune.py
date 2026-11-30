@@ -84,6 +84,15 @@ def fold_seed(repeat: int, fold: int) -> int:
     return RANDOM_SEED + 100 * repeat + fold
 
 
+def _atomic_csv(df: pd.DataFrame, path: Path) -> None:
+    """Write via temp + rename: the pool can run the same endpoint twice
+    (watchdog relaunch while a driver is live); the resume check
+    `out_csv.exists()` must never observe a half-written file."""
+    tmp = path.with_suffix(path.suffix + f".tmp{os.getpid()}")
+    df.to_csv(tmp, index=False)
+    os.replace(tmp, path)
+
+
 # ------------------------------------------------------------------ data ---
 def load_split(study_dir: Path, ds: str, mode: str, unit: str,
                repeat: int, fold: int):
@@ -334,12 +343,12 @@ def fit_cell(args, study_dir: Path, ds: str, mode: str, unit: str,
         })
         n_rows[t] = len(rows)
         if mode == "st":
-            rows.to_csv(out_dir / f"{t}_r{repeat}_f{fold}.csv", index=False)
+            _atomic_csv(rows, out_dir / f"{t}_r{repeat}_f{fold}.csv")
         else:
             frames.append(rows)
     if mode == "mt":
-        pd.concat(frames, ignore_index=True).to_csv(
-            out_dir / f"{unit}_r{repeat}_f{fold}.csv", index=False)
+        _atomic_csv(pd.concat(frames, ignore_index=True),
+                    out_dir / f"{unit}_r{repeat}_f{fold}.csv")
 
     diag = {"repeat": repeat, "fold": fold, "seed": seed,
             "seconds": round(secs, 2), "host": socket.gethostname(),

@@ -19,9 +19,10 @@ E=/media/jackson/pciedisk/conda-envs/chemeleon/bin/python
 D=~/chemeleon-working/models/atomjepa_2d/scripts/mvc_finetune.py
 cd ~/src/model-validation-central/studies/atomjepa2d
 mkdir -p logs
-export AJ_NUM_WORKERS=1   # each dataloader worker is ~0.5 GB RSS; pool 2 x
-                          # 3 loaders must stay under the systemd-oomd 50%
-                          # (15.5 GB) ceiling with the session baseline
+export AJ_NUM_WORKERS=0   # collate is cached+cheap (featurize_once); workers
+                          # only add ~0.5 GB RSS each (oomd kill history).
+                          # 0 workers => pool 3 fits: 3 x ~1.9 GB + session ~8 GB
+                          # = ~13.7 GB < the 15.5 GB systemd-oomd threshold.
 
 # small -> large, biogen first (complete data set early, cheap endpoints first)
 JOBS="biogen:LOG_RPPB biogen:LOG_HPPB biogen:LOG_SOL biogen:LOG_MDR1_ER
@@ -29,7 +30,7 @@ JOBS="biogen:LOG_RPPB biogen:LOG_HPPB biogen:LOG_SOL biogen:LOG_MDR1_ER
       expansion:LOG_MPPB expansion:LOG_Caco_Efflux expansion:LOG_Caco_AB
       expansion:LOG_MLM expansion:LOG_HLM expansion:LogS expansion:LogD"
 
-N=${1:-2}   # pool width (RAM-bounded: systemd-oomd kills the scope when
+N=${1:-3}   # pool width (RAM-bounded: systemd-oomd kills the scope when
             # user.slice pressure exceeds 50% (~15.5 GB of 31 GB); each
             # driver peaks ~3.3 GB, the idle session ~8 GB)
 
@@ -37,6 +38,25 @@ mem_ok() {
   local cur max_mb=14000
   cur=$(awk '{print int($1/1048576)}' /sys/fs/cgroup/user.slice/user-1000.slice/memory.current 2>/dev/null || echo 0)
   [ "$cur" -lt "$max_mb" ]
+}
+
+# Count MAIN driver processes only: a dataloader worker is a fork whose
+# parent is itself a driver, and matches the same command line. pgrep -fc
+# counted 9 when 3 endpoints ran (3 drivers + 6 workers), throttling the
+# pool to N-2x its width.
+count_drivers() {
+  local pids n p pid ppid
+  pids=$(pgrep -f "mvc_finetune.py --study-dir" 2>/dev/null | tr '\n' ' ')
+  n=0
+  for pid in $pids; do
+    ppid=$(ps -o ppid= -p "$pid" 2>/dev/null | tr -d ' ')
+    case " $pids " in *" $pid "*) ;; esac
+    # driver: parent is the pool bash, not a driver
+    local is_parent=0
+    for p in $pids; do [ "$p" = "$ppid" ] && is_parent=1; done
+    [ $is_parent -eq 0 ] && n=$((n+1))
+  done
+  echo $n
 }
 
 run_one() {
@@ -65,9 +85,8 @@ run_one() {
 
 st=0
 for spec in $JOBS; do
-  # pool control: keep <= N live driver processes
-  while [ "$(pgrep -fc 'mvc_finetune.py --study-dir' || true)" -ge "$N" ] \
-      || ! mem_ok; do
+  # pool control: keep <= N live DRIVER processes (not worker forks)
+  while [ "$(count_drivers)" -ge "$N" ] || ! mem_ok; do
     sleep 15
   done
   ds=${spec%%:*} unit=${spec##*:}

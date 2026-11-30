@@ -7,8 +7,8 @@ E=/media/jackson/pciedisk/conda-envs/chemeleon/bin/python
 D=~/chemeleon-working/models/atomjepa_2d/scripts/mvc_finetune.py
 cd ~/src/model-validation-central/studies/atomjepa2d
 mkdir -p logs
-export AJ_NUM_WORKERS=1   # RSS-bound (OOM kill history); see st sweep note
-N=${1:-2}
+export AJ_NUM_WORKERS=0   # RSS-bound (OOM kill history); see st sweep note
+N=${1:-3}
 
 FAMS="biogen:permeability biogen:physchem_binding biogen:metabolism
       expansion:permeability expansion:metabolism expansion:physchem_binding"
@@ -17,6 +17,20 @@ mem_ok() {
   local cur
   cur=$(awk '{print int($1/1048576)}' /sys/fs/cgroup/user.slice/user-1000.slice/memory.current 2>/dev/null || echo 0)
   [ "$cur" -lt 14000 ]
+}
+
+# Main-driver count (not dataloader worker forks -- see st sweep note).
+count_drivers() {
+  local pids n p pid ppid is_parent
+  pids=$(pgrep -f "mvc_finetune.py --study-dir" 2>/dev/null | tr '\n' ' ')
+  n=0
+  for pid in $pids; do
+    ppid=$(ps -o ppid= -p "$pid" 2>/dev/null | tr -d ' ')
+    is_parent=0
+    for p in $pids; do [ "$p" = "$ppid" ] && is_parent=1; done
+    [ $is_parent -eq 0 ] && n=$((n+1))
+  done
+  echo $n
 }
 
 run_one() {
@@ -43,8 +57,7 @@ run_one() {
 }
 
 for spec in $FAMS; do
-  while [ "$(pgrep -fc 'mvc_finetune.py --study-dir' || true)" -ge "$N" ] \
-        || ! mem_ok; do
+  while [ "$(count_drivers)" -ge "$N" ] || ! mem_ok; do
     sleep 15
   done
   ds=${spec%%:*} fam=${spec##*:}
