@@ -14,15 +14,25 @@ DATASETS = {
 COLS = ["method", "endpoint", "repeat", "fold", "Name", "SMILES", "y_true", "y_pred"]
 
 mode = sys.argv[1] if len(sys.argv) > 1 else "st"
-method = "atomjepa2d_st" if mode == "st" else "atomjepa2d_mt"
-units = DATASETS if mode == "st" else {
-    "biogen": ["physchem_binding", "metabolism", "permeability"],
-    "expansion": ["physchem_binding", "metabolism", "permeability"]}
+method = {"st": "atomjepa2d_st", "mt": "atomjepa2d_mt",
+          "mtc": "atomjepa2d_mtc"}[mode]
+if mode == "mtc":
+    units = {"biogen": ["all"],
+             "expansion": ["physchem_binding", "metabolism", "permeability"]}
+    want_fams = {"biogen": 25, "expansion": 75}
+else:
+    units = DATASETS if mode == "st" else {
+        "biogen": ["physchem_binding", "metabolism", "permeability"],
+        "expansion": ["physchem_binding", "metabolism", "permeability"]}
+    want_fams = None
 
 ok = crash = missing = 0
 issues = []
 for ds, us in units.items():
-    want = 150 if ds == "biogen" else 225 if mode == "st" else 75
+    if want_fams:
+        want = want_fams[ds]
+    else:
+        want = 150 if ds == "biogen" else 225 if mode == "st" else 75
     d = STUDY / "predictions" / ds / method
     files = sorted(d.glob("*_r*_f*.csv")) if d.exists() else []
     for unit in us:

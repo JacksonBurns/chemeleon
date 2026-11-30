@@ -74,3 +74,9 @@ our frozen recipe; Biogen lacks 3D per-fold predictions.
 
 Reproduce: FEASIBILITY.md run plan + scripts; frozen config reg family;
 `05_collect_metrics.py` → `06_report.py` → `07_summary.py` in env `mvc`.
+
+## atomjepa2d_mtc (MT Custom: LoRA + 16-descriptor x_d + small-fold schedule)
+Built, NOT evaluated — paused by Jackson 2026-11-30 in favor of a backbone-level
+improvement (GRIT-style transformer + JEPA). No mtc row exists in any table; the
+tables above are st/mt + published arms only. Code + WIP notes: STATUS.md
+"mtc arm" section; drivers scripts/mvc_finetune_mtc.py + lora.py.

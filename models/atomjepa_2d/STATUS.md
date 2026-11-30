@@ -1204,3 +1204,19 @@ study dir ~/src/model-validation-central/studies/atomjepa2d (branch atomjepa2d),
 Tukey); mt arm is BEST on LogS/LOG_MPPB/LOG_MBPB, ties CheMeleon tier standing;
 Monroe+TabPFN3 dominates small-data (all Biogen + Caco-2 + clearance). Full tables:
 MVC_RESULTS.md (tier table + 2D-vs-3D head-to-head + regime notes). Ledger section="mvc".
+
+## mtc arm (MT Custom) — BUILT, NOT RUN (paused 2026-11-30, Jackson directive)
+State as observed, no further code changes:
+- Files (untracked -> committed as WIP): atomjepa2d/lora.py (LoRAJEPAMP r8 W_i/W_h/W_o,
+  zero-init B, merge() strict-load), atomjepa2d/descriptors.py (16 curated x_d),
+  scripts/mvc_finetune_mtc.py (masked-Huber + Kendall + x_d + LoRA schedule
+  5e-4/5e-3, 20ep, warmup3, carve-val early-stop, EMA .99, b50), tests/test_lora.py,
+  scripts/run_mvc_mtc_sweep.sh + mtc_watchdog.sh (never exercised).
+- Test state (last observed, NOT re-run): 6/10 test_lora passing in the final agent
+  transcript (F..FF.F.) after smoke-driven driver patches; 10/10 green earlier (10:58).
+  Driver patched after tests (12:14) — contract drift unreconciled. Treat as WIP.
+- Fits: 4 smoke ledger rows (expansion/metabolism r0_f0, 12:01-12:18), 0 prediction
+  CSVs, 0 scoring. Two resumed agents died to gateway interruptions before sweep.
+- MVC repo (branch atomjepa2d): mtc arm registration in studies/atomjepa2d/config.py
+  (+05/06/07 edits) uncommitted -> committed WIP. METHODS append is file-gated, so an
+  empty mtc predictions dir is inert for the scoring chain.
