@@ -85,8 +85,8 @@ def compute_rrwp_batch(edge_index: Tensor, num_nodes: int, batch: Tensor,
     dev = edge_index.device
     counts = torch.bincount(batch, minlength=num_nodes)
     G = int(counts.numel())
-    starts = torch.zeros(G + 1, dtype=torch.long)
-    starts[1:] = counts.cumsum(0)
+    starts = torch.zeros(G + 1, dtype=torch.long, device=dev)
+    starts[1:] = counts.cumsum(0).to(dev)
     Nmax = int(counts.max().item()) if G else 0
 
     src, dst = edge_index[0], edge_index[1]
