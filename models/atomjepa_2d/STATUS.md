@@ -1124,3 +1124,83 @@ conda run -n pcba-prep python -m pytest -q models/atomjepa_2d/tests/test_pcba_pr
 - tests/test_pcba_prep.py — 8 CPU tests (NaN label semantics incl. parquet
   round-trip, memmap, canonical filter/dedup rules, synthetic end-to-end
   strict-exclusion corpus)
+
+# MVC benchmark — Atom-JEPA-2D on model-validation-central (2026-11-29)
+
+Protocol: the shared 15-endpoint (ExpansionRx 9 + Biogen ADME 6) 5x5
+cluster-fold protocol of `~/src/model-validation-central` (30% cluster-pure
+test, fold_seed 0xF00D+100r+f, R2/Spearman/MAE per fold, Tukey HSD +
+fold-paired t-tests). Study contributed on branch `atomjepa2d` as
+`studies/atomjepa2d/` with two arms we fit: `atomjepa2d_st` (single-task
+per endpoint, 375 fits) and `atomjepa2d_mt` (masked-multitask per assay
+family + Kendall uncertainty, 150 fits). The five reference arms
+(lgbm, chemprop_st, chemprop, chemeleon, monroe) are imported from the
+tracked parquet — zero refits. The published 3D `atomjepa_ft` enters the
+head-to-head at fold_metrics level (its per-fold predictions ship only for
+ExpansionRx). **This is the 2D D-MPNN, NOT the 3D EquiformerV3 study.**
+
+## Files
+
+- scripts/mvc_finetune.py — per-cell fit driver (strict encoder load of
+  encoder_step684000.pt sha f0eff53b..., frozen H.1.4 reg recipe, tidy
+  8-col predictions, diagnostics JSON, one ledger row section=mvc per fit)
+- scripts/mvc_masked_loss.py — MaskedHuberKendallLoss (per-task masked
+  Huber + supervised2d.UncertaintyWeighting; the n_tasks>1 criterion the
+  st driver lacks)
+- scripts/mvc_cached_featurizer.py — featurize RIGR once per split (tensor-
+  exact parity with CuikmolmakerDataset; ~2x per-cell speedup)
+- scripts/run_mvc_{st,mt}_sweep.sh — pools (2 concurrent, systemd-oomd RAM
+  guard, nvidia-smi idle check, per-endpoint retry, >3 crashes abort)
+- scripts/mvc_watchdog.sh — chains ST-score -> MT -> MT-score unattended
+- scripts/mvc_audit_cells.py, scripts/score_mvc_st.sh,
+  scripts/mvc_gpu_hours.py
+- tests/test_mvc.py (4: cached-featurizer batch parity on real data,
+  masked-loss zeroing, split counts 4435/831/2281, fold seeds) +
+  tests/test_mvc_masked_loss.py (3) — 7 CPU tests, all pass
+- ~/src/mvc-exploration/mvc_analysis.py — Tukey panel + fold-paired
+  t-tests + ranks, markdown to results_atomjepa2d{,_mt}/
+- ~/src/mvc-exploration/build_mvc_results_md.py -> models/atomjepa_2d/MVC_RESULTS.md
+
+## Protocol-adherence gates (all PASS)
+
+- parity gate: rebuilt baseline fold_metrics == published to 5e-16
+  (expansion) / 2e-16 (biogen) BEFORE fitting
+- split counts reproduce the study README (4435/831/2281 physchem r0f0,
+  1721 metabolism train, 2463/1058 biogen)
+- y_true joins from master.csv; predictions only where the endpoint is
+  measured (n per fold identical across arms; assert_balanced holds)
+- MVC tracked tree: 18 published result files untouched (new study dir on
+  a branch, new files only)
+- every fold-fit -> result_ledger section=mvc (see mvc_gpu_hours.py)
+- frozen recipe (no per-endpoint tuning): encoder lr 5e-5, head x10,
+  AdamW, cosine+10ep warmup, dropout .1, grad clip 10, EMA .99, Huber,
+  per-target train-fold standardization, 50-ep cap, patience 10
+
+## Known regime (documented, not tuned away)
+
+On the tiny Biogen endpoints (LOG_RPPB/LOG_HPPB, ~90 train mols, 2
+steps/epoch) the frozen 50-epoch recipe underfits: best_epoch pins to the
+cap (91-95%), EMA-0.99 horizon (~100 steps) spans the whole run, and 20 of
+50 epochs are freeze+warmup -> pred_sd/true_sd ~0.17, R2 ~0.13 (monroe
+0.42). The mt arm is the protocol's own answer (10-20x family training
+rows); the st arm is the driver's native shape and is the honest number
+for a single-task claim at the frozen operating point.
+
+## Results
+
+- See MVC_RESULTS.md (rank/Tukey/win-loss vs lgbm, chemprop_st, chemprop,
+  chemeleon, monroe, atomjepa_ft(3D), st + mt labeled)
+- Cell counts: 375 st fold-models (225 expansion + 150 biogen), 375 mt
+  fold-models (predictions written per family-fold: 75/ds per arm); GPU-h ~10.
+  Verify: results/*/fold_metrics.csv row counts = endpoints x arms x 125 folds;
+  ledger section="mvc" 30 rows (endpoint x arm aggregated).
+- Launch: bash scripts/run_mvc_st_sweep.sh 2 (pool-2, resumable)
+
+## MVC benchmark (2026-11-30)
+Atom-JEPA-2D fit on model-validation-central (Pat Walters 5x5 cluster-CV protocol):
+study dir ~/src/model-validation-central/studies/atomjepa2d (branch atomjepa2d), 750 fold-models
+(st+mt), baselines imported zero-compute. HEADLINE: the 2D port beats the published
+3D Atom-JEPA arm 7/9 endpoints on R2 (3D is the only 0-best/0-tied arm in the panel,
+Tukey); mt arm is BEST on LogS/LOG_MPPB/LOG_MBPB, ties CheMeleon tier standing;
+Monroe+TabPFN3 dominates small-data (all Biogen + Caco-2 + clearance). Full tables:
+MVC_RESULTS.md (tier table + 2D-vs-3D head-to-head + regime notes). Ledger section="mvc".
