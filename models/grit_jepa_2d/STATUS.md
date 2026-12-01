@@ -1,5 +1,79 @@
 # STATUS — GRIT-JEPA-2D campaign
 
+## P3 (2026-11-30→): FULL PRETRAIN LAUNCHED — 684k steps, running detached
+
+**Status: RUNNING** as of 2026-11-30 19:53:45 EST (2026-12-01T00:53:45Z).
+PID/PGID/SID **142302** (own session, ppid=1772 `systemd --user`, no tty —
+survives agent/gateway exit). Log: `output/pretrain_grit_joint/console.log`
++ `train_log.txt` + `metrics.jsonl` (every 100 steps). Launcher:
+`scripts/run_pretrain_full.sh`. Ledger launch row
+`grit_jepa_2d/p3_pretrain_launch` appended to `output/ledger/runs.jsonl`
+(MY ledger only — reference atomjepa_2d ledger untouched).
+
+### Config (Jackson's decisions 2026-11-30, locked)
+
+| Field | Value |
+|---|---|
+| arch / model | grit (GRITJEPA, online 58.26M + predictor 7.21M, EMA target) |
+| steps | **684,000** (175.1M samples = 1.364M×128 paper budget) |
+| batch size | 256 · lr **1e-4** (NOT the D-MPNN 4.84e-4) · wd 0.04 · clip 100 |
+| schedule | cosine + 15% warmup (warmup = 102,600 steps) · tau 0.995→1.0 linear |
+| recipe | A ego only (`--p-recipe-b 0.0`) · λ_atom = λ_sub = 1.0 |
+| dtype | fp16 + GradScaler init_scale 4096 |
+| seed | 42 · workers 8 · ckpt-every **100,000** (encoder_step{100k..684k}.pt + latest.pt → P4's 7-ckpt grid) |
+| outdir | `output/pretrain_grit_joint/` · run-name `grit_jointA_full` |
+| ledger at DONE | `--ledger --ledger-source final --ledger-benchmark grit_jepa_2d/p3_pretrain_full` |
+
+### Health window (steps 100 → 2300, ~27 min) — PASS
+
+- steps/s: mean **1.462** (min 1.368, max 1.516) ≈ P1's 1.511. GPU util 98%.
+- loss (window mean): 0.143 @100 → 0.222 @500 → 0.401 @1000 → **peaks 0.499
+  @1600 → 0.456 @2300 and declining**; L_sub 0.0575→0.0678, L_atom
+  0.0856→0.3885; grad_norm decays monotonically 0.209→0.057. All finite.
+  NOTE the P3 loss trajectory does NOT overlay P1's (0.062→0.0116): P1 ran
+  the full 500-step cosine to lr→0; here lr is still ~2e-6 deep in the
+  102.6k-step warmup — expected, not a bug.
+- n_inf_skips = **0**, data skips = 0; loss_scale grew 4096→8192 at step
+  ~1500 (scaler's clean-run response, normal).
+- VRAM: main proc RSS 2.23 GB flat, 8 workers ~0.96 GB each; peak GPU
+  13.44 / 24 GB, total GPU mem 20.1 GB (cache) — fits. 3 transient
+  CUDACachingAllocator OOM-**retry** warnings (self-recovered; same as P1).
+- lr schedule verified vs cosine+warmup formula (lr@900 = 8.77e-7 exact);
+  tau advancing 0.995001→0.995017.
+- Anomaly watch for the first ckpt at step 100k (~19 h): ~13 GB write
+  (encoder + latest + optimizer state), disk has 479 GB.
+
+### Control commands
+
+```bash
+# check:
+watch -n 60 "tail -2 ~/chemeleon-working/models/grit_jepa_2d/output/pretrain_grit_joint/console.log"
+ps -o pid,etime,rss -p 142302 && nvidia-smi --query-gpu=memory.used --format=csv
+# STOP (kills main + all 8 workers in the process group):
+kill -- -142302
+# RESUME (after crash/reboot; auto-finds latest.pt in the outdir):
+cd ~/chemeleon-working/models/grit_jepa_2d && mkdir -p output/pretrain_grit_joint && \
+setsid nohup bash scripts/run_pretrain_full.sh --resume > output/pretrain_grit_joint/launch.out 2>&1 &
+# (CKPT=/path/to/latest.pt overrides which state is resumed; metrics.jsonl appends.)
+```
+
+### ETA & environment notes
+
+- Projection: 684k / 1.511 sps = **125.7 h → finish ≈ 2026-12-06 06:35Z**
+  (measured 1.462 sps → ≈ 2026-12-06 07:45Z). ~5.3 days.
+- Disk: `/media/jackson/pciedisk` (volume hosting this output/) has
+  **479 GB free** (916G total, 45% used) — ckpt grid ≈ 90 GB worst case. Fine.
+- NVMe: `udisksctl` auto-mounts on desktop login; **headless reboots leave it
+  unmounted** (fstab NOT configured; known pitfall, skill
+  `conda-envs-on-nvme`). The launcher hard-fails (exit 1) if
+  `train_canonical.smiles` is missing → remount
+  `udisksctl mount -b /dev/nvme0n1p1` then `--resume`. A reboot mid-run costs
+  at most the steps since the last 100k ckpt.
+- RAM: 31 GB total; main 2.2 + 8×~1 GB workers ≈ 10.3 GB, 19-20 GB avail at
+  launch — no worker creep observed.
+- Do not start any other GPU job until DONE (single-GPU box; console.log
+  prints `DONE step=684000 …` and appends the `p3_pretrain_full` ledger row).
+
 ## P1 (2026-11-30): GRITJEPA integration + 500-step GPU smoke (real corpus)
 
 Branch `dev/gritjepa2d` (never pushed). The Atom-JEPA-2D objective (validated
