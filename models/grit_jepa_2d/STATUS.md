@@ -89,7 +89,7 @@ ladder (`dev/atomjepa2d-bio` @ bce08ab, BIO_FIX_NOTES.md) onto GRIT.
 | `gritjepa2d/supervised2d_g.py` | ~190 | **imports** focal/UW/evaluate VERBATIM from atomjepa supervised2d.py (file-path shim); **forks** only `SupervisedHeadG` (d_h 720, pool_heads 10) + `make_head_and_uw`/`supervised_loss` glue |
 | `gritjepa2d/bio2d.py` | ~100 | **re-exports** the repaired atomjepa bio2d pipeline (backbone-agnostic; batch keys == GRITJEPA.forward contract) + `assert_contract` |
 | `gritjepa2d/train2_g.py` | ~470 | **forks** the D-MPNN train2.py loop for GRITJEPA (strict init, L=jepa+10·uw, fp16 scaler 4096, disabled-CPU scaler path, resume, `--mini` preset); **imports** TextLog/optimizer-consts from atomjepa train.py + rankme/alpha_req from metrics; **path-loads** OUR result_ledger (never the reference's) |
-| `tests/test_bio_g.py` | ~500 | 17 tests (see tail below) |
+| `tests/test_bio_g.py` | ~500 | 14 tests (see `## P8 test evidence` tail below) |
 | `scripts/run_bio_g_{mini,full}.sh`, `scripts/bio_mini_g_gate.py` | — | launchers + 2σ gate (smoke-tested PASS/FAIL/σ-override) |
 | `BIO_G_RUNBOOK.md` | ~200 | ladder: mini(100k×5000,seed42) → 2σ proxy gate → full(10 ep,52238) |
 
@@ -148,6 +148,72 @@ atomjepa_2d module (sys.path carries it for the reused data/metrics/loop
 machinery) → rows in the WRONG file. Tests route rows to `TM_LEDGER_DIR`
 (tmp) and assert the tracked grit `runs.jsonl` size is unchanged AND the
 atomjepa_2d ledger never contains the GRIT benchmark tag.
+
+## P8 test evidence (2026-12-02, validation run — completion agent)
+
+All commands: `systemd-run --user --scope -p MemoryMax=12G env
+CUDA_VISIBLE_DEVICES="" OMP_NUM_THREADS=4 MKL_NUM_THREADS=4
+PYTHONDONTWRITEBYTECODE=1 ~/miniforge3/envs/chemeleon/bin/python -m pytest -q
+... -p no:cacheprovider` (campaign OOM workaround — the harness
+background cgroup caps ~4 GB; the predecessor's piped pytest hit 3.85 GB
+and was cgroup-killed; file logging, never pipes).
+
+**Structural fix first**: the branch merged `dev/atomjepa2d-bio`
+(bce08ab Bio repair) into `dev/gritjepa2d-bio` (c1df167, conflict-free).
+Root cause of the 3.85 GB blowup: the port's contract requires the
+REPAIRED reference (finite `ShardedLabeledTextIterable`,
+`n_graphs`-emitting full_only collate) but the branch carried the
+PRE-repair `models/atomjepa_2d/` — `list(ds)` on the infinite stream
+grew until the cgroup OOM-killed it. Not a test bug; the test asserted
+exactly the repair (2000 rows, twice, to exhaustion).
+
+`tests/test_bio_g.py` (chemeleon env, 14 tests):
+
+```
+14 passed in 25.31s
+```
+
+Full grit suite `pytest -q tests/` (chemeleon env):
+
+```
+41 passed, 2 skipped in 27.24s
+SKIPPED [1] tests/test_grit_parity.py:24: no torch_geometric (by design)
+SKIPPED [1] tests/test_rrwp_parity.py:147: no torch_sparse (by design)
+```
+
+Peak RSS of the whole suite, one process, `/usr/bin/time -v`: **1.94 GB**
+(bio file alone: 1.89 GB) — under both the 4 GB harness cap and the
+12 GB scope. No in-process ckpt duplication: the real-ckpt strict-init
+dry-run runs in a subprocess probe (session-ckpt loaded once, mmap=True,
+del+gc between loads); labels mmap row-slices only.
+
+gritpar env (chemprop-free, the P2 parity env): `11 passed, 4 skipped` —
+the 4 skips are the chemprop-importorskip guards (bio_g, contract,
+jepa_model, pooling) — by design; parity tests RUN there (OpenGT).
+
+Bugs the validation found (full root causes: `BIO_G_NOTES.md`):
+1. `train2_g` never passed `--layers` (driver hard-wired spec 10) →
+   mini-spec (3-layer) stage-1 strict-load failed; parser + cfg fixed,
+   spec default unchanged.
+2. Resume SIGBUS: `mmap=True` on the driver's OWN latest.pt —
+   `Optimizer.load_state_dict` keeps matching tensors by reference, so
+   opt state aliased the file the next `save()` truncates → Bus error
+   mid-rewrite (the D-MPNN reference never mmaps at resume). Fixed
+   (resume loads non-mmap; rng-state `.clone()` kept).
+3. `torch.isfinite(li)` on a Python float → TypeError on the driver's
+   FIRST step (the CPU path had never run end-to-end before this suite);
+   `math.isfinite` fix.
+4. Test-code: probe JSON `uw_ok` tensor → `bool()`; focal NaN-count
+   expectation `[3,3,1]` transcribed from the reference fixture's
+   DIFFERENT y — this fixture's col2 has 2 labels → `[3,3,2]` (verified
+   by hand; parity + zero-grad asserts untouched, strengthened).
+
+All prior tests stay green (banned-imports gate included). Nothing
+launched on GPU; zero writes to `~/chemeleon-working` and the
+atomjepa2d-bio worktree (merge commits land on dev/gritjepa2d-bio only).
+Launch ladder + gate + projected GPU time: `BIO_G_RUNBOOK.md` (unchanged;
+mini = `GRIT_STEP=<P4 ckpt> setsid nohup scripts/run_bio_g_mini.sh >
+output/pretrain_bio_grit_mini/console.log 2>&1 &` after P3 DONE).
 
 ## P1 (2026-11-30): GRITJEPA integration + 500-step GPU smoke (real corpus)
 
