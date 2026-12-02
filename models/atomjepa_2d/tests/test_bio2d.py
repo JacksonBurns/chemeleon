@@ -9,8 +9,9 @@ Covers:
     (random 3-graph batch), sum-to-one, head_dim split, grad finiteness,
     divisibility guard
   * masked focal loss: NaN entries -> exactly zero gradient, all-labeled
-    batch reduces to plain (alpha=0.5, gamma=0 -> BCE*1) focal == the
-    reference binary focal formula, per-task mean semantics
+    batch matches the alpha-weighted reference focal formula; gamma=0 ->
+    0.5*BCE at alpha=0.5 and exactly plain BCE at alpha=None; per-task mean
+    semantics
   * uncertainty weighting: weights = 1/(2 exp s), Kendall term units,
     mask_absent/reduction behaviors, s_t init -0.5
   * label memmap collate: synthetic 100-row corpus, idx<->smiles<->y
@@ -45,6 +46,15 @@ from atomjepa2d import bio2d  # noqa: E402
 CORPUS = Path("/media/jackson/pciedisk/pcba/bio2d")
 
 
+def assert_nan_equal(a: torch.Tensor, b: torch.Tensor):
+    """Exact equality with NaN-as-equal semantics (labels carry NaN):
+    identical NaN masks + identical finite values. Strict: no tolerance."""
+    assert a.shape == b.shape and a.dtype == b.dtype
+    na, nb = torch.isnan(a), torch.isnan(b)
+    assert torch.equal(na, nb)
+    assert torch.equal(a[~na], b[~nb])
+
+
 # ---------------------------------------------------------------- pooling ---
 def test_segment_softmax_parity_vs_loop():
     torch.manual_seed(7)
@@ -59,7 +69,8 @@ def test_segment_softmax_parity_vs_loop():
             assert torch.allclose(out[sel], torch.softmax(s[sel], dim=0),
                                   atol=1e-12)
         # each graph's weights sum to 1 per head
-        assert torch.allclose(out.sum(0), torch.full((H,), 3.0))
+        assert torch.allclose(out.sum(0), torch.full((H,), 3.0,
+                                                     dtype=torch.float64))
 
 
 def test_attention_pooling_parity_random_3_graph_batch():
@@ -101,7 +112,8 @@ def test_focal_nan_entries_have_zero_gradient():
                       [float("nan"), 1.0, float("nan")],
                       [0.0, 0.0, float("nan")]])
     loss, n = focal_loss_per_task(logits, y, gamma=2.0, alpha=0.25)
-    assert torch.equal(n, torch.tensor([3, 2, 1]))
+    # labeled counts per column: col0 = 3 (1,0,-,0), col1 = 3 (0,-,1,0), col2 = 1
+    assert torch.equal(n, torch.tensor([3, 3, 1]))
     loss.sum().backward()
     nan_mask = torch.isnan(y)
     assert torch.equal(logits.grad[nan_mask], torch.zeros(int(nan_mask.sum())))
@@ -121,10 +133,14 @@ def test_focal_all_labeled_matches_reference():
     at = torch.where(y > 0, 0.25, 0.75)
     ref = (-at * (1 - pt).pow(2.0) * torch.log(pt.clamp_min(1e-12))).mean(dim=0)
     assert torch.allclose(loss, ref, atol=1e-10)
-    # gamma=0, alpha=0.5 -> plain BCE mean
+    # gamma=0 -> the alpha weighting remains: alpha_t = 0.5 on every entry, so
+    # the loss is exactly 0.5 * plain BCE mean (MONROE/upstream formula).
+    # alpha=None disables the weighting -> exactly plain BCE mean.
     loss0, _ = focal_loss_per_task(logits, y, gamma=0.0, alpha=0.5)
     ref0 = F.binary_cross_entropy_with_logits(logits, y, reduction="none").mean(0)
-    assert torch.allclose(loss0, ref0, atol=1e-10)
+    assert torch.allclose(loss0, 0.5 * ref0, atol=1e-10)
+    lossN, _ = focal_loss_per_task(logits, y, gamma=0.0, alpha=None)
+    assert torch.allclose(lossN, ref0, atol=1e-10)
 
 
 # ---------------------------------------------------------------- UW -------
@@ -175,7 +191,7 @@ def test_label_memmap_collate_synthetic_100_rows(tmp_path):
         # collate receives (idx, smiles); y rows must equal labels[those idx]
         # (the loader is in-order, no shuffle, no skips on these smiles)
         idxs = list(range(seen, seen + g))
-        assert torch.equal(batch["y"], torch.from_numpy(y[idxs]))
+        assert_nan_equal(batch["y"], torch.from_numpy(y[idxs]))
         seen += g
     assert seen == N
     assert bio2d.count_lines(smi_path) == N
@@ -261,7 +277,7 @@ def test_dataloader_idx_smiles_alignment_real_head(tmp_path):
     for batch in loader:
         gsz = int(batch["n_graphs"])
         idxs = list(range(n, n + gsz))
-        assert torch.equal(batch["y"], torch.from_numpy(np.asarray(labels[idxs])))
+        assert_nan_equal(batch["y"], torch.from_numpy(np.asarray(labels[idxs])))
         n += gsz
     assert n == 992  # 62 batches of 16 (drop_last)
 
