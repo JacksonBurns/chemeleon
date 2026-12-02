@@ -414,10 +414,14 @@ def test_stage2_dryrun_driver_two_steps_and_resume_cpu(tmp_path):
     stage-1 init, val eval, ckpt save; then resume from latest.pt for 2
     more steps (round-trip of optimizer/scaler/RNG/step state)."""
     import json
+    import os
     import types
     from atomjepa2d.train2 import train
     from chemprop.nn import BondMessagePassing
     torch.set_num_threads(4)
+    # route result_ledger rows to tmp: the suite must not append dry-run
+    # rows to the tracked output/ledger/runs.jsonl
+    os.environ["TM_LEDGER_DIR"] = str(tmp_path / "ledger")
     out = tmp_path / "out"
     smi, lab = _dry_corpus(tmp_path, 24, 8, seed=0)
     vsmi, vlab = _dry_corpus(tmp_path, 8, 8, seed=1)
