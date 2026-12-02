@@ -81,7 +81,11 @@ def segment_softmax(src: Tensor, index: Tensor, num_segments: int,
     m = torch.where(torch.isfinite(m), m, torch.zeros_like(m))
 
     e = (flat - m[idx]).exp()
-    denom = torch.zeros(nseg, nfeat, dtype=flat.dtype, device=flat.device)
+    # autocast note (same fix as gritjepa2d/scatter.py, P1): torch.exp runs
+    # under the fp32 cast policy, so `e` can be fp32 while `flat` is fp16 —
+    # build the denominator in e's dtype (index_add_ requires self.dtype ==
+    # source.dtype). Mathematically a no-op in fp32.
+    denom = torch.zeros(nseg, nfeat, dtype=e.dtype, device=flat.device)
     denom.index_add_(0, idx, e)
     out = e / denom[idx].clamp_min(1e-30)
     return out.reshape(shape)
@@ -139,8 +143,9 @@ class AttentionPooling(nn.Module):
     def forward(self, x: Tensor, index: Tensor, num_graphs: int) -> Tensor:
         alpha = segment_softmax(self.gate_dropout(self.gate(x)), index, num_graphs)
         v = self.value_proj(x).view(-1, self.num_heads, self.head_dim)
-        out = x.new_zeros(num_graphs, self.num_heads, self.head_dim)
-        out.index_add_(0, index, v * alpha.unsqueeze(-1))
+        msg = v * alpha.unsqueeze(-1)  # alpha may promote to fp32 under autocast
+        out = msg.new_zeros(num_graphs, self.num_heads, self.head_dim)
+        out.index_add_(0, index, msg)
         return out.flatten(1)                            # [G, C]
 
 
