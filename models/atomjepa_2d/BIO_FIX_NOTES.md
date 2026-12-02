@@ -54,4 +54,25 @@ After fixes (this file's commit 1):
 13 passed in 4.54s
 ```
 
-Full atomjepa_2d suite (see below): appended after step-3 run.
+CPU dry-run tests added (commit 2), run of `-k dryrun`:
+
+```
+2 passed, 13 deselected in 21.49s
+```
+
+Full atomjepa_2d suite, `pytest -q tests/ --ignore=tests/test_lora.py`
+(lora = parked mtc WIP, red ACCEPTED per campaign convention):
+
+```
+128 passed, 1 skipped, 6 warnings in 43.54s
+SKIPPED [1] tests/test_wsp.py:199: archived encoder ckpt not on disk
+```
+
+(The 128th-pass includes the 2 new dry-run tests. One flake was fixed
+en route: `tests/test_finetune.py::test_hstate_dict_roundtrip_strict_from_smoke_ckpt`
+needs the gitignored smoke artifact `output/smoke_b/encoder_step500.pt` —
+restored read-only copy from `~/chemeleon-working/.../output/smoke_b/` into
+the worktree's output/ dir (output/ is gitignored; no repo files touched).)
+
+Gate arithmetic `scripts/bio_mini_gate.py` smoke-tested on synthetic
+per_seed JSONs: 2-sigma wins table + PASS/FAIL exit code verified.

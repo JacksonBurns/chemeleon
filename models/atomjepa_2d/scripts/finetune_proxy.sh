@@ -15,9 +15,9 @@ TAG=${TAG:-proxies_step500}
 MAXEPOCHS=${MAXEPOCHS:-20}
 TIMEOUT=${TIMEOUT:-900}
 
-PROXIES="tdcommons/dili tdcommons/bbb-martins tdcommons/herg \
+PROXIES=${PROXIES:-"tdcommons/dili tdcommons/bbb-martins tdcommons/herg \
 tdcommons/lipophilicity-astrazeneca polaris/adme-fang-solu-1 \
-CHEMBL1862_Ki CHEMBL4005_Ki CHEMBL234_Ki"
+CHEMBL1862_Ki CHEMBL4005_Ki CHEMBL234_Ki"}
 
 mkdir -p "$OUT"
 echo "=== proxies: seed=$SEED ckpt=$CKPT out=$OUT max_epochs=$MAXEPOCHS ===" | tee -a "$OUT/proxy.log"
