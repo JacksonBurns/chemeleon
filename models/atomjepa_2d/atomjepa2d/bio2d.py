@@ -173,7 +173,11 @@ def make_bio2d_collate(labels: np.ndarray, p_recipe_b: float = 0.0,
             f"label/row alignment broken: {y.shape[0]} label rows vs "
             f"{int(bmg.batch.max()) + 1} graph rows")
         out: Dict[str, object] = {"full_obj": bmg, "y": y,
-                                  "n_skipped": n_skipped}
+                                  "n_skipped": n_skipped,
+                                  # consumers (evaluate_supervised_2d) read
+                                  # n_graphs in full_only mode too; the views
+                                  # path overwrites with the same value
+                                  "n_graphs": int(bmg.batch.max().item()) + 1}
         if not full_only:
             out.update(views_for_batch(bmg, p_recipe_b=p_recipe_b))
         return out
@@ -184,10 +188,16 @@ class ShardedLabeledTextIterable(IterableDataset):
     """(global_line_index, smiles) stream; same sharding / block-shuffle as
     ``data.ShardedTextIterable`` plus exact line-index bookkeeping.
 
-    Each worker counts the newlines BEFORE its byte-range start once per epoch
+    Each worker counts the newlines BEFORE its byte-range start once per iter
     (O(file size) read, ~0.3 s for 64 MB) so yielded indices are global file
     line numbers = label memmap row ids (the corpus builder guarantees
     1 label row per smiles line; asserted by tests).
+
+    ONE pass per ``iter()`` (finite): ``train2.train`` re-creates the
+    iterator on StopIteration, so epoch cycling is the train loop's job.
+    (``data.ShardedTextIterable`` streams infinitely instead — the stage-1
+    loop never relies on StopIteration; the labeled loader must, and tests
+    iterate it to exhaustion.)
     """
 
     def __init__(self, path: str | Path, seed: int = 0,
@@ -204,52 +214,49 @@ class ShardedLabeledTextIterable(IterableDataset):
         nw = info.num_workers if info is not None else 1
         wid = info.id if info is not None else 0
         start, end = line_ranges(self.path, nw)[wid]
-        epoch = 0
-        while True:
-            # global line index of the first line in this worker's range
-            if start == 0:
-                base = 0
-            else:
-                with open(self.path, "rb") as f:
-                    base = 0
-                    pos = 0
-                    while pos < start:
-                        step = min(1 << 22, start - pos)
-                        chunk = f.read(step)
-                        if not chunk:
-                            break
-                        base += chunk.count(b"\n")
-                        pos += len(chunk)
-            rng = random.Random(self.seed + 1000 * epoch + 7919 * wid)
+        # global line index of the first line in this worker's range
+        if start == 0:
+            base = 0
+        else:
             with open(self.path, "rb") as f:
-                f.seek(start)
-                pos = start
-                block: List[Tuple[int, str]] = []
-                i = base
-                while pos < end:
-                    chunk = f.readline()
+                base = 0
+                pos = 0
+                while pos < start:
+                    step = min(1 << 22, start - pos)
+                    chunk = f.read(step)
                     if not chunk:
                         break
-                    pos = f.tell()
-                    smi = chunk.decode("utf-8", "replace").strip()
-                    if not smi:
-                        i += 1
-                        continue
-                    if self.limit and i >= self.limit:
-                        break
-                    if self.shuffle:
-                        block.append((i, smi))
-                        if len(block) >= self.shuffle_block:
-                            rng.shuffle(block)
-                            yield from block
-                            block = []
-                    else:
-                        yield (i, smi)
+                    base += chunk.count(b"\n")
+                    pos += len(chunk)
+        rng = random.Random(self.seed + 7919 * wid)
+        with open(self.path, "rb") as f:
+            f.seek(start)
+            pos = start
+            block: List[Tuple[int, str]] = []
+            i = base
+            while pos < end:
+                chunk = f.readline()
+                if not chunk:
+                    break
+                pos = f.tell()
+                smi = chunk.decode("utf-8", "replace").strip()
+                if not smi:
                     i += 1
-                if self.shuffle and block:
-                    rng.shuffle(block)
-                    yield from block
-            epoch += 1
+                    continue
+                if self.limit and i >= self.limit:
+                    break
+                if self.shuffle:
+                    block.append((i, smi))
+                    if len(block) >= self.shuffle_block:
+                        rng.shuffle(block)
+                        yield from block
+                        block = []
+                else:
+                    yield (i, smi)
+                i += 1
+            if self.shuffle and block:
+                rng.shuffle(block)
+                yield from block
 
 
 def make_bio2d_loader(smiles_path: str, labels_path: str, batch_size: int,
@@ -260,9 +267,11 @@ def make_bio2d_loader(smiles_path: str, labels_path: str, batch_size: int,
                       ) -> DataLoader:
     labels = load_labels(labels_path)
     n_lines = count_lines(smiles_path)
-    if labels.shape[0] != n_lines:
-        raise ValueError(f"label rows {labels.shape[0]} != smiles lines {n_lines} "
-                         f"({smiles_path})")
+    if labels.shape[0] < n_lines:
+        raise ValueError(f"label rows {labels.shape[0]} < smiles lines {n_lines} "
+                         f"({smiles_path}): rows without labels")
+    # smiles file SHORTER than the labels is legal: a head subset (mini run:
+    # 100k lines of train.smiles + full labels) — line i stays label row i.
     if limit and limit > 0:
         n_lines = min(n_lines, limit)
     ds = ShardedLabeledTextIterable(smiles_path, seed=seed,

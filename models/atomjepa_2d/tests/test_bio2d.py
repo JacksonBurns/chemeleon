@@ -9,8 +9,9 @@ Covers:
     (random 3-graph batch), sum-to-one, head_dim split, grad finiteness,
     divisibility guard
   * masked focal loss: NaN entries -> exactly zero gradient, all-labeled
-    batch reduces to plain (alpha=0.5, gamma=0 -> BCE*1) focal == the
-    reference binary focal formula, per-task mean semantics
+    batch matches the alpha-weighted reference focal formula; gamma=0 ->
+    0.5*BCE at alpha=0.5 and exactly plain BCE at alpha=None; per-task mean
+    semantics
   * uncertainty weighting: weights = 1/(2 exp s), Kendall term units,
     mask_absent/reduction behaviors, s_t init -0.5
   * label memmap collate: synthetic 100-row corpus, idx<->smiles<->y
@@ -45,6 +46,15 @@ from atomjepa2d import bio2d  # noqa: E402
 CORPUS = Path("/media/jackson/pciedisk/pcba/bio2d")
 
 
+def assert_nan_equal(a: torch.Tensor, b: torch.Tensor):
+    """Exact equality with NaN-as-equal semantics (labels carry NaN):
+    identical NaN masks + identical finite values. Strict: no tolerance."""
+    assert a.shape == b.shape and a.dtype == b.dtype
+    na, nb = torch.isnan(a), torch.isnan(b)
+    assert torch.equal(na, nb)
+    assert torch.equal(a[~na], b[~nb])
+
+
 # ---------------------------------------------------------------- pooling ---
 def test_segment_softmax_parity_vs_loop():
     torch.manual_seed(7)
@@ -59,7 +69,8 @@ def test_segment_softmax_parity_vs_loop():
             assert torch.allclose(out[sel], torch.softmax(s[sel], dim=0),
                                   atol=1e-12)
         # each graph's weights sum to 1 per head
-        assert torch.allclose(out.sum(0), torch.full((H,), 3.0))
+        assert torch.allclose(out.sum(0), torch.full((H,), 3.0,
+                                                     dtype=torch.float64))
 
 
 def test_attention_pooling_parity_random_3_graph_batch():
@@ -101,7 +112,8 @@ def test_focal_nan_entries_have_zero_gradient():
                       [float("nan"), 1.0, float("nan")],
                       [0.0, 0.0, float("nan")]])
     loss, n = focal_loss_per_task(logits, y, gamma=2.0, alpha=0.25)
-    assert torch.equal(n, torch.tensor([3, 2, 1]))
+    # labeled counts per column: col0 = 3 (1,0,-,0), col1 = 3 (0,-,1,0), col2 = 1
+    assert torch.equal(n, torch.tensor([3, 3, 1]))
     loss.sum().backward()
     nan_mask = torch.isnan(y)
     assert torch.equal(logits.grad[nan_mask], torch.zeros(int(nan_mask.sum())))
@@ -121,10 +133,14 @@ def test_focal_all_labeled_matches_reference():
     at = torch.where(y > 0, 0.25, 0.75)
     ref = (-at * (1 - pt).pow(2.0) * torch.log(pt.clamp_min(1e-12))).mean(dim=0)
     assert torch.allclose(loss, ref, atol=1e-10)
-    # gamma=0, alpha=0.5 -> plain BCE mean
+    # gamma=0 -> the alpha weighting remains: alpha_t = 0.5 on every entry, so
+    # the loss is exactly 0.5 * plain BCE mean (MONROE/upstream formula).
+    # alpha=None disables the weighting -> exactly plain BCE mean.
     loss0, _ = focal_loss_per_task(logits, y, gamma=0.0, alpha=0.5)
     ref0 = F.binary_cross_entropy_with_logits(logits, y, reduction="none").mean(0)
-    assert torch.allclose(loss0, ref0, atol=1e-10)
+    assert torch.allclose(loss0, 0.5 * ref0, atol=1e-10)
+    lossN, _ = focal_loss_per_task(logits, y, gamma=0.0, alpha=None)
+    assert torch.allclose(lossN, ref0, atol=1e-10)
 
 
 # ---------------------------------------------------------------- UW -------
@@ -175,7 +191,7 @@ def test_label_memmap_collate_synthetic_100_rows(tmp_path):
         # collate receives (idx, smiles); y rows must equal labels[those idx]
         # (the loader is in-order, no shuffle, no skips on these smiles)
         idxs = list(range(seen, seen + g))
-        assert torch.equal(batch["y"], torch.from_numpy(y[idxs]))
+        assert_nan_equal(batch["y"], torch.from_numpy(y[idxs]))
         seen += g
     assert seen == N
     assert bio2d.count_lines(smi_path) == N
@@ -261,7 +277,7 @@ def test_dataloader_idx_smiles_alignment_real_head(tmp_path):
     for batch in loader:
         gsz = int(batch["n_graphs"])
         idxs = list(range(n, n + gsz))
-        assert torch.equal(batch["y"], torch.from_numpy(np.asarray(labels[idxs])))
+        assert_nan_equal(batch["y"], torch.from_numpy(np.asarray(labels[idxs])))
         n += gsz
     assert n == 992  # 62 batches of 16 (drop_last)
 
@@ -307,3 +323,143 @@ def test_supervised_head_shapes_and_grads():
     big = SupervisedHead2D(2048, 1089, pool_heads=8)
     assert big.pool.gate.weight.shape == (8, 2048)
     assert big.linear.weight.shape == (1089, 2048)
+
+
+# ====================================================== CPU stage-2 dry-run ===
+STAGE1 = Path("/home/jackson/chemeleon-working/models/atomjepa_2d/output"
+              "/pretrain_joint")
+EN34 = STAGE1 / "encoder_step684000.pt"
+LATEST1 = STAGE1 / "latest.pt"
+needs_stage1 = pytest.mark.skipif(
+    not (EN34.exists() and LATEST1.exists()),
+    reason="stage-1 artifacts not present (read-only ~/chemeleon-working)")
+
+DRY_SMILES = ["CCO", "CCN", "c1ccccc1", "CC(=O)O", "CCCl", "C(F)(F)F",
+              "CC=O", "CC#N", "CS", "CCBr", "CI", "CCF", "C=O", "CCCO",
+              "CCCC", "CCN", "CCO", "c1ccccc1", "CCS", "CC(=O)O",
+              "C=CC", "CC#N", "CS", "CCCC"]
+
+
+def _dry_corpus(tmp_path, n: int, k: int, seed: int = 0):
+    rng = np.random.default_rng(seed)
+    y = rng.choice([0.0, 1.0, np.nan], size=(n, k),
+                   p=[0.4, 0.4, 0.2]).astype(np.float32)
+    lab = tmp_path / f"labels_{seed}_{n}.npy"
+    np.save(lab, y)
+    smi = tmp_path / f"smi_{seed}_{n}.smiles"
+    smi.write_text("\n".join(DRY_SMILES[:n]) + "\n")
+    return str(smi), str(lab)
+
+
+@needs_stage1
+def test_stage2_dryrun_strict_init_and_grad_flow_cpu(tmp_path):
+    """CPU dry-run part 1: build_model_from_stage1 loads the REAL 34 MB
+    encoder + stage-1 latest.pt STRICT into the live JEPA2D; one combined
+    training step (JEPA + 10x UW-focal on 8 synthetic tasks) has finite
+    loss, grads on encoder + predictor + head + UW, and NO grads on the
+    EMA target."""
+    from atomjepa2d.model import JEPA2D
+    from atomjepa2d.train2 import build_model_from_stage1, TextLog
+    from atomjepa2d.supervised2d import (SupervisedHead2D,
+                                         UncertaintyWeighting)
+    from atomjepa2d.bio2d import make_bio2d_collate, load_labels, move_batch
+    torch.set_num_threads(4)
+    model = build_model_from_stage1(str(EN34), str(LATEST1), "cpu",
+                                    TextLog(tmp_path / "log.txt"))
+    assert isinstance(model, JEPA2D)
+    # strict-init identity: live encoder == ckpt tensors, exactly
+    enc_sd = torch.load(EN34, map_location="cpu", weights_only=True)
+    for k, v in model.encoder.state_dict().items():
+        assert torch.equal(v.cpu(), enc_sd[k].cpu())
+    for p in model.target_encoder.parameters():
+        assert p.requires_grad is False
+
+    smi, lab = _dry_corpus(tmp_path, 6, 8)
+    collate = make_bio2d_collate(load_labels(lab), full_only=False)
+    pairs = list(enumerate(open(smi).read().split()))
+    batch = move_batch(collate(pairs), "cpu")
+
+    head = SupervisedHead2D(2048, 8, pool_heads=8)
+    uw = UncertaintyWeighting(8, init=-0.5, mask_absent=True,
+                              reduction="mean")
+    jepa_loss, parts = model(batch, lambda_atom=1.0, lambda_sub=1.0,
+                             use_atom=True, use_sub=True)
+    node = model.encoder(batch["full_obj"])
+    logits = head(node, batch["full_obj"].batch, int(batch["n_graphs"]))
+    tl, n_labels = focal_loss_per_task(logits, batch["y"], 2.0, 0.25)
+    sup = uw(tl, n_labels > 0)
+    loss = 1.0 * jepa_loss + 10.0 * sup
+    assert torch.isfinite(loss) and jepa_loss.numel() == 1
+    loss.backward()
+
+    def gnorm(mod):
+        tot = 0.0
+        for p in mod.parameters():
+            assert p.grad is not None, "missing grad on a live parameter"
+            assert torch.isfinite(p.grad).all()
+            tot += float(p.grad.abs().sum())
+        return tot
+    assert gnorm(model.encoder) > 0
+    assert gnorm(model.predictor) > 0
+    assert gnorm(head) > 0
+    assert uw.log_var.grad is not None and uw.log_var.grad.abs().sum() > 0
+    assert all(p.grad is None for p in model.target_encoder.parameters())
+
+
+@needs_stage1
+def test_stage2_dryrun_driver_two_steps_and_resume_cpu(tmp_path):
+    """CPU dry-run part 2: the REAL train2.train() driver end to end —
+    2 steps (predictor_warmup 1 => step 0 encoder frozen, step 1 not),
+    bs 4, 8 synthetic tasks, fp32 (GradScaler disabled path), strict
+    stage-1 init, val eval, ckpt save; then resume from latest.pt for 2
+    more steps (round-trip of optimizer/scaler/RNG/step state)."""
+    import json
+    import os
+    import types
+    from atomjepa2d.train2 import train
+    from chemprop.nn import BondMessagePassing
+    torch.set_num_threads(4)
+    # route result_ledger rows to tmp: the suite must not append dry-run
+    # rows to the tracked output/ledger/runs.jsonl
+    os.environ["TM_LEDGER_DIR"] = str(tmp_path / "ledger")
+    out = tmp_path / "out"
+    smi, lab = _dry_corpus(tmp_path, 24, 8, seed=0)
+    vsmi, vlab = _dry_corpus(tmp_path, 8, 8, seed=1)
+    args = types.SimpleNamespace(
+        data=smi, labels=lab, val_data=vsmi, val_labels=vlab,
+        val_limit=8, val_batch_size=4, val_workers=0, eval_every=2,
+        no_val=False, smiles_limit=24, outdir=str(out), run_name="dryrun",
+        steps=2, batch_size=4, lr=0.0, encoder_lr_scale=1.0,
+        predictor_warmup_steps=1, num_tasks=8, sup_weight=10.0,
+        num_workers=0, seed=42, dtype="fp32", p_recipe_b=0.0,
+        encoder_ckpt=str(EN34), state_ckpt=str(LATEST1), ckpt_every=2,
+        metric_every=100, resume=False)
+    train(args)
+    assert (out / "encoder_step2.pt").exists()
+    hs = torch.load(out / "head_step2.pt", map_location="cpu",
+                    weights_only=False)
+    assert hs["step"] == 2 and hs["num_tasks"] == 8
+    assert (out / "head_last.pt").exists()
+    # phase-C contract: emitted encoder ckpt loads strict into chemprop
+    mp = BondMessagePassing(d_v=52, d_e=2, d_h=2048, depth=6, bias=False)
+    mp.load_state_dict(torch.load(out / "encoder_step2.pt",
+                                  map_location="cpu", weights_only=True),
+                       strict=True)
+    rs = torch.load(out / "latest.pt", map_location="cpu",
+                    weights_only=False)
+    assert rs["step"] == 2
+    assert "optimizer" in rs and "torch_rng_state" in rs
+    # combined-loss val ran: jsonl carries the val event with finite focal
+    recs = [json.loads(l) for l in (out / "metrics.jsonl").read_text()
+            .splitlines() if l.strip()]
+    vals = [r for r in recs if r.get("event") == "val"]
+    assert vals and math.isfinite(vals[-1]["val/focal_loss"])
+    assert [r for r in recs if r.get("event") == "done"]
+
+    # resume: latest.pt at step 2 -> 2 more steps -> final step 4
+    train(types.SimpleNamespace(**{**vars(args), "steps": 4,
+                                   "resume": True}))
+    rs2 = torch.load(out / "latest.pt", map_location="cpu",
+                     weights_only=False)
+    assert rs2["step"] == 4
+    assert "RESUMED" in (out / "train_log.txt").read_text()

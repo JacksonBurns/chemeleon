@@ -369,7 +369,7 @@ def train(args) -> None:
             batch = next(it)
         n_skipped += int(batch.get("n_skipped", 0))
         n_samples += int(batch["n_graphs"])
-        batch = move_batch_from_data(batch, device)
+        batch = move_batch(batch, device)
 
         lrs_now = lrs(step)
         for pg in opt.param_groups:
@@ -400,10 +400,16 @@ def train(args) -> None:
         if encoder_frozen:
             for p in enc_params:
                 p.grad = None
-        scaler.unscale_(opt)
-        torch.nn.utils.clip_grad_norm_(all_params, GRAD_CLIP)
-        scaler.step(opt)
-        scaler.update()
+        if scaler.is_enabled():
+            scaler.unscale_(opt)
+            torch.nn.utils.clip_grad_norm_(all_params, GRAD_CLIP)
+            scaler.step(opt)
+            scaler.update()
+        else:
+            # CPU / fp32: the GradScaler is disabled (unscale_/step raise);
+            # clip in plain fp32 and step the optimizer directly.
+            torch.nn.utils.clip_grad_norm_(all_params, GRAD_CLIP)
+            opt.step()
         model.ema(tau)
 
         running += float(loss.detach().item())
