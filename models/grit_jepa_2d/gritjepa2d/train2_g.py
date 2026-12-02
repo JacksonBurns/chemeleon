@@ -273,8 +273,12 @@ def train(args) -> None:
     if args.resume:
         p = outdir / "latest.pt"
         if p.exists():
-            rs = torch.load(p, map_location=device, weights_only=False,
-                            mmap=(device == "cpu"))
+            # mmap=False HERE (unlike stage-1 init): this is OUR OWN latest.pt
+            # and the next save() truncates it. torch's Optimizer.load_state_dict
+            # cast is a NO-OP when dtype/device match -> opt state would alias
+            # the mmap view; serializing it mid-rewrite SIGBUSes (validation
+            # found: Bus error in save()). Full ~1 GB fits the RAM budget.
+            rs = torch.load(p, map_location=device, weights_only=False)
             model.encoder.load_state_dict(rs["online"], strict=True)
             model.target_encoder.load_state_dict(rs["target"], strict=True)
             model.predictor.load_state_dict(rs["predictor"], strict=True)
@@ -285,15 +289,23 @@ def train(args) -> None:
                 scaler.load_state_dict(rs["scaler"])
             except Exception:
                 pass  # scaler disabled / old format: keep fresh
-            torch.set_rng_state(rs["torch_rng_state"].cpu())
+            # .clone(): rs is mmap=True — a file-backed view of THIS
+            # outdir/latest.pt. torch.set_rng_state keeps the tensor alive;
+            # the next save() truncates the file -> serializing the stale
+            # mmap view SIGBUSes (Bus error, found in validation). Clone
+            # materializes it in RAM.
+            torch.set_rng_state(rs["torch_rng_state"].clone().cpu())
             if rs.get("cuda_rng_state") is not None and torch.cuda.is_available():
-                torch.cuda.set_rng_state_all([s.cpu() for s in rs["cuda_rng_state"]])
+                torch.cuda.set_rng_state_all([s.clone().cpu() for s in rs["cuda_rng_state"]])
             model.refresh_param_cache()
             start_step = int(rs["step"])
             n_skipped = int(rs.get("n_skipped", 0))
             n_samples = int(rs.get("n_samples", 0))
             n_inf_skips = int(rs.get("n_inf_skips", 0))
             best_auroc = rs.get("best_auroc")
+            del rs
+            import gc
+            gc.collect()   # release the mmap'd resume file (RAM discipline)
             log(f"RESUMED from {p} at step {start_step} "
                 f"(n_skipped={n_skipped}, n_samples={n_samples}, "
                 f"n_inf_skips={n_inf_skips})")
@@ -445,7 +457,7 @@ def train(args) -> None:
             for p in enc_params:
                 p.grad = None
         li = float(loss.detach().item())
-        if not (torch.isfinite(loss.detach()) and torch.isfinite(li)):
+        if not (torch.isfinite(loss.detach()) and math.isfinite(li)):
             n_inf_skips += 1
         if first_loss is None:
             first_loss = li
