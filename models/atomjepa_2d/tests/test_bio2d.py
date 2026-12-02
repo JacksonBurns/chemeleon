@@ -323,3 +323,139 @@ def test_supervised_head_shapes_and_grads():
     big = SupervisedHead2D(2048, 1089, pool_heads=8)
     assert big.pool.gate.weight.shape == (8, 2048)
     assert big.linear.weight.shape == (1089, 2048)
+
+
+# ====================================================== CPU stage-2 dry-run ===
+STAGE1 = Path("/home/jackson/chemeleon-working/models/atomjepa_2d/output"
+              "/pretrain_joint")
+EN34 = STAGE1 / "encoder_step684000.pt"
+LATEST1 = STAGE1 / "latest.pt"
+needs_stage1 = pytest.mark.skipif(
+    not (EN34.exists() and LATEST1.exists()),
+    reason="stage-1 artifacts not present (read-only ~/chemeleon-working)")
+
+DRY_SMILES = ["CCO", "CCN", "c1ccccc1", "CC(=O)O", "CCCl", "C(F)(F)F",
+              "CC=O", "CC#N", "CS", "CCBr", "CI", "CCF", "C=O", "CCCO",
+              "CCCC", "CCN", "CCO", "c1ccccc1", "CCS", "CC(=O)O",
+              "C=CC", "CC#N", "CS", "CCCC"]
+
+
+def _dry_corpus(tmp_path, n: int, k: int, seed: int = 0):
+    rng = np.random.default_rng(seed)
+    y = rng.choice([0.0, 1.0, np.nan], size=(n, k),
+                   p=[0.4, 0.4, 0.2]).astype(np.float32)
+    lab = tmp_path / f"labels_{seed}_{n}.npy"
+    np.save(lab, y)
+    smi = tmp_path / f"smi_{seed}_{n}.smiles"
+    smi.write_text("\n".join(DRY_SMILES[:n]) + "\n")
+    return str(smi), str(lab)
+
+
+@needs_stage1
+def test_stage2_dryrun_strict_init_and_grad_flow_cpu(tmp_path):
+    """CPU dry-run part 1: build_model_from_stage1 loads the REAL 34 MB
+    encoder + stage-1 latest.pt STRICT into the live JEPA2D; one combined
+    training step (JEPA + 10x UW-focal on 8 synthetic tasks) has finite
+    loss, grads on encoder + predictor + head + UW, and NO grads on the
+    EMA target."""
+    from atomjepa2d.model import JEPA2D
+    from atomjepa2d.train2 import build_model_from_stage1, TextLog
+    from atomjepa2d.supervised2d import (SupervisedHead2D,
+                                         UncertaintyWeighting)
+    from atomjepa2d.bio2d import make_bio2d_collate, load_labels, move_batch
+    torch.set_num_threads(4)
+    model = build_model_from_stage1(str(EN34), str(LATEST1), "cpu",
+                                    TextLog(tmp_path / "log.txt"))
+    assert isinstance(model, JEPA2D)
+    # strict-init identity: live encoder == ckpt tensors, exactly
+    enc_sd = torch.load(EN34, map_location="cpu", weights_only=True)
+    for k, v in model.encoder.state_dict().items():
+        assert torch.equal(v.cpu(), enc_sd[k].cpu())
+    for p in model.target_encoder.parameters():
+        assert p.requires_grad is False
+
+    smi, lab = _dry_corpus(tmp_path, 6, 8)
+    collate = make_bio2d_collate(load_labels(lab), full_only=False)
+    pairs = list(enumerate(open(smi).read().split()))
+    batch = move_batch(collate(pairs), "cpu")
+
+    head = SupervisedHead2D(2048, 8, pool_heads=8)
+    uw = UncertaintyWeighting(8, init=-0.5, mask_absent=True,
+                              reduction="mean")
+    jepa_loss, parts = model(batch, lambda_atom=1.0, lambda_sub=1.0,
+                             use_atom=True, use_sub=True)
+    node = model.encoder(batch["full_obj"])
+    logits = head(node, batch["full_obj"].batch, int(batch["n_graphs"]))
+    tl, n_labels = focal_loss_per_task(logits, batch["y"], 2.0, 0.25)
+    sup = uw(tl, n_labels > 0)
+    loss = 1.0 * jepa_loss + 10.0 * sup
+    assert torch.isfinite(loss) and jepa_loss.numel() == 1
+    loss.backward()
+
+    def gnorm(mod):
+        tot = 0.0
+        for p in mod.parameters():
+            assert p.grad is not None, "missing grad on a live parameter"
+            assert torch.isfinite(p.grad).all()
+            tot += float(p.grad.abs().sum())
+        return tot
+    assert gnorm(model.encoder) > 0
+    assert gnorm(model.predictor) > 0
+    assert gnorm(head) > 0
+    assert uw.log_var.grad is not None and uw.log_var.grad.abs().sum() > 0
+    assert all(p.grad is None for p in model.target_encoder.parameters())
+
+
+@needs_stage1
+def test_stage2_dryrun_driver_two_steps_and_resume_cpu(tmp_path):
+    """CPU dry-run part 2: the REAL train2.train() driver end to end —
+    2 steps (predictor_warmup 1 => step 0 encoder frozen, step 1 not),
+    bs 4, 8 synthetic tasks, fp32 (GradScaler disabled path), strict
+    stage-1 init, val eval, ckpt save; then resume from latest.pt for 2
+    more steps (round-trip of optimizer/scaler/RNG/step state)."""
+    import json
+    import types
+    from atomjepa2d.train2 import train
+    from chemprop.nn import BondMessagePassing
+    torch.set_num_threads(4)
+    out = tmp_path / "out"
+    smi, lab = _dry_corpus(tmp_path, 24, 8, seed=0)
+    vsmi, vlab = _dry_corpus(tmp_path, 8, 8, seed=1)
+    args = types.SimpleNamespace(
+        data=smi, labels=lab, val_data=vsmi, val_labels=vlab,
+        val_limit=8, val_batch_size=4, val_workers=0, eval_every=2,
+        no_val=False, smiles_limit=24, outdir=str(out), run_name="dryrun",
+        steps=2, batch_size=4, lr=0.0, encoder_lr_scale=1.0,
+        predictor_warmup_steps=1, num_tasks=8, sup_weight=10.0,
+        num_workers=0, seed=42, dtype="fp32", p_recipe_b=0.0,
+        encoder_ckpt=str(EN34), state_ckpt=str(LATEST1), ckpt_every=2,
+        metric_every=100, resume=False)
+    train(args)
+    assert (out / "encoder_step2.pt").exists()
+    hs = torch.load(out / "head_step2.pt", map_location="cpu",
+                    weights_only=False)
+    assert hs["step"] == 2 and hs["num_tasks"] == 8
+    assert (out / "head_last.pt").exists()
+    # phase-C contract: emitted encoder ckpt loads strict into chemprop
+    mp = BondMessagePassing(d_v=52, d_e=2, d_h=2048, depth=6, bias=False)
+    mp.load_state_dict(torch.load(out / "encoder_step2.pt",
+                                  map_location="cpu", weights_only=True),
+                       strict=True)
+    rs = torch.load(out / "latest.pt", map_location="cpu",
+                    weights_only=False)
+    assert rs["step"] == 2
+    assert "optimizer" in rs and "torch_rng_state" in rs
+    # combined-loss val ran: jsonl carries the val event with finite focal
+    recs = [json.loads(l) for l in (out / "metrics.jsonl").read_text()
+            .splitlines() if l.strip()]
+    vals = [r for r in recs if r.get("event") == "val"]
+    assert vals and math.isfinite(vals[-1]["val/focal_loss"])
+    assert [r for r in recs if r.get("event") == "done"]
+
+    # resume: latest.pt at step 2 -> 2 more steps -> final step 4
+    train(types.SimpleNamespace(**{**vars(args), "steps": 4,
+                                   "resume": True}))
+    rs2 = torch.load(out / "latest.pt", map_location="cpu",
+                     weights_only=False)
+    assert rs2["step"] == 4
+    assert "RESUMED" in (out / "train_log.txt").read_text()
