@@ -212,7 +212,8 @@ def train(args) -> None:
         f"smiles_limit={args.smiles_limit} dtype={args.dtype} "
         f"shuffle_targets={args.shuffle_targets}")
 
-    cfg = GRITConfig(d_h=args.d_h, heads=args.heads, d_p=args.d_p,
+    cfg = GRITConfig(d_h=args.d_h, layers=args.layers, heads=args.heads,
+                     d_p=args.d_p,
                      pred_layers=args.pred_layers,
                      pred_heads=args.pred_heads)
     model = build_model_from_stage1(cfg, args.encoder_ckpt, args.state_ckpt,
@@ -632,6 +633,9 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--heads", type=int, default=10,
                     help="encoder attention heads (d_h must divide; GRIT spec 10)")
     ap.add_argument("--d-p", type=int, default=384)
+    ap.add_argument("--layers", type=int, default=10,
+                    help="GRIT encoder blocks (spec 10; the ckpt defines the "
+                         "contract — mini-spec validation runs use 3)")
     ap.add_argument("--pred-layers", type=int, default=3)
     ap.add_argument("--pred-heads", type=int, default=8)
     ap.add_argument("--shuffle-targets", action="store_true",
