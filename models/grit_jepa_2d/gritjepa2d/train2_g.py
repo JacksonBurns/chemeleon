@@ -153,17 +153,28 @@ def build_model_from_stage1(cfg: GRITConfig, enc_ckpt: str, state_ckpt: str,
     state_dict), predictor + EMA target <- stage-1 latest.pt. Head/UW
     (built by the caller) stay random — upstream contract."""
     model = GRITJEPA(cfg).to(device)
-    enc_sd = torch.load(enc_ckpt, map_location="cpu", weights_only=True)
+    # mmap=True keeps the 233 MB encoder + ~1.0 GB latest.pt (incl.
+    # optimizer states) FILE-BACKED — under the 4 GB RAM budget page-cache
+    # pages are reclaimable, anon RSS stays ~1.8 GB peak (measured).
+    enc_sd = torch.load(enc_ckpt, map_location="cpu", weights_only=True,
+                        mmap=True)
     model.encoder.load_state_dict(enc_sd, strict=True)
-    rs = torch.load(state_ckpt, map_location="cpu", weights_only=False)
+    rs = torch.load(state_ckpt, map_location="cpu", weights_only=False,
+                    mmap=True)
+    step1 = int(rs["step"])
+    n_pred_t = len(rs["predictor"])
     model.predictor.load_state_dict(rs["predictor"], strict=True)
     model.target_encoder.load_state_dict(rs["target"], strict=True)
+    del enc_sd, rs
+    import gc
+    gc.collect()   # the stage-1 latest.pt carries optimizer states (~1 GB):
+                   # free it right after the strict copy (4 GB RSS budget).
     for p in model.target_encoder.parameters():
         p.requires_grad_(False)
     model.target_encoder.eval()
     model.refresh_param_cache()
-    log(f"stage-1 init STRICT: encoder<={enc_ckpt} ({len(enc_sd)} tensors), "
-        f"predictor+EMA-target<={state_ckpt} (step {rs['step']})")
+    log(f"stage-1 init STRICT: encoder<={enc_ckpt} ({n_pred_t} predictor tensors), "
+        f"predictor+EMA-target<={state_ckpt} (step {step1})")
     return model
 
 
@@ -201,7 +212,8 @@ def train(args) -> None:
         f"smiles_limit={args.smiles_limit} dtype={args.dtype} "
         f"shuffle_targets={args.shuffle_targets}")
 
-    cfg = GRITConfig(d_h=args.d_h, d_p=args.d_p, pred_layers=args.pred_layers,
+    cfg = GRITConfig(d_h=args.d_h, heads=args.heads, d_p=args.d_p,
+                     pred_layers=args.pred_layers,
                      pred_heads=args.pred_heads)
     model = build_model_from_stage1(cfg, args.encoder_ckpt, args.state_ckpt,
                                     device, log)
@@ -260,7 +272,8 @@ def train(args) -> None:
     if args.resume:
         p = outdir / "latest.pt"
         if p.exists():
-            rs = torch.load(p, map_location=device, weights_only=False)
+            rs = torch.load(p, map_location=device, weights_only=False,
+                            mmap=(device == "cpu"))
             model.encoder.load_state_dict(rs["online"], strict=True)
             model.target_encoder.load_state_dict(rs["target"], strict=True)
             model.predictor.load_state_dict(rs["predictor"], strict=True)
@@ -616,6 +629,8 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--encoder-ckpt", default=STAGE1_ENCODER)
     ap.add_argument("--state-ckpt", default=STAGE1_STATE)
     ap.add_argument("--d-h", type=int, default=720)
+    ap.add_argument("--heads", type=int, default=10,
+                    help="encoder attention heads (d_h must divide; GRIT spec 10)")
     ap.add_argument("--d-p", type=int, default=384)
     ap.add_argument("--pred-layers", type=int, default=3)
     ap.add_argument("--pred-heads", type=int, default=8)

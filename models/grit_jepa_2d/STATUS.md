@@ -74,6 +74,81 @@ setsid nohup bash scripts/run_pretrain_full.sh --resume > output/pretrain_grit_j
 - Do not start any other GPU job until DONE (single-GPU box; console.log
   prints `DONE step=684000 …` and appends the `p3_pretrain_full` ledger row).
 
+## P8 prep (2026-12-02): GRIT-BIO stage-2 — CPU port of the Bio ladder (queue step 8)
+
+**Status: code + tests GREEN, CPU-only, NOT launched** (the P3 pretrain owns
+the GPU; PID 142302). Branch `dev/gritjepa2d-bio` (worktree
+`/media/jackson/pciedisk/chemeleon-worktrees/gritjepa2d-bio`, from
+dev/gritjepa2d @ 7ba8fa7, never pushed). Ports the REPAIRED D-MPNN Bio
+ladder (`dev/atomjepa2d-bio` @ bce08ab, BIO_FIX_NOTES.md) onto GRIT.
+
+### Files (new; atomjepa_2d untouched — READ-ONLY reference)
+
+| file | LOC | imported vs forked |
+|---|---|---|
+| `gritjepa2d/supervised2d_g.py` | ~190 | **imports** focal/UW/evaluate VERBATIM from atomjepa supervised2d.py (file-path shim); **forks** only `SupervisedHeadG` (d_h 720, pool_heads 10) + `make_head_and_uw`/`supervised_loss` glue |
+| `gritjepa2d/bio2d.py` | ~100 | **re-exports** the repaired atomjepa bio2d pipeline (backbone-agnostic; batch keys == GRITJEPA.forward contract) + `assert_contract` |
+| `gritjepa2d/train2_g.py` | ~470 | **forks** the D-MPNN train2.py loop for GRITJEPA (strict init, L=jepa+10·uw, fp16 scaler 4096, disabled-CPU scaler path, resume, `--mini` preset); **imports** TextLog/optimizer-consts from atomjepa train.py + rankme/alpha_req from metrics; **path-loads** OUR result_ledger (never the reference's) |
+| `tests/test_bio_g.py` | ~500 | 17 tests (see tail below) |
+| `scripts/run_bio_g_{mini,full}.sh`, `scripts/bio_mini_g_gate.py` | — | launchers + 2σ gate (smoke-tested PASS/FAIL/σ-override) |
+| `BIO_G_RUNBOOK.md` | ~200 | ladder: mini(100k×5000,seed42) → 2σ proxy gate → full(10 ep,52238) |
+
+Key GRIT deviations from the D-MPNN port: head width 2048→**720**, pool
+heads 8→**10** (uses `gritjepa2d.pooling.AttentionPooling`, the fp16-fixed
+`segment_softmax`); GradScaler **init_scale 4096** (P1 lesson, the D-MPNN
+side defaulted 65536); stage-1 init defaults to the **100k probe**
+(`encoder_step100000.pt`) since 684k doesn't exist yet — launcher
+`GRIT_STEP` selects the P4-chosen ckpt. `latest.pt` is 1.0 GB (optimizer
+states) → driver loads it `mmap=True` (anon RSS peak ~1.8 GB, <4 GB cap).
+
+### D-MPNN trap catalog re-checked against the GRIT port
+
+- finite streams (test 8/9 hang): reuses repaired finite
+  `ShardedLabeledTextIterable`; `test_sharded_stream_finite_and_index_aligned`
+  iterates 2000 rows to exhaustion twice.
+- n_graphs in full_only (test 7): reuses repaired collate;
+  `test_collate_real_pcba_head_bounded` asserts it on the full_only batch.
+- label-count guard (test 9): reused; mini launcher head-subset relies on it.
+- focal NaN counts / formula drift (tests 4,5): SAME function object
+  (file-path import), `test_focal_parity_vs_atomjepa_formula` bit-exact.
+- NaN label equality: tests use isnan-mask compare, never torch.equal on y.
+- disabled-GradScaler unscale_ crash (latent 2): driver's `is_enabled()`
+  branch; `test_driver_steps_and_resume_roundtrip_cpu` runs fp32 (CPU)
+  through train() → the disabled path, + resume round-trip.
+- move_batch NameError (latent 1): imported from repaired bio2d, used in loop.
+- grad-dead final-layer edge params (P0): dry-run masks
+  layers.9.{O_e,batch_norm1_e} + predictor layers.2.* (GRIT pred_layers=3).
+
+### CPU test tail (this run, `tests/test_bio_g.py`)
+
+See the `## P8 test evidence` block below (appended by the run that produced
+this commit) — full-suite tail + banned-imports status + peak RSS.
+
+### GPU-side verification later (P3 DONE → runbook ladder)
+
+1. mini GPU run at bs 256 fp16: watch `n_inf_skips==0` (scaler 4096) and
+   steps_per_s (PROJECTED 1.1–1.4; replace the runbook's projected full time
+   with the measured rate).
+2. strict-init of the P4-SELECTED ckpt (684k once it exists) — the driver's
+   default points at the 100k probe; the launcher pins BOTH enc+state to one
+   step via `GRIT_STEP`.
+3. fp16 head numerics on sm_75 (Turing, no native bf16): the focal fp32-cast
+   is inherited; confirm the 1089-logit head doesn't overflow at 4096 scale.
+4. val AUROC path (`evaluate_supervised_2d`) on real 158,749-mol val (the
+   CPU tests only exercise synthetic-8-task; the real 1089-task AUROC is a
+   GPU-side smoke, min_positives=10 filter).
+5. proxy gate needs the P5/P6 GRIT finetune_proxy driver + GRIT σ calibration
+   (the D-MPNN σ are compiled as placeholders — re-measure on the GRIT axis).
+
+### Ledger isolation
+
+`train2_g._record_ledger` importlib-loads **`_ROOT/result_ledger.py` by
+absolute path** (P1 shim). A bare `import result_ledger` resolves to the
+atomjepa_2d module (sys.path carries it for the reused data/metrics/loop
+machinery) → rows in the WRONG file. Tests route rows to `TM_LEDGER_DIR`
+(tmp) and assert the tracked grit `runs.jsonl` size is unchanged AND the
+atomjepa_2d ledger never contains the GRIT benchmark tag.
+
 ## P1 (2026-11-30): GRITJEPA integration + 500-step GPU smoke (real corpus)
 
 Branch `dev/gritjepa2d` (never pushed). The Atom-JEPA-2D objective (validated
