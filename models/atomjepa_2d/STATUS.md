@@ -1244,3 +1244,11 @@ classification). The mini itself trained cleanly (0 skips, monotone focal) —
 the negative result is about transfer, not plumbing. Candidate follow-ups for
 Jackson (NOT auto-run, gate is frozen): second seed, longer mini, or
 supervised-weight ablation. Ledger: bio runs sectioned on estes.
+
+### Phase IV addendum — FULL stage-2 authorized over the gate (2026-12-02, Jackson)
+Jackson: "the previous mini turned out to be a false positive, so maybe this one
+is a false negative" + standing authorization to proceed DIRECTLY to CheMeleon
+benchmarking on full completion (no further approval gate). Full launched
+23:16 EST on Estes GPU0 (52,238 steps, ~7.5 sps measured, ETA ~01:10 EST Dec 3);
+watchdog auto-launches run_finetune_sweep.sh (58x5 + shuffle-42, frozen H.1.4)
+on screen 'bio_sweep' at completion; esotes-events-watch announces results.
