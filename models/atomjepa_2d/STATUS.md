@@ -1220,3 +1220,27 @@ State as observed, no further code changes:
 - MVC repo (branch atomjepa2d): mtc arm registration in studies/atomjepa2d/config.py
   (+05/06/07 edits) uncommitted -> committed WIP. METHODS append is file-gated, so an
   empty mtc predictions dir is inert for the scoring chain.
+
+## Phase IV verdict — BIO MINI GATE: FAIL (2026-12-02, pre-registered protocol)
+
+bio-mini (PCBA stage-2, 100k-mol head × 5,000 steps, seed 42, val AUROC 0.787)
+vs ego-684k baseline on the frozen 6-proxy data-rich family, 2-sigma gate:
+
+| proxy | ego | mini | delta | 2σ | win |
+|---|---|---|---|---|---|
+| tdcommons/herg | 0.8316 | 0.8073 | −0.0243 | 0.0440 | no |
+| tdcommons/ames | 0.9003 | 0.8965 | −0.0038 | 0.0110 | no |
+| CHEMBL1862_Ki | 0.6932 | 0.6189 | +0.0742* | 0.0434 | YES |
+| CHEMBL4005_Ki | 0.7226 | 0.6882 | +0.0344* | 0.0642 | no |
+| polaris/pkis2-ret-wt-cls-v2 | 0.7791 | 0.7279 | −0.0512 | 0.1720 | no |
+| tdcommons/pgp-broccatelli | 0.9686 | 0.9642 | −0.0044 | 0.0600 | no |
+
+(*Ki proxies: reported metric = 1−normalized-MAE convention, higher better.)
+Wins >2σ: **1/6 — gate requires ≥2 → FAIL. Per protocol: do NOT launch FULL.**
+
+Artifacts: output/finetune/proxies_{bio_mini,ego684k}/ (12 cells),
+GATE_VERDICT.txt (estes), gate script fix 8690d1f (ames/pgp direction
+classification). The mini itself trained cleanly (0 skips, monotone focal) —
+the negative result is about transfer, not plumbing. Candidate follow-ups for
+Jackson (NOT auto-run, gate is frozen): second seed, longer mini, or
+supervised-weight ablation. Ledger: bio runs sectioned on estes.
