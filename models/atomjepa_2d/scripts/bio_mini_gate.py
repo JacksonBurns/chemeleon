@@ -27,11 +27,11 @@ from pathlib import Path
 # frozen thresholds (train2.py docstring): proxy -> (sigma, direction)
 SIGMA = {
     "tdcommons/herg": (0.0220, "cls"),
-    "tdcommons/ames": (0.0055, "reg"),
+    "tdcommons/ames": (0.0055, "cls"),   # ames is classification (val_auroc)
     "CHEMBL1862_Ki": (0.0217, "reg"),
     "CHEMBL4005_Ki": (0.0321, "reg"),
     "polaris/pkis2-ret-wt-cls-v2": (0.0860, "cls"),
-    "tdcommons/pgp-broccatelli": (0.0300, "reg"),
+    "tdcommons/pgp-broccatelli": (0.0300, "cls"),  # pgp is classification (val_auroc)
 }
 METRIC = {"cls": "val_auroc", "reg": "val_mae"}
 
