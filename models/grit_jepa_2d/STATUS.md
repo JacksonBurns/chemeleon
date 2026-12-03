@@ -215,6 +215,129 @@ Launch ladder + gate + projected GPU time: `BIO_G_RUNBOOK.md` (unchanged;
 mini = `GRIT_STEP=<P4 ckpt> setsid nohup scripts/run_bio_g_mini.sh >
 output/pretrain_bio_grit_mini/console.log 2>&1 &` after P3 DONE).
 
+## P5 harness (2026-12-02): GRIT fine-tune / sweep infrastructure — CPU build
+
+**Status: COMPLETE, CPU-green.** Zero GPU used (CUDA_VISIBLE_DEVICES="" on
+every command; nvidia-smi compute-apps shows only P3 PID 142302 at start and
+end). Zero writes to ~/chemeleon-working, the atomjepa2d-bio worktree, or
+estes. Commits on dev/gritjepa2d-bio: 258a0c2 (ext wrapper + identity),
+4dab172 (drivers + frozen recipe), 26a8c0c (tests + fixes). Never pushed.
+
+### Files (all new, models/grit_jepa_2d/)
+
+| File | LOC | Role |
+|---|---|---|
+| `chemprop_ext_g/mpnn_grit.py` | 159 | **GRITMPNN** — GRITEncoder subclass + chemprop MessagePassing interface (forward(bmg,V_d)->[N,d_h], output_dim, hparams, ClassRegistry alias "grit"); ctor maps chemprop knobs (depth=layers) + dropout overrides onto GRITConfig; `load_encoder_g` strict loader |
+| `chemprop_ext_g/__init__.py` | 32 | package; IMPORTS (no copies) the backbone-agnostic phase-C modules |
+| `train_finetune_g.py` | 477 | per-cell fine-tune driver (benchmark,seed,impl,ckpt); CLI = frozen H.1.4; RESULT_JSON + per_seed JSON (atomic temp+rename) + ledger section="finetune" extra.arch="grit" |
+| `evaluate_g.py` | 305 | sweep driver; canonical 28 polaris + 30 MoleculeACE lists (mirror-tested); --benchmarks polaris/molace/all/subset; per-seed JSONs + results aggregate |
+| `gritjepa2d_sweep_config.yaml` | 58 | FROZEN recipe — verbatim transfer of the D-MPNN H.1.4 config (asserted value-equal __default__ in tests) |
+| `scripts/run_finetune_sweep_g.py` | 296 | sequential subprocess sweep; **--ckpts LIST** (P4 addition): per-ckpt sub-dir `ckpt_<step>/`, resume, failures.jsonl, frozen-merge, nvidia-smi headroom gate |
+| `scripts/run_ckpt_axis_g.sh` | 82 | P4 grid: 5 proxies x available ckpts x seed 42, max_epochs 20, 2-pass retry; CKPT_DIR/CKPTS/STEPS/OUTDIR/PROXIES env knobs |
+| `tests/test_finetune_g.py` | 559 | 22 CPU tests (see below) |
+| `_spec_smoke_g.py` | 31 | real-spec CPU smoke harness (d_h 720, bs 16) — wall/RSS probe, not a test |
+
+**Imported, not copied (all from `models/atomjepa_2d/atomjepa_2d/chemprop_ext/`,
+path-inserted in every entry point — same-tree sibling, backbone-agnostic):**
+`losses.HuberLoss` (chemprop LossFunctionRegistry "huber"), `ema.ModelEMA`,
+`datamodule.{BenchmarkSplit,carve_val,make_datasets,parseable_mask,rigr_featurizer}`,
+`finetune_model.{JEPAMPNN,EncoderFreezeCallback}` — the LightningModule is
+alias-re-exported as `GRITH14MPNN` (param groups key off module NAMES:
+`predictor*` vs `message_passing`, so GRIT rides the identical optimizer
+stack verbatim). GRIT-specific: only `mpnn_grit.py`.
+
+### The identity gate (P5 spec)
+
+`encoder_step<N>.pt` = bare GRITEncoder state_dict (train.py::save_encoder,
+332 keys, no prefix). GRITMPNN **inherits** GRITEncoder (composition would
+add an `encoder.` prefix and break strict), so:
+- `test_strict_state_dict_roundtrip_synthetic_grit_ckpt` — synthetic tiny
+  encoder -> file -> strict load -> re-export bit-identical; dropout-knob
+  override keeps the key set identical (stateless dropout).
+- `test_strict_load_identity_real_encoder_step100000` — **THE gate**: real
+  233 MB ckpt, subprocess probe (4 GB cgroup pattern), strict=True, all 332
+  keys bit-equal, fine-tune dropout override re-loads strict, peak RSS
+  asserted < 4 GB (~1.4 GB), 0.4 s load. PASSED.
+- No chemprop MessagePassing-base fight: MPNN's `on_train_start` touches
+  `message_passing.V_d_transform` (models/model.py:165) -> GRITMPNN sets
+  stateless `nn.Identity()` V_d_transform/graph_transform (zero state_dict
+  effect — asserted by the round-trip keys).
+
+### Recipe (frozen, provenance)
+
+H.1.4 verbatim transfer, encoder lr 5e-5 / head x10 / AdamW / cosine+10ep
+warmup / frozen-encoder 10 ep / dropout 0.1 (maps to GRIT cfg dropout +
+attn_dropout) / grad clip 10 / EMA 0.99 / Huber reg (train-fold
+standardize + UnscaleTransform) / BCE cls / max 50 ep / early stop
+patience 10 min_delta 0 / val carve 10% seeded / seeds 42 117 709 1701
+9001. NO per-benchmark selection; the yaml __default__ is asserted EQUAL to
+the D-MPNN atomjepa2d_sweep_config.yaml __default__ (test). head
+hidden_dim 256 n_layers 1 on input_dim=720 (D-MPNN was 2048).
+
+### Tests (CPU, systemd-run --user --scope -p MemoryMax=12G, file-logged)
+
+`tests/test_finetune_g.py` — 22 tests: registry/class, spec defaults
+(52/2/720/10/10), knob mapping, V_d rejection, identity synthetic + REAL
+100k (subprocess), huber registry parity, BCE native, RIGR datamodule ->
+GRIT MPNN forward shapes ([N,720] node rows, [G,1] preds), carve_val,
+param-groups 1x/10x (real Lightning fit), freeze-callback zeroes GRIT
+grads, EMA update/apply/round-trip on a GRITMPNN, canonical-list mirror vs
+rf_fingerprint, train+evaluate CLI defaults = frozen recipe + cross-parity,
+yaml = D-MPNN verbatim, merge_overrides precedence + ckpt_slug, run_ckpt_axis_g
+bash -n + driver DRY-RUN grid (2 ckpts x proxy -> per-ckpt out-dirs, frozen
+flags on the command), atomic per_seed write, banned-import scan of the new
+tree, END-TO-END tiny fit through fit_one+main (strict ckpt -> Lightning ->
+EMA -> metrics -> JSON -> ledger extra.arch="grit" -> ckpt dir deleted).
+
+Tail: `22 passed, 11 warnings in 16.70s`.
+Full suite tail (P0-P8 + P5): `63 passed, 2 skipped, 11 warnings in 39.19s`
+(prior baseline 41+2 skip + 22 new - the 2 skips are corpus-gated; run 3x
+consecutive, stable). Baseline bio test
+`test_strict_init_and_combined_loss_real_ckpt_cpu` PASSED in isolation
+(11.45 s) and in the full-suite runs above — the ONE transient failure seen
+in the pre-work baseline run is the UW-combined-loss near-zero dip at
+boundary steps (latest.pt was being rewritten mid-run by P3 at that moment);
+flagged under RISKS, not fixed here (bio's own gate).
+
+### Real-spec CPU smoke (GPU wall projection)
+
+`_spec_smoke_g.py`: d_h=720 spec encoder strict-loaded from the 100k ckpt,
+1 epoch on 58 train mols bs 16 (no workers): **wall 18.5 s, val_mae 0.264
+finite, peak RSS 5.98 GB** (model 233 MB + AdamW states + 10-layer
+activations). CPU per-sample ~0.32 s; at bs 64 on GPU1 (RTX A6000, 24 GB —
+model ~0.5 GB, optim ~1 GB, activations bs 64 x ~130 nodes ~3-4 GB: fits)
+project **~2-5 min/proxy-cell at max_epochs 20** (dili/bbb/herg sizes;
+featurization is the shared cost, 0.19 s/mol-batch in P3 smoke) —
+GPU-side validation explicitly OUT of scope here; first GPU1 smoke = ONE
+dili fit via `CKPT_DIR=... SEED=42 bash scripts/run_ckpt_axis_g.sh`.
+
+### P4 command (estes GPU1)
+
+```
+ssh estes.mit.edu 'cd ~/chemeleon && git checkout dev/gritjepa2d-bio'  # main session merges first
+CKPT_DIR=/home/jwburns/.../pretrain_grit_joint \
+  setsid nohup bash scripts/run_ckpt_axis_g.sh > output/finetune_g/ckpt_axis/console.log 2>&1 &
+```
+Driver takes the ckpt LIST (auto-discovers encoder_step*.pt under CKPT_DIR
+for STEPS=100000..684000, skips missing); available at build time: 100k,
+200k (300k lands ~23:40 EST Dec 2). OUTDIR overridable; sequential single
+GPU; per-cell subprocess crash isolation + resume + failures.jsonl; headroom
+gate --max-gpu-used-mib 20480 default. Ledger: source
+finetune_pretrained:ckpt_axis_g__step<N> on the GRIT ledger (TM_LEDGER_DIR
+env isolates test rows from the tracked output/ledger).
+
+### What P5/P6 need
+
+- P5 (58x5): `python scripts/run_finetune_sweep_g.py --benchmark-set all
+  --seeds 42 117 709 1701 9001 --ckpts <P4-chosen ckpt> --out-dir
+  output/finetune_g/main_pretrain --params-yaml gritjepa2d_sweep_config.yaml`
+  (the D-MPNN proxy fast-pass discipline: cls first, ~10 min/cell cap).
+- P6 MVC: GRITMPNN.forward_graph is exposed (MH attention pool) — the MVC
+  driver (mvc_finetune.py pattern) can consume it, or MeanAggregation over
+  forward() as here; ckpt-axis convention = one out-dir per ckpt.
+- P4 selection metric: cls val AUROC / reg val MAE from per_seed JSONs
+  (summarize_ckpt_axis.py parses the identical shape).
+
 ## P1 (2026-11-30): GRITJEPA integration + 500-step GPU smoke (real corpus)
 
 Branch `dev/gritjepa2d` (never pushed). The Atom-JEPA-2D objective (validated
