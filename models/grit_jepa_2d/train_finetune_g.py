@@ -158,6 +158,10 @@ def build_model(args, is_cls: bool, scaler) -> GRITH14MPNN:
 
     dropout = None if args.dropout is None else float(args.dropout)
     overrides = dict(GRITMPNN_DEFAULTS)
+    for k in ("d_h", "depth", "heads"):
+        v = getattr(args, k, None)
+        if v is not None:
+            overrides[k] = int(v)
     if dropout is not None:
         overrides["dropout"] = dropout        # node FFN dropout
         overrides["attn_dropout"] = dropout   # attention dropout
@@ -385,6 +389,11 @@ def parse_args(argv=None):
     ap.add_argument("--hidden-dim", type=int, default=256)
     ap.add_argument("--n-layers", type=int, default=1)
     ap.add_argument("--huber-delta", type=float, default=1.0)
+    # GRIT spec knobs (defaults = GRITMPNN_DEFAULTS / P3 pretrain config);
+    # shrinking d_h/depth/heads is for CPU smoke tests ONLY.
+    ap.add_argument("--d-h", type=int, default=None)
+    ap.add_argument("--depth", type=int, default=None)
+    ap.add_argument("--heads", type=int, default=None)
     ap.add_argument("--batch-size", type=int, default=64)
     ap.add_argument("--num-workers", type=int,
                     default=int(os.getenv("GJ_NUM_WORKERS", "2")))

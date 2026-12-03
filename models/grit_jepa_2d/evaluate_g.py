@@ -141,6 +141,10 @@ def parse_args(argv=None):
     ap.add_argument("--hidden-dim", type=int, default=256)
     ap.add_argument("--n-layers", type=int, default=1)
     ap.add_argument("--huber-delta", type=float, default=1.0)
+    # GRIT spec knobs forwarded to train_finetune_g (CPU smoke only)
+    ap.add_argument("--d-h", type=int, default=None)
+    ap.add_argument("--depth", type=int, default=None)
+    ap.add_argument("--heads", type=int, default=None)
     ap.add_argument("--batch-size", type=int, default=64)
     ap.add_argument("--num-workers", type=int,
                     default=int(os.getenv("GJ_NUM_WORKERS", "2")))
@@ -203,7 +207,8 @@ def aggregate(out_dir: Path, impl: str, mode: str, bset: str | None = None) -> d
 _CELL_FLAGS = ("encoder_lr", "head_lr_mult", "weight_decay", "warmup_epochs",
                "frozen_encoder_epochs", "max_epochs", "patience", "min_delta",
                "grad_clip", "dropout", "ema_decay", "hidden_dim", "n_layers",
-               "huber_delta", "batch_size", "num_workers", "val_frac")
+               "huber_delta", "batch_size", "num_workers", "val_frac",
+               "d_h", "depth", "heads")
 
 
 def cell_args_for(args, b: str, seed: int, out_dir: Path):

@@ -30,7 +30,7 @@ from __future__ import annotations
 
 from dataclasses import fields as _dc_fields
 
-from torch import Tensor
+from torch import Tensor, nn
 
 from chemprop.data import BatchMolGraph
 from chemprop.nn import MessagePassing
@@ -91,10 +91,18 @@ class GRITMPNN(GRITEncoder, MessagePassing):
                                                  gate_dropout=gate_dropout,
                                                  **cfg_overrides))
         super().__init__(cfg=GRITConfig(**cfg_kwargs))  # GRITEncoder.__init__
+        # chemprop _MessagePassingBase attributes MPNN touches
+        # (models/model.py:165 on_train_start -> V_d_transform.train()). Both
+        # are stateless Identity (GRIT ignores V_d and pre-pass graph
+        # transforms) — zero effect on the state_dict identity.
+        self.V_d_transform = nn.Identity()
+        self.graph_transform = nn.Identity()
         # HasHParams protocol: MPNN stores this dict (nested) on the model.
         self.hparams = {"cls": self.__class__,
                         "d_v": d_v, "d_e": d_e, "d_h": d_h, "depth": depth,
-                        "heads": heads}
+                        "heads": heads,
+                        "V_d_transform": self.V_d_transform,
+                        "graph_transform": self.graph_transform}
 
     # ---- chemprop MessagePassing contract ---------------------------------
     @property
