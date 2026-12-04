@@ -28,6 +28,7 @@ MODEL_SRC = {
     "GraphTM": REPO / "models" / "graph_tsetlin_machine" / "evaluate.py",
     "AtomJEPA_2D": REPO / "models" / "atomjepa_2d" / "evaluate.py",
     "AtomJEPA_2D_PatchB": REPO / "models" / "atomjepa_2d" / "evaluate.py",
+    "Bio_AtomJEPA_2D": REPO / "models" / "atomjepa_2d" / "evaluate.py",
 }
 
 
