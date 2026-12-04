@@ -7,7 +7,7 @@
 # Strictly sequential single-GPU (shared card — one child at a time).
 set -u
 cd "$(dirname "$0")/.."
-PY=${PY:-/home/jackson/miniforge3/envs/chemeleon/bin/python}
+PY=${PY:-/home/jwburns/miniconda3/envs/chemeleon/bin/python}
 CKPT=${CKPT:-output/smoke_b/encoder_step500.pt}
 SEED=${1:-42}
 OUT=${OUT:-output/finetune/proxies_step500}

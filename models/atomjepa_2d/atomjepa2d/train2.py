@@ -99,7 +99,8 @@ from atomjepa2d.supervised2d import (SupervisedHead2D, UncertaintyWeighting,
                                      evaluate_supervised_2d, focal_loss_per_task)
 
 # ---- corpus ----------------------------------------------------------------
-BIO_DIR = "/media/jackson/pciedisk/pcba/bio2d"
+import os as _os
+BIO_DIR = _os.environ.get("AJ_BIO_DIR", "/home/jwburns/pciedisk/pcba/bio2d")
 TRAIN_SMILES = f"{BIO_DIR}/train.smiles"
 TRAIN_LABELS = f"{BIO_DIR}/labels_train.npy"
 VAL_SMILES = f"{BIO_DIR}/val.smiles"

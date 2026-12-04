@@ -43,7 +43,7 @@ from atomjepa2d.supervised2d import (  # noqa: E402
     focal_loss_per_task, segment_softmax)
 from atomjepa2d import bio2d  # noqa: E402
 
-CORPUS = Path("/media/jackson/pciedisk/pcba/bio2d")
+CORPUS = Path("/home/jwburns/pciedisk/pcba/bio2d")
 
 
 def assert_nan_equal(a: torch.Tensor, b: torch.Tensor):
@@ -326,7 +326,7 @@ def test_supervised_head_shapes_and_grads():
 
 
 # ====================================================== CPU stage-2 dry-run ===
-STAGE1 = Path("/home/jackson/chemeleon-working/models/atomjepa_2d/output"
+STAGE1 = Path("/home/jwburns/model-development/chemeleon/models/atomjepa_2d/output"
               "/pretrain_joint")
 EN34 = STAGE1 / "encoder_step684000.pt"
 LATEST1 = STAGE1 / "latest.pt"

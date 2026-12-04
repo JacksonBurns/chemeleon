@@ -54,8 +54,8 @@ exec conda run -n chemeleon --no-capture-output python -m atomjepa2d.train2 \
   --sup-weight 10.0 \
   --num-tasks 1089 \
   --predictor-warmup-steps 1000 \
-  --encoder-ckpt /home/jackson/chemeleon-working/models/atomjepa_2d/output/pretrain_joint/encoder_step684000.pt \
-  --state-ckpt /home/jackson/chemeleon-working/models/atomjepa_2d/output/pretrain_joint/latest.pt \
+  --encoder-ckpt /home/jwburns/model-development/chemeleon/models/atomjepa_2d/output/pretrain_joint/encoder_step684000.pt \
+  --state-ckpt /home/jwburns/model-development/chemeleon/models/atomjepa_2d/output/pretrain_joint/latest.pt \
   --ckpt-every "$CKPT_EVERY" \
   --eval-every "$EVAL_EVERY" \
   --val-limit "$VAL_LIMIT" \

@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Jackson Burns. MIT license.
 """PCBA-bio2d labeled data pipeline for stage-2 (Chemprop-JEPA-BIO).
 
-Streams ``/media/jackson/pciedisk/pcba/bio2d/{train,val}.smiles`` line-aligned
+Streams ``/home/jwburns/pciedisk/pcba/bio2d/{train,val}.smiles`` line-aligned
 with the ``labels_{train,val}.npy`` memmaps (``[N_mols, 1089]`` float32,
 1.0/0.0/NaN; assay order = ``assay_ids.json``). A DataLoader worker:
 
