@@ -4,7 +4,7 @@
 # relaunching any orchestrator that dies. Self-managing; log only.
 #   screen -dmS mvc_bio bash run_mvc_bio_watchdog.sh
 set -u
-M=models/atomjepa_2d/scripts
+M=scripts
 S=${MVC_BIO_STUDY:-$HOME/src/model-validation-central/studies/atomjepa2dbio}
 C=${MVC_BIO_CHEMMELEON:-$HOME/model-development/chemeleon/models/atomjepa_2d}
 PYM=${MVC_BIO_MVC_PY:-$HOME/miniconda3/envs/mvc/bin/python}
