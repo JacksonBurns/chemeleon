@@ -23,7 +23,7 @@ count_mt()  { ls "$S"/predictions/*/bio2d_mt/*.csv 2>/dev/null | wc -l; }
 run_stage() {            # $1=script $2=statusfile $3=done-marker $4=count fn $5=target
   local script=$1 status=$2 done=$3 cntf=$4 target=$5
   local opid
-  bash "$C/$script" 2 >> "$S/logs/${script%.sh}.out" 2>&1 &
+  bash "$C/$M/$script" 2 >> "$S/logs/${script%.sh}.out" 2>&1 &
   opid=$!
   while ! grep -q "$done" "$S/logs/$status" 2>/dev/null; do
     if ! kill -0 "$opid" 2>/dev/null; then
@@ -35,7 +35,7 @@ run_stage() {            # $1=script $2=statusfile $3=done-marker $4=count fn $5
       fi
       echo "$(date): orchestrator $opid dead at $n; relaunching" >> "$LOG"
       sleep 20
-      bash "$C/$script" 2 >> "$S/logs/${script%.sh}.out" 2>&1 &
+      bash "$C/$M/$script" 2 >> "$S/logs/${script%.sh}.out" 2>&1 &
       opid=$!
     fi
     sleep 60
