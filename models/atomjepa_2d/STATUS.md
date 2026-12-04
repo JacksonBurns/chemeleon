@@ -1299,14 +1299,18 @@ commit `5e46640` (box-path defaults + fp16 fix + ledger rows).
   (per-cell integrity guard) + `run_mvc_bio_watchdog.sh` (ST→audit→MT→audit→
   score 05/06/07, PID-tracked relaunch; pitfalls fixed in `6e0e248`,
   `97cca57`).
-- **Launched 11:51 EST in screen `mvc_bio`**. CPU-smoke validated the write
-  path first (84-mol fold, 13 s, CSV schema OK). Observed ~46-88 s/cell on
-  the small biogen endpoints; 36/150 biogen ST cells at +40 min (pool
-  transiently 4 at startup, self-corrects; GPU0 co-tenants keep the idle
-  check active — launch throttles, never lands on GPU 1).
-- Projected: ST ~10 h GPU-6000 anchor / ~5-6 h on the 4090 at pool 2
-  (co-tenant contention +40-100%), MT ~2-3 h more → **ETA ~20:00-24:00 EST
-  Dec 4**; score chain auto-runs in the watchdog.
+- **Launched 11:51 EST in screen `mvc_bio`** (watchdog v2b, PID 2245153).
+  CPU-smoke validated the write path first (84-mol fold, 13 s, 8-col CSV
+  schema OK). Pool-2 orchestrators, GPU0 idle-check active.
+- **2 h monitor (11:51→13:56 EST):** biogen ST **150/150 COMPLETE** (all
+  rc=0, one retry recovery), expansion ST 119/225. Fit cadence ~46-88 s/cell
+  small, ~115-140 s/cell large (expansion co-tenant load); ~1.3-3.2 cells/min
+  aggregate. Audit guard PASS (174/375 → schema 8-col, 0 short).
+  Predictions checkpoint-pushed to fork (32f361f, 1374739); ledger checkpoint
+  pushed (40fa057).
+- Projected: ST expansion ETA ~15:15, MT sweep (150 cells, 6 families)
+  auto-starts next, ~2-3 h → **full-suite ETA ~18:00-19:00 EST Dec 4**;
+  score chain 05/06/07 auto-runs in the watchdog on completion.
 - Resume: relaunch the same screen (`screen -dmS mvc_bio bash -c "cd
   ~/model-development/chemeleon/models/atomjepa_2d &&
   scripts/run_mvc_bio_watchdog.sh"`) — existing CSVs are skipped; ledger
