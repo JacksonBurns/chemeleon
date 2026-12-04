@@ -1252,3 +1252,64 @@ benchmarking on full completion (no further approval gate). Full launched
 23:16 EST on Estes GPU0 (52,238 steps, ~7.5 sps measured, ETA ~01:10 EST Dec 3);
 watchdog auto-launches run_finetune_sweep.sh (58x5 + shuffle-42, frozen H.1.4)
 on screen 'bio_sweep' at completion; esotes-events-watch announces results.
+
+## Phase IV — Leaderboard integration + MVC suite (2026-12-04)
+
+### Bio sweep (COMPLETE, verified)
+348 cells (28 polaris×5 + 30 MACE×5 + shuffled-42 controls, both sets), 0
+failures, verify_sweep PASS. Estes
+`~/model-development/chemeleon/models/atomjepa_2d/output/finetune/leaderboard_pretrained/`;
+local mirror `output/finetune_bio/leaderboard_pretrained/`. Provenance code
+commit `5e46640` (box-path defaults + fp16 fix + ledger rows).
+
+### Leaderboard integration (DONE)
+- `analysis/{polaris,moleculeace}_results/Bio_AtomJEPA_2D.md` via
+  `scripts/make_analysis_md.py`, provenance header, **parse-verify PASS**
+  (140 + 300 rows, 5 seed blocks, canonical lists complete) + per-seed
+  spot-checks vs the aggregate JSONs.
+- `analysis/hsd.ipynb` + `analysis/cliffs.ipynb` re-executed on the FULL pool
+  with Bio in (conda `graph-tm`, CPU-only, MemoryMax=12G; commits `7b06f54`,
+  `db83dc8`):
+  - polaris 17-model pool: Friedman χ²=200.63 (p=5.9e-34), CD=2.65,
+    **Bio avg-rank 3.71 = #1**; Tukey winner-sets **26/28 (92.9%)**.
+    vs CheMeleon −1.57 = inside CD (tied).
+  - MACE 16-model pool: Friedman χ²=361.55 (p=8.0e-68), CD=2.41,
+    **Bio avg-rank 3.17 = #2** (CheMeleon 2.50, diff 0.67 = tied);
+    **cliff RMSE 0.759 best in pool**; nonsig-vs-best 3/30.
+  - pooled 58: **Bio 3.31 #1** (CheMeleon 4.00, ego 4.16).
+    W/T/L vs CheMeleon 34/0/24, Chemprop 57/0/1, ego 40/0/18.
+  - shuffle-42 controls: eval beats shuffled **58/58**.
+- Digest: `models/atomjepa_2d/BIO_RESULTS.md` (commit `65a9ad9`) incl.
+  gate-override caveat (mini gate FAILED 1/6; Jackson authorized full +
+  benchmarking) and the ego-margin-inside-CD honesty note.
+
+### MVC suite (IN FLIGHT, Estes GPU 0)
+- Fork `JacksonBurns/model-validation-central` created; new study
+  `studies/atomjepa2dbio` (branch `atomjepa2dbio`, commit `6efea5a`): arms
+  **bio2d_st / bio2d_mt** registered (METHODS gated on
+  `predictions/bio2d_*/*.csv` — inert until fits land), reference arms +
+  the ego atomjepa2d arms imported zero-compute (folds + master.csv
+  md5-identical to studies/atomjepa2d), RECIPE = frozen H.1.4 with
+  `encoder_step52238.pt` (sha256 2bc1819b…af61) — encoder is the only delta.
+- Estes: repo cloned to `~/src/model-validation-central`, predictions rsynced
+  (279 MB), conda env `mvc` built (py3.12.16/pandas3.1/lightgbm4.7/pingouin).
+- Driver `scripts/mvc_finetune.py` (this branch) + launchers
+  `run_mvc_bio_{st,mt}_sweep.sh` (pool 2, AJ_NUM_WORKERS=0, GPU0 nvidia-smi
+  idle-check, resumable, atomic 8-col CSVs) + `mvc_audit_cells_bio.py`
+  (per-cell integrity guard) + `run_mvc_bio_watchdog.sh` (ST→audit→MT→audit→
+  score 05/06/07, PID-tracked relaunch; pitfalls fixed in `6e0e248`,
+  `97cca57`).
+- **Launched 11:51 EST in screen `mvc_bio`**. CPU-smoke validated the write
+  path first (84-mol fold, 13 s, CSV schema OK). Observed ~46-88 s/cell on
+  the small biogen endpoints; 36/150 biogen ST cells at +40 min (pool
+  transiently 4 at startup, self-corrects; GPU0 co-tenants keep the idle
+  check active — launch throttles, never lands on GPU 1).
+- Projected: ST ~10 h GPU-6000 anchor / ~5-6 h on the 4090 at pool 2
+  (co-tenant contention +40-100%), MT ~2-3 h more → **ETA ~20:00-24:00 EST
+  Dec 4**; score chain auto-runs in the watchdog.
+- Resume: relaunch the same screen (`screen -dmS mvc_bio bash -c "cd
+  ~/model-development/chemeleon/models/atomjepa_2d &&
+  scripts/run_mvc_bio_watchdog.sh"`) — existing CSVs are skipped; ledger
+  (section="mvc", source mvc_st:2bc1819b…) is the audit trail.
+- NOTE GPU 0 was NOT free at task start (akshatz randteach jobs, 23.8/24 GB);
+  the idle-check queues our fits behind them — fits proceed as memory frees.
