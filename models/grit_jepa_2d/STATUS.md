@@ -589,3 +589,34 @@ san_graph head, use_bias=False). All parity-verified above.
 unmounted at session start (headless boot — known pitfall, skill
 `conda-envs-on-nvme`); remounted with `udisksctl mount -b /dev/nvme0n1p1`.
 The corpus file and all conda envs live on that drive.
+
+## P8 endgame chain wired (2026-12-04, session 20261204)
+
+Jackson directive: resume the intermediate-ckpt feed (confirmed live —
+encoder_step100k..500k all on Estes, axis grid completed through step500000,
+EXIT=0, 25 cells; esotes-ckpt-feed fires 600k automatically) and, at P3
+DONE, run joint + bio benchmarks on ALL relevant GPUs **simultaneously**
+with the bio fine-tune.
+
+Chain (commits dd82a87 Estes clone, 91c8637):
+- `scripts/p8_bio_ladder.sh` (local GPU0): waits for P3 exit -> launches
+  mini (5000 steps) -> feeds mini ckpt to Estes -> polls Estes gate verdict ->
+  on PASS launches FULL (52,238 steps) -> rsyncs bio encoder ckpts to Estes
+  (.bio_full_landed). Gate FAIL = full NOT launched (pre-registered rule);
+  STATUS records verdict.
+- `grit_p3_watchdog.sh` completion branch: on 684k, touch DONE_FLAG +
+  setsid-launches the local ladder (the Estes ladder fires from the local
+  ladder's step 1 via ssh screen 'grit_ladder').
+- `scripts/p8_estes_ladder.sh` (Estes, deployed in chemeleon-grit clone):
+  waits for 684k feed, then GPU0 = joint leaderboard (polaris 28 + molace 30,
+  seeds 42/117/709/1701/9001 + shuf42 controls, frozen gritjepa2d_sweep_config)
+  and GPU1 (bg) = ego + mini 6-proxy gate arms -> bio_mini_g_gate.py ->
+  gate_output.txt; GPU0 then queues the bio_g leaderboard on .bio_full_landed.
+  GJ_PY+PY exported (inner-python default path trap, remote-gpu-box-workflow).
+- `scripts/p8_axis_select.py`: best-avg-rank selector over ckpt_axis per_seed
+  JSONs (P4 selection; validated on synthetic grid).
+
+Timeline (projected): P3 done ~Dec 6 04:00 -> 684k feed + Estes ladders fire
+immediately; mini ~1.5 h local; gate arms run GPU1 in parallel; FULL ~5 d on
+local GPU0; bio leaderboard auto-queues on Estes GPU0 after the joint sweep.
+MVC arms for GRIT joint/bio = next queue step after leaderboards land.
