@@ -68,28 +68,40 @@ while :; do
 done
 VERDICT=$(echo "$GATE" | grep -o "PASS\|FAIL" | head -1)
 echo "$GATE" > "$MDIR/output/.p8_gate_verdict"
-[ -f "$NOTIFY.gate" ] || { echo "GRIT P8 BIO GATE: $GATE"; touch "$NOTIFY.gate"; }
-state "gate_$VERDICT"
+[ -f "$NOTIFY.gate" ] || { echo "GRIT P8 BIO GATE (record only): $GATE — FULL launches unconditionally per standing auth (2026-12-05)."; touch "$NOTIFY.gate"; }
+state "gate_$VERDICT_recorded"
 
-# --- 5. FULL run (pre-registered gate: launch only on PASS) ---
-if [ "$VERDICT" = "PASS" ]; then
-  if [ ! -f "$FULL/encoder_step52238.pt" ]; then
-    state full_running
-    mkdir -p "$FULL"
-    GRIT_STEP=684000 bash scripts/run_bio_g_full.sh > "$FULL/console.log" 2>&1
-    [ -f "$FULL/encoder_step52238.pt" ] && { state full_done; log "FULL complete"; } || state full_FAILED
-  else
-    state full_done
-  fi
-  # feed bio ckpts to Estes for the bio leaderboard (the Estes ladder watches
-  # $ESTES_CKPTS/.bio_full_landed and queues GPU0 bio sweep after joint)
-  if [ -f "$FULL/encoder_step52238.pt" ]; then
-    rsync -a --include='encoder_step*.pt' --include='latest.pt' --exclude='*' -e "ssh -o ConnectTimeout=20" \
-      "$FULL/" "$R:$ESTES_CKPTS/bio_g_full/" 2>/dev/null \
-      && ssh -o ConnectTimeout=20 $R "touch $ESTES_CKPTS/.bio_full_landed" 2>/dev/null
-    [ -f "$NOTIFY.feedfull" ] || { echo "GRIT P8: bio FULL ckpts fed to Estes — bio leaderboard (GPU0) auto-queued after the joint sweep."; touch "$NOTIFY.feedfull"; }
-  fi
+# --- 5. FULL run (Jackson standing authorization: gate verdict is a RECORD,
+#        not a control; FULL launches regardless of PASS/FAIL) ---
+if [ ! -f "$FULL/encoder_step52238.pt" ]; then
+  state full_running
+  mkdir -p "$FULL"
+  GRIT_STEP=684000 bash scripts/run_bio_g_full.sh > "$FULL/console.log" 2>&1
+  [ -f "$FULL/encoder_step52238.pt" ] && { state full_done; log "FULL complete"; } || state full_FAILED
 else
-  log "gate FAIL: full NOT launched (pre-registered rule)"
+  state full_done
+fi
+if [ -f "$FULL/encoder_step52238.pt" ]; then
+  SHA12=$(sha256sum "$FULL/encoder_step52238.pt" | cut -c1-12)
+  echo "$SHA12" > "$FULL/ckpt.sha12"
+  rsync -a --include='encoder_step*.pt' --include='latest.pt' --include='ckpt.sha12' --exclude='*' -e "ssh -o ConnectTimeout=20" \
+    "$FULL/" "$R:$ESTES_CKPTS/bio_g_full/" 2>/dev/null \
+    && ssh -o ConnectTimeout=20 $R "touch $ESTES_CKPTS/.bio_full_landed" 2>/dev/null
+  [ -f "$NOTIFY.feedfull" ] || { echo "GRIT P8: bio FULL ckpts fed to Estes (sha $SHA12) — bio leaderboard (GPU0) + bio MVC (GPU1) auto-queued."; touch "$NOTIFY.feedfull"; }
+fi
+
+# --- 6. joint-GRIT MVC on the local card (runs AFTER FULL; the 684k joint
+#        encoder sweeps the 15 endpoints x 25 + 6 families x 25 study arms
+#        grit2d_st / grit2d_mt in studies/grit2dbio) ---
+if [ -f "$FULL/encoder_step52238.pt" ]; then
+  state mvc_joint_running
+  export GPU=0 MG_PY=$PY
+  export MVC_G_STUDY=$HOME/src/model-validation-central/studies/grit2dbio
+  export CKPT=$OUT/encoder_step684000.pt
+  export SHA=$(sha256sum "$OUT/encoder_step684000.pt" 2>/dev/null | cut -c1-12)
+  export METHOD_ST=grit2d_st METHOD_MT=grit2d_mt
+  bash scripts/run_mvc_g_watchdog.sh
+  state mvc_joint_done
+  [ -f "$NOTIFY.mvcjoint" ] || { echo "GRIT P8: joint MVC sweep DONE on local card (grit2d_st/mt in studies/grit2dbio)."; touch "$NOTIFY.mvcjoint"; }
 fi
 state ladder_done

@@ -28,7 +28,7 @@ flag() { touch "$G/output/p8_estes.$1"; log "FLAG $1"; }
 for i in $(seq 1 720); do [ -f "$CKPT684" ] && break; sleep 60; done
 [ -f "$CKPT684" ] || { log "FATAL: 684k ckpt never arrived (12h)"; exit 1; }
 
-# --- GPU1 (background): gate arms + gate ---
+# --- GPU1 (bg): gate arms + gate, then bio-MVC when the bio ckpt lands ---
 (
   export CUDA_VISIBLE_DEVICES=1
   $PY scripts/run_finetune_sweep_g.py --benchmark-set all --benchmarks $BENCH \
@@ -48,11 +48,25 @@ for i in $(seq 1 720); do [ -f "$CKPT684" ] && break; sleep 60; done
       --ego  output/finetune_g/proxies_ego \
       > output/finetune_g/proxies_ego/gate_output.txt 2>&1
     flag gate_done
-    log "GATE: $(grep -o 'PASS\|FAIL' output/finetune_g/proxies_ego/gate_output.txt | head -1)"
+    log "GATE (record only): $(grep -o 'PASS\|FAIL' output/finetune_g/proxies_ego/gate_output.txt | head -1)"
   else
     mkdir -p output/finetune_g/proxies_ego
     echo "GATE NOT RUN: mini ckpt feed timed out (4h)" > output/finetune_g/proxies_ego/gate_output.txt
     flag gate_timeout
+  fi
+
+  # --- bio-MVC sweep on GPU1: starts the moment the bio ckpt lands ---
+  for i in $(seq 1 1800); do [ -f "$CK/.bio_full_landed" ] && break; sleep 60; done
+  CKPTBIO=$CK/bio_g_full/encoder_step52238.pt
+  if [ -f "$CKPTBIO" ]; then
+    SHA=$(cat "$CK/bio_g_full/ckpt.sha12" 2>/dev/null || sha256sum "$CKPTBIO" | cut -c1-12)
+    GPU=1 MVC_G_STUDY=$HOME/src/model-validation-central/studies/grit2dbio \
+    CKPT=$CKPTBIO SHA=$SHA METHOD_ST=grit2dbio_st METHOD_MT=grit2dbio_mt \
+    MG_PY=$PY \
+      bash scripts/run_mvc_g_watchdog.sh >> output/p8_mvc_g_console.log 2>&1
+    flag mvc_bio_done
+  else
+    log "WARN: bio_full feed never landed (30h) — bio MVC SKIPPED"
   fi
 ) &
 G1=$!
