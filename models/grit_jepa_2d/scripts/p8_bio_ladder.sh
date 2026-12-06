@@ -71,7 +71,7 @@ done
 VERDICT=$(echo "$GATE" | grep -o "PASS\|FAIL" | head -1)
 echo "$GATE" > "$MDIR/output/.p8_gate_verdict"
 [ -f "$NOTIFY.gate" ] || { echo "GRIT P8 BIO GATE (record only): $GATE — FULL launches unconditionally per standing auth (2026-12-05)."; touch "$NOTIFY.gate"; }
-state "gate_$VERDICT_recorded"
+state "gate_${VERDICT:-none}_recorded"
 
 # --- 5. FULL run (Jackson standing authorization: gate verdict is a RECORD,
 #        not a control; FULL launches regardless of PASS/FAIL) ---
