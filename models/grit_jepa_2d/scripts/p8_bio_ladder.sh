@@ -96,6 +96,7 @@ fi
 if [ -f "$FULL/encoder_step52238.pt" ]; then
   state mvc_joint_running
   export GPU=0 MG_PY=$PY
+  export MVC_G_MVC_PY=$HOME/miniforge3/envs/mvc/bin/python
   export MVC_G_STUDY=$HOME/src/model-validation-central/studies/grit2dbio
   export CKPT=$OUT/encoder_step684000.pt
   export SHA=$(sha256sum "$OUT/encoder_step684000.pt" 2>/dev/null | cut -c1-12)
