@@ -13,7 +13,9 @@
 set -u
 cd "$(dirname "$0")/.."
 MDIR=$(pwd)
-OUT=$MDIR/output/pretrain_grit_joint
+# P3 pretrain outputs live in the MAIN checkout (worktrees share the repo,
+# not output dirs) — the ladder's completion check reads metrics there.
+OUT=/home/jackson/chemeleon-working/models/grit_jepa_2d/output/pretrain_grit_joint
 MINI=$MDIR/output/pretrain_bio_grit_mini
 FULL=$MDIR/output/pretrain_bio_grit_full
 FLAG=$MDIR/output/.p8_ladder_state
