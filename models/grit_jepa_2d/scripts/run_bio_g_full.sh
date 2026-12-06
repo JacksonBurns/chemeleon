@@ -29,6 +29,7 @@ OUTDIR=${OUTDIR:-output/pretrain_bio_grit_full}
 mkdir -p "$OUTDIR"
 
 export CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-0}
+export PYTORCH_CUDA_ALLOC_CONF=${PYTORCH_CUDA_ALLOC_CONF:-expandable_segments:True}
 
 # P4-selected init (default: the 684k full-budget ckpt)
 GRIT_STEP=${GRIT_STEP:-684000}
@@ -48,12 +49,13 @@ exec conda run -n chemeleon --no-capture-output python -m gritjepa2d.train2_g \
   --outdir "$OUTDIR" \
   --run-name bio_g_stage2_full \
   --steps "$STEPS" \
-  --batch-size 256 \
+  --batch-size ${BATCH_SIZE:-256} \
   --lr 0 \
   --num-workers 8 \
   --seed 42 \
   --dtype fp16 \
   --sup-weight 10.0 \
+  --grad-checkpoint \
   --num-tasks 1089 \
   --pool-heads 10 \
   --predictor-warmup-steps 1000 \

@@ -32,6 +32,7 @@ mkdir -p "$OUTDIR"
 # hard GPU pin: exactly one visible GPU (the campaign's shared RTX 6000).
 # CPU-only validation runs OVERRIDE to "" (never touch the pretrain).
 export CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-0}
+export PYTORCH_CUDA_ALLOC_CONF=${PYTORCH_CUDA_ALLOC_CONF:-expandable_segments:True}
 
 # stage-1 init: P4 selects the ckpt; default placeholder = 684000 (the
 # full-budget recipe). GRIT_CKPT overrides; probes (100000, 200000, ...)
@@ -56,12 +57,13 @@ exec conda run -n chemeleon --no-capture-output python -m gritjepa2d.train2_g \
   --run-name bio_g_stage2_mini \
   --steps "$STEPS" \
   --smiles-limit "$SMILES_LIMIT" \
-  --batch-size 256 \
+  --batch-size ${BATCH_SIZE:-256} \
   --lr 0 \
   --num-workers 8 \
   --seed 42 \
   --dtype fp16 \
   --sup-weight 10.0 \
+  --grad-checkpoint \
   --num-tasks 1089 \
   --pool-heads 10 \
   --predictor-warmup-steps 1000 \

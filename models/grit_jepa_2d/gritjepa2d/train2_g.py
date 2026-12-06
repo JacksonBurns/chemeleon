@@ -215,7 +215,8 @@ def train(args) -> None:
     cfg = GRITConfig(d_h=args.d_h, layers=args.layers, heads=args.heads,
                      d_p=args.d_p,
                      pred_layers=args.pred_layers,
-                     pred_heads=args.pred_heads)
+                     pred_heads=args.pred_heads,
+                     grad_checkpoint=bool(args.grad_checkpoint))
     model = build_model_from_stage1(cfg, args.encoder_ckpt, args.state_ckpt,
                                     device, log)
     head = SupervisedHeadG(cfg.d_h, args.num_tasks, pool_heads=args.pool_heads,
@@ -633,6 +634,11 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--predictor-warmup-steps", type=int,
                     default=PREDICTOR_WARMUP_STEPS)
     ap.add_argument("--num-tasks", type=int, default=K_PCBA)
+    ap.add_argument("--grad-checkpoint", action="store_true",
+                    help="activation checkpointing over GRIT layers: O(L) -> "
+                         "O(1) layer activations (BN running-stat double "
+                         "update on recompute: known checkpoint+BN caveat, "
+                         "train-mode only; stage-2 VRAM fix 2026-12-06)")
     ap.add_argument("--sup-weight", type=float, default=SUP_WEIGHT)
     ap.add_argument("--pool-heads", type=int, default=POOL_HEADS)
     ap.add_argument("--num-workers", type=int, default=8)

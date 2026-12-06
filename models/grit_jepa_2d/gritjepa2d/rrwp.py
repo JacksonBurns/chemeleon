@@ -83,7 +83,11 @@ def compute_rrwp_batch(edge_index: Tensor, num_nodes: int, batch: Tensor,
         pe[dst, src] of the edge's graph (the right-mul switch, rrwp.py:80-86).
     """
     dev = edge_index.device
-    counts = torch.bincount(batch, minlength=num_nodes)
+    # G = number of GRAPHS, not atoms. (minlength=num_nodes was padding the
+    # graph axis with all-zero empty slivers: pe was [N_atoms, Nmax, Nmax, K]
+    # ~30x oversized -> PCBA stage-2 CUDA OOM at bs 256, 2026-12-06.)
+    graphs = int(batch.max().item()) + 1 if batch.numel() else 0
+    counts = torch.bincount(batch, minlength=graphs)
     G = int(counts.numel())
     starts = torch.zeros(G + 1, dtype=torch.long, device=dev)
     starts[1:] = counts.cumsum(0).to(dev)
@@ -94,33 +98,48 @@ def compute_rrwp_batch(edge_index: Tensor, num_nodes: int, batch: Tensor,
     lu = src - starts[g_of_edge]
     lv = dst - starts[g_of_edge]
 
-    A = torch.zeros(G, Nmax, Nmax, dtype=torch.float32, device=dev)
-    if edge_index.shape[1]:
-        A[g_of_edge, lu, lv] = 1.0
-
-    deg = A.sum(dim=2)                                  # raw row sums [G, N]
-    deg_inv = 1.0 / deg
-    deg_inv[torch.isinf(deg_inv)] = 0.0
-    A = A * deg_inv.unsqueeze(-1)                       # D^{-1} A
-
-    eye = torch.zeros(G, Nmax, Nmax, dtype=torch.float32, device=dev)
-    ar = torch.arange(Nmax, device=dev)
-    eye[:, ar, ar] = 1.0
-
-    pe = torch.zeros(G, Nmax, Nmax, K, dtype=torch.float32, device=dev)
-    pe[..., 0] = eye
-    out = A
-    pe[..., 1] = out
-    for k in range(2, K):
-        out = out @ A
-        pe[..., k] = out
-
-    # node abs: diagonal over the node axes -> [G, Nmax, K]
-    diag = pe.diagonal(dim1=1, dim2=2).transpose(1, 2)  # [G, Nmax, K]
-    node_idx = torch.arange(num_nodes, device=dev)
-    g_of_node = batch
-    local = node_idx - starts[g_of_node]
-    node_rrwp = diag[g_of_node, local]                  # [N, K]
-
-    edge_rrwp = pe[g_of_edge, lv, lu]                   # [E, K] pe[dst, src]
+    # PER-GRAPH dense RRWP (opengt's per-molecule caching semantics), NOT a
+    # batch-wide [G, Nmax, Nmax, K] slab: PCBA batches carry huge molecules
+    # (Nmax ~ 400+), and padding every graph to Nmax costs 10-100x (OOM
+    # 2026-12-06). Per-graph pe is [N_g, N_g, K]; only the walk-power loop
+    # runs at the true graph size. K = 20.
+    # The whole computation is fp32 (the batched path's slab was float32 and
+    # autocast's fp16 matmuls cast INTO it on slice-assign; index_put is
+    # strict, so pin the math to fp32 explicitly).
+    dt = torch.float32
+    node_rrwp = torch.zeros(num_nodes, K, dtype=dt, device=dev)
+    edge_rrwp = torch.zeros(edge_index.shape[1], K, dtype=dt, device=dev)
+    with torch.autocast(device_type=dev.type, enabled=False):
+        _fill_rrwp(node_rrwp, edge_rrwp, G, starts, lu, lv, g_of_edge, dev, K)
     return node_rrwp, edge_rrwp
+
+
+def _fill_rrwp(node_rrwp, edge_rrwp, G, starts, lu, lv, g_of_edge, dev, K):
+    # group edges by graph (nodes are graph-contiguous)
+    for g in range(G):
+        n0, n1 = int(starts[g]), int(starts[g + 1])
+        ng = n1 - n0
+        if ng == 0:
+            continue
+        emask = (g_of_edge == g)
+        eidx = emask.nonzero(as_tuple=True)[0]
+        eg_src = lu[eidx]
+        eg_dst = lv[eidx]
+        A = torch.zeros(ng, ng, dtype=torch.float32, device=dev)
+        if eidx.numel():
+            A[eg_src, eg_dst] = 1.0
+        deg = A.sum(dim=1)
+        deg_inv = 1.0 / deg
+        deg_inv[torch.isinf(deg_inv)] = 0.0
+        An = A * deg_inv.view(-1, 1)                      # D^{-1} A
+        # pe powers: I, A, A^2, ..., A^{K-1}
+        node_rrwp[n0:n1, 0] = 1.0                          # diag(I)
+        out = An
+        node_rrwp[n0:n1, 1] = torch.diagonal(out)
+        if eidx.numel():
+            edge_rrwp[eidx, 1] = out[eg_dst, eg_src]
+        for k in range(2, K):
+            out = out @ An
+            node_rrwp[n0:n1, k] = torch.diagonal(out)
+            if eidx.numel():
+                edge_rrwp[eidx, k] = out[eg_dst, eg_src]
