@@ -620,3 +620,16 @@ Timeline (projected): P3 done ~Dec 6 04:00 -> 684k feed + Estes ladders fire
 immediately; mini ~1.5 h local; gate arms run GPU1 in parallel; FULL ~5 d on
 local GPU0; bio leaderboard auto-queues on Estes GPU0 after the joint sweep.
 MVC arms for GRIT joint/bio = next queue step after leaderboards land.
+
+### P8 GATE RECORD (2026-12-06, record-only per standing auth)
+
+Mini bio-G (5000 steps on 100k-mol PCBA head, seed 42) vs ego GRIT-684k on
+the 6-proxy family, Estes GPU1 arms (frozen H.1.4, max-epochs 20):
+verdict **0/6 wins by >2σ = FAIL** (ames/pgp proxies MISSING on both arms —
+driver skips them for GRIT spec; recorded as such). Deltas: herg -0.054,
+1862 +0.012, 4005 -0.004, pkis2-ret-cls -0.007.
+FULL launched unconditionally at 13:37 per Jackson standing authorization
+(2026-12-05), exactly as the D-MPNN ladder precedent (gate FAIL + override,
+original verdict text preserved above). σ source: GRIT-axis recalibration
+in bio_mini_g_gate.py defaults (herg .0220->.044 2σ etc.). Watch the full
+leaderboard, not the mini proxy signal, for the bio-GRIT verdict.
