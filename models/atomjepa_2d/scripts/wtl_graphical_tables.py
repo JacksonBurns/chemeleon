@@ -29,12 +29,17 @@ from statsmodels.stats.multicomp import pairwise_tukeyhsd
 
 W = "/media/jackson/pciedisk/chemeleon-worktrees/atomjepa2d-bio"
 OUT = os.path.expanduser("~/chemeleon-working/models/atomjepa_2d/output/packets/bio_suite_complete_2026-12-04")
+# GRIT-joint leaderboard JSONs (rsynced from Estes; run:
+#  scp estes:.../leaderboard_joint/ckpt_step684000/results_*.json  <GRIT_LB>/)
+GRIT_LB = os.path.expanduser(
+    "~/chemeleon-working/models/grit_jepa_2d/output/leaderboard_joint/ckpt_step684000")
 os.makedirs(OUT, exist_ok=True)
 
 COLORS = {"W": "#c9a227", "T": "#79b85c", "L": "#d9d9d9", "-": "#ffffff"}
 NAME_FIX = {
     "Bio_AtomJEPA_2D": "Bio_AtomJEPA-2D",
     "AtomJEPA_2D": "AtomJEPA-2D (ego)",
+    "GRIT_JEPA_2D": "GRIT-JEPA-2D (joint)",
     "Chemprop": "Chemprop MT",
     "Chemprop_Mordred": "Chemprop+Mordred",
     "MLP_PLR_Pretrained": "MLP-PLR-Pretrain",
@@ -130,14 +135,42 @@ def render(mat, title, path, subtitle=None):
     print("wrote", path)
 
 
-# ---- Polaris-28 (seed-level rows; MSE/MAE benchmarks rescaled) ----
-pol = pd.read_csv(f"{W}/analysis/hsd/source_data.csv")
-pol["s"] = pol["score"]
-pol.loc[pol.benchmark.isin(MSE_BECH | MAE_BECH), "s"] *= -1
+# ---- GRIT-JEPA-2D joint rows (Estes leaderboard, Dec 7 run) ------------
+# 2026-12-07: MSE/MAE benchmarks use the notebook MIN-MAX RESCALE
+# (max-x)/(max-min), NOT a sign flip: pool-composition dependent, and the
+# official transform Tukey's CIs with. GRIT seeds land at
+# leaderboard_joint/ckpt_step684000/results_{polaris,moleculeace}_pretrained.json
+def _grit_rows(setname):
+    p = f"{GRIT_LB}/results_{setname}_pretrained.json"
+    d = json.load(open(p))
+    return [{"model": "GRIT_JEPA_2D", "benchmark": b, "seed": int(s),
+             "score": float(v)}
+            for b, per in d["results"].items() for s, v in per.items()]
+
+
+m_pol = None
+if os.path.exists(f"{GRIT_LB}/results_polaris_pretrained.json"):
+    grit_pol = pd.DataFrame(_grit_rows("polaris"))
+    pol = pd.read_csv(f"{W}/analysis/hsd/source_data.csv")
+    pol = pd.concat([pol[["model", "benchmark", "score"]], grit_pol],
+                    ignore_index=True)
+    pol["s"] = pol["score"]
+    for _b in (MSE_BECH | MAE_BECH):
+        _m = pol.benchmark == _b
+        _v = pol.loc[_m, "s"]
+        pol.loc[_m, "s"] = (_v.max() - _v) / (_v.max() - _v.min())
+else:
+    pol = pd.read_csv(f"{W}/analysis/hsd/source_data.csv")
+    pol["s"] = pol["score"]
+    for _b in (MSE_BECH | MAE_BECH):
+        _m = pol.benchmark == _b
+        _v = pol.loc[_m, "s"]
+        pol.loc[_m, "s"] = (_v.max() - _v) / (_v.max() - _v.min())
 m_pol = wtl_from_tukey(pol, "s", higher_better=True)
+_pool = "18-model pool incl GRIT-JEPA-2D" if m_pol.shape[0] > 17 else "17-model pool"
 render(m_pol, "Polaris-28 leaderboard suite: W/T/L per benchmark",
        f"{OUT}/wtl_polaris28.png",
-       "seed-level Tukey HSD, MSE/MAE rescaled, 17-model pool (Dec 4 run)")
+       f"seed-level Tukey HSD, MSE/MAE min-max rescaled, {_pool} (Dec 7 run)")
 
 # ---- MACE-30 (per-seed avg of cliff+noncliff RMSE, lower better) ----
 mac = pd.read_csv(f"{W}/analysis/cliffs/source_data.csv")
@@ -145,10 +178,15 @@ mac = mac.sort_values(["model", "benchmark", "subtask"])
 mac["seed"] = mac.groupby(["model", "benchmark", "subtask"]).cumcount()
 mac_avg = (mac.groupby(["model", "benchmark", "seed"])["score"]
               .mean().reset_index().rename(columns={"score": "avg"}))
+if os.path.exists(f"{GRIT_LB}/results_moleculeace_pretrained.json"):
+    grit_mac = pd.DataFrame(_grit_rows("moleculeace")).rename(
+        columns={"score": "avg"})[["model", "benchmark", "seed", "avg"]]
+    mac_avg = pd.concat([mac_avg, grit_mac], ignore_index=True)
 m_mac = wtl_from_tukey(mac_avg, "avg", higher_better=False)
+_pool30 = "17-model pool incl GRIT-JEPA-2D" if m_mac.shape[0] > 16 else "16-model pool"
 render(m_mac, "MoleculeACE-30 (ChEMBL targets): W/T/L per target",
        f"{OUT}/wtl_mace30.png",
-       "cliff+noncliff RMSE per seed, Tukey vs best, 16-model pool (Dec 4 run)")
+       f"cliff+noncliff RMSE per seed, Tukey vs best, {_pool30} (Dec 7 run)")
 
 # ---- MVC biogen + expansion (tukey_group columns) ----
 S = os.path.expanduser("~/src/model-validation-central/studies/atomjepa2dbio/results")

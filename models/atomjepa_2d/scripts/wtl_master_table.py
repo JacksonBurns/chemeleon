@@ -25,6 +25,7 @@ SUITES = [("polaris28", "Polaris", 28),
 NAME = {
     "Bio_AtomJEPA_2D": "Bio_AtomJEPA-2D",
     "AtomJEPA_2D": "AtomJEPA-2D (ego)",
+    "GRIT_JEPA_2D": "GRIT-JEPA-2D (joint)",
     "chemeleon": "CheMeleon",
     "chemprop": "Chemprop",
     "chemprop_st": "Chemprop",
