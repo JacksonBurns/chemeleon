@@ -27,7 +27,7 @@ done
 STATUS=$S/logs/sweep_status_g_mt.txt
 LOGD=$S/logs
 
-N=${1:-2}
+N=${1:-${MVC_G_POOL:-1}}
 
 gpu_free() {
   local used
@@ -63,6 +63,7 @@ run_one() {
   local secs=$(( $(date +%s) - t0 ))
   echo "family $ds/$unit rc=$rc ${secs}s $(date '+%H:%M')" >> "$STATUS"
   if [ $rc -ne 0 ]; then
+    while [ "$(count_drivers)" -ge "$N" ]; do sleep 15; done
     $E "$D" --study-dir "$S" --ds "$ds" --mode mt --unit "$unit" \
         --ckpt "$CKPT" --ckpt-sha "$SHA" --method-mt "$MMT" \
         > "$LOGD/g_mt_${ds}_${unit}_retry.log" 2>&1
@@ -82,6 +83,7 @@ for spec in $JOBS; do
     continue
   fi
   run_one "$spec" &
+  sleep 12
 done
 wait
 echo "MT SWEEP DONE $(date)" >> "$STATUS"
