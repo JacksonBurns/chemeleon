@@ -29,6 +29,10 @@ method = (os.environ.get("METHOD_ST", "grit2dbio_st") if mode == "st"
           else os.environ.get("METHOD_MT", "grit2dbio_mt"))
 units = DATASETS if mode == "st" else {
     ds: ["physchem_binding", "metabolism", "permeability"] for ds in DATASETS}
+# split mode: audit only the dataset this GPU owns (MVC_G_DS)
+_ds = os.environ.get("MVC_G_DS", "")
+if _ds:
+    units = {k: v for k, v in units.items() if k == _ds}
 
 ok = bad = missing = 0
 issues = []
