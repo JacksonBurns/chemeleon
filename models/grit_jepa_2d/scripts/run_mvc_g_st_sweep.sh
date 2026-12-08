@@ -30,11 +30,19 @@ S=${MVC_G_STUDY:-$HOME/src/model-validation-central/studies/atomjepa2dbio}
 CKPT=${CKPT:?set CKPT=/abs/path/encoder_step<N>.pt}
 SHA=${SHA:-manual}
 MST=${METHOD_ST:-grit2dbio_st}
-JOBS=${MVC_G_JOBS:-"biogen:LOG_RPPB biogen:LOG_HPPB biogen:LOG_SOL biogen:LOG_MDR1_ER \
+JOBS=${MG_JOBS:-"biogen:LOG_RPPB biogen:LOG_HPPB biogen:LOG_SOL biogen:LOG_MDR1_ER \
       biogen:LOG_RLM biogen:LOG_HLM expansion:LOG_MGMB expansion:LOG_MBPB \
       expansion:LOG_MPPB expansion:LOG_Caco_Efflux expansion:LOG_Caco_AB \
       expansion:LOG_MLM expansion:LOG_HLM expansion:LogS expansion:LogD"}
-STATUS=$S/logs/sweep_status_g_st.txt
+# MVC_G_DS restricts the sweep to one dataset (parallel-split mode: GPU0 takes
+# biogen, GPU1 takes expansion). TAG namespaces the shared status/log files so
+# two concurrent sweeps never clobber each other.
+DSF=${MVC_G_DS:-}
+TAG=${MVC_G_TAG:-${DSF:+_$DSF}}
+if [ -n "$DSF" ]; then
+  _j=""; for spec in $JOBS; do [ "${spec%%:*}" = "$DSF" ] && _j="$_j $spec"; done; JOBS="$_j"
+fi
+STATUS=$S/logs/sweep_status_g_st${TAG}.txt
 LOGD=$S/logs
 
 N=${1:-${MVC_G_POOL:-1}}

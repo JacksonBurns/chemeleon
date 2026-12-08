@@ -24,7 +24,14 @@ JOBS=""
 for ds in biogen expansion; do
   for fam in $FAMS; do JOBS="$JOBS $ds:$fam"; done
 done
-STATUS=$S/logs/sweep_status_g_mt.txt
+# MVC_G_DS = dataset-split knob; TAG namespaces shared status/log files
+# (see run_mvc_g_st_sweep.sh header).
+DSF=${MVC_G_DS:-}
+TAG=${MVC_G_TAG:-${DSF:+_$DSF}}
+if [ -n "$DSF" ]; then
+  _j=""; for spec in $JOBS; do [ "${spec%%:*}" = "$DSF" ] && _j="$_j $spec"; done; JOBS="$_j"
+fi
+STATUS=$S/logs/sweep_status_g_mt${TAG}.txt
 LOGD=$S/logs
 
 N=${1:-${MVC_G_POOL:-1}}
