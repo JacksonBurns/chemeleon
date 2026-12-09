@@ -633,3 +633,21 @@ FULL launched unconditionally at 13:37 per Jackson standing authorization
 original verdict text preserved above). σ source: GRIT-axis recalibration
 in bio_mini_g_gate.py defaults (herg .0220->.044 2σ etc.). Watch the full
 leaderboard, not the mini proxy signal, for the bio-GRIT verdict.
+
+## CAMPAIGN STOPPED (Jackson decision, 2026-12-09)
+
+Decision after GRIT-bio Polaris landed (23/28, 2nd best of 20): stop the
+remaining eval tail. Winner is Bio_AtomJEPA-2D (61 total). Cancelled
+mid-flight: bio leaderboard (245/348: Polaris complete, MACE 22/30),
+bio-MVC (biogen ST 150 complete/0 scored, expansion ST 115/225),
+joint-MVC MT (0/150) + expansion ST (168/225 partial). All procs stopped
+local+Estes, 6 crons paused, ladder chain decommissioned.
+
+Final table = complete panels only (joint GRIT: Polaris 28/28, MACE 30/30,
+biogen MVC 6/6 scored 0/6-wins; GRIT-bio row excluded as incomplete, gated
+via GRIT_BIO=1 in wtl generators for a future completion). Records:
+chemeleon dev/gritjepa2d 956f52a; mvc grit2dbio 5f8e00f.
+Artifacts on Estes: leaderboard_bio_g (245), grit2dbio_st biogen (150),
+expansion (115) — resumable if ever revived. Joint GRIT MVC biogen scored:
+summary_grit_joint.csv. Queue-11 (CheMeleon bio) + GRIT-bio completion
+remain backlog, not scheduled.
