@@ -27,6 +27,7 @@ NAME = {
     "AtomJEPA_2D": "AtomJEPA-2D (ego)",
     "GRIT_JEPA_2D": "GRIT-JEPA-2D (joint)",
     "GRIT_JEPA_BIO": "GRIT-JEPA-2D (bio)",
+    "grit2d_st": "GRIT-JEPA-2D (joint)",
     "chemeleon": "CheMeleon",
     "chemprop": "Chemprop",
     "chemprop_st": "Chemprop",
@@ -43,6 +44,7 @@ NAME = {
 }
 MVC_KIND = {"bio2d_st": "ST", "bio2d_mt": "MT",
             "atomjepa2d_st": "ST", "atomjepa2d_mt": "MT",
+            "grit2d_st": "ST",
             "chemeleon": "MT", "chemprop": "MT", "chemprop_st": "ST",
             "monroe": "ST", "lgbm": "ST"}
 

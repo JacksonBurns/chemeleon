@@ -155,15 +155,18 @@ def _grit_rows(setname, path, model="GRIT_JEPA_2D"):
 
 
 def _grit_frame(setname):
-    """Joint rows always; bio rows appended if the mirror exists."""
+    """Joint rows always. Bio rows gated OFF (campaign stopped 2026-12-09:
+    GRIT-bio MVC/leaderboard panels incomplete -> excluded; set GRIT_BIO=1
+    to re-include once its panels close)."""
     frames = []
     pj = f"{GRIT_LB}/results_{setname}_pretrained.json"
     if os.path.exists(pj):
         frames.append(pd.DataFrame(_grit_rows(setname, pj)))
-    pb = f"{GBIO}/results_{setname}_pretrained.json"
-    if os.path.exists(pb):
-        frames.append(pd.DataFrame(
-            _grit_rows(setname, pb, "GRIT_JEPA_BIO")))
+    if os.environ.get("GRIT_BIO") == "1":
+        pb = f"{GBIO}/results_{setname}_pretrained.json"
+        if os.path.exists(pb):
+            frames.append(pd.DataFrame(
+                _grit_rows(setname, pb, "GRIT_JEPA_BIO")))
     return pd.concat(frames, ignore_index=True) if frames else None
 
 
@@ -205,9 +208,15 @@ render(m_mac, "MoleculeACE-30 (ChEMBL targets): W/T/L per target",
 # ---- MVC biogen + expansion (tukey_group columns) ----
 S = os.path.expanduser("~/src/model-validation-central/studies/atomjepa2dbio/results")
 mats = []
+# joint GRIT biogen scored 2026-12-09 (full 6-endpoint panel; expansion
+# stopped at 5/9 -> excluded per stop decision)
+GRITBIOGEN = os.path.expanduser(
+    "~/src/model-validation-central/studies/grit2dbio/results/biogen/tables/summary_grit_joint.csv")
 for ds, label, fn in [("biogen", "MVC Biogen-ADME (6 endpoints, R^2, 5x5 CV)", "wtl_mvc_biogen.png"),
                       ("expansion", "MVC ExpansionRx (9 endpoints, R^2, 5x5 CV)", "wtl_mvc_expansion.png")]:
     df = pd.read_csv(f"{S}/{ds}/tables/summary.csv")
+    if ds == "biogen" and os.path.exists(GRITBIOGEN):
+        df = pd.concat([df, pd.read_csv(GRITBIOGEN)], ignore_index=True)
     r2 = df[df.metric == "r2"]
     mat = r2.pivot_table(index="method", columns="endpoint", values="tukey_group", aggfunc="first")
     mat = mat.replace({"best": "W", "equivalent": "T", "worse": "L"})
