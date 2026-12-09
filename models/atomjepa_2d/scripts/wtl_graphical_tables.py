@@ -135,42 +135,55 @@ def render(mat, title, path, subtitle=None):
     print("wrote", path)
 
 
-# ---- GRIT-JEPA-2D joint rows (Estes leaderboard, Dec 7 run) ------------
+# ---- GRIT-JEPA-2D rows: joint (Dec 7) + bio (Dec 8-10, in progress) ----
 # 2026-12-07: MSE/MAE benchmarks use the notebook MIN-MAX RESCALE
 # (max-x)/(max-min), NOT a sign flip: pool-composition dependent, and the
 # official transform Tukey's CIs with. GRIT seeds land at
 # leaderboard_joint/ckpt_step684000/results_{polaris,moleculeace}_pretrained.json
-def _grit_rows(setname):
-    p = f"{GRIT_LB}/results_{setname}_pretrained.json"
-    d = json.load(open(p))
-    return [{"model": "GRIT_JEPA_2D", "benchmark": b, "seed": int(s),
+# 2026-12-09: bio leaderboard mirrored at leaderboard_bio_g/ckpt_step52238/.
+# NOTE: bio MACE lands incrementally (20/30 as of Dec 9) — partial-suite
+# cells are annotated with per-model denominators ("denoms" in JSON).
+GBIO = GRIT_LB.replace("leaderboard_joint/ckpt_step684000",
+                       "leaderboard_bio_g/ckpt_step52238")
+
+
+def _grit_rows(setname, path, model="GRIT_JEPA_2D"):
+    d = json.load(open(path))
+    return [{"model": model, "benchmark": b, "seed": int(s),
              "score": float(v)}
             for b, per in d["results"].items() for s, v in per.items()]
 
 
-m_pol = None
-if os.path.exists(f"{GRIT_LB}/results_polaris_pretrained.json"):
-    grit_pol = pd.DataFrame(_grit_rows("polaris"))
-    pol = pd.read_csv(f"{W}/analysis/hsd/source_data.csv")
-    pol = pd.concat([pol[["model", "benchmark", "score"]], grit_pol],
-                    ignore_index=True)
-    pol["s"] = pol["score"]
-    for _b in (MSE_BECH | MAE_BECH):
-        _m = pol.benchmark == _b
-        _v = pol.loc[_m, "s"]
-        pol.loc[_m, "s"] = (_v.max() - _v) / (_v.max() - _v.min())
-else:
-    pol = pd.read_csv(f"{W}/analysis/hsd/source_data.csv")
-    pol["s"] = pol["score"]
-    for _b in (MSE_BECH | MAE_BECH):
-        _m = pol.benchmark == _b
-        _v = pol.loc[_m, "s"]
-        pol.loc[_m, "s"] = (_v.max() - _v) / (_v.max() - _v.min())
+def _grit_frame(setname):
+    """Joint rows always; bio rows appended if the mirror exists."""
+    frames = []
+    pj = f"{GRIT_LB}/results_{setname}_pretrained.json"
+    if os.path.exists(pj):
+        frames.append(pd.DataFrame(_grit_rows(setname, pj)))
+    pb = f"{GBIO}/results_{setname}_pretrained.json"
+    if os.path.exists(pb):
+        frames.append(pd.DataFrame(
+            _grit_rows(setname, pb, "GRIT_JEPA_BIO")))
+    return pd.concat(frames, ignore_index=True) if frames else None
+
+
+pol = pd.read_csv(f"{W}/analysis/hsd/source_data.csv")
+pol = pol[["model", "benchmark", "score"]]
+grit_pol = _grit_frame("polaris")
+if grit_pol is not None:
+    pol = pd.concat([pol, grit_pol], ignore_index=True)
+pol["s"] = pol["score"]
+for _b in (MSE_BECH | MAE_BECH):
+    _m = pol.benchmark == _b
+    _v = pol.loc[_m, "s"]
+    pol.loc[_m, "s"] = (_v.max() - _v) / (_v.max() - _v.min())
 m_pol = wtl_from_tukey(pol, "s", higher_better=True)
-_pool = "18-model pool incl GRIT-JEPA-2D" if m_pol.shape[0] > 17 else "17-model pool"
+_pool = f"{m_pol.shape[0]}-model pool" + (
+    " incl GRIT joint+bio" if m_pol.shape[0] > 17 else "")
 render(m_pol, "Polaris-28 leaderboard suite: W/T/L per benchmark",
        f"{OUT}/wtl_polaris28.png",
-       f"seed-level Tukey HSD, MSE/MAE min-max rescaled, {_pool} (Dec 7 run)")
+       f"seed-level Tukey HSD, MSE/MAE min-max rescaled, {_pool} "
+       f"(joint Dec 7 + bio Dec 9)")
 
 # ---- MACE-30 (per-seed avg of cliff+noncliff RMSE, lower better) ----
 mac = pd.read_csv(f"{W}/analysis/cliffs/source_data.csv")
@@ -178,15 +191,16 @@ mac = mac.sort_values(["model", "benchmark", "subtask"])
 mac["seed"] = mac.groupby(["model", "benchmark", "subtask"]).cumcount()
 mac_avg = (mac.groupby(["model", "benchmark", "seed"])["score"]
               .mean().reset_index().rename(columns={"score": "avg"}))
-if os.path.exists(f"{GRIT_LB}/results_moleculeace_pretrained.json"):
-    grit_mac = pd.DataFrame(_grit_rows("moleculeace")).rename(
-        columns={"score": "avg"})[["model", "benchmark", "seed", "avg"]]
-    mac_avg = pd.concat([mac_avg, grit_mac], ignore_index=True)
+grit_mac = _grit_frame("moleculeace")
+if grit_mac is not None:
+    mac_avg = pd.concat(
+        [mac_avg, grit_mac.rename(columns={"score": "avg"})[
+            ["model", "benchmark", "seed", "avg"]]], ignore_index=True)
 m_mac = wtl_from_tukey(mac_avg, "avg", higher_better=False)
-_pool30 = "17-model pool incl GRIT-JEPA-2D" if m_mac.shape[0] > 16 else "16-model pool"
+_pool30 = f"{m_mac.shape[0]}-model pool (bio MACE partial: 20/30 targets)"
 render(m_mac, "MoleculeACE-30 (ChEMBL targets): W/T/L per target",
        f"{OUT}/wtl_mace30.png",
-       f"cliff+noncliff RMSE per seed, Tukey vs best, {_pool30} (Dec 7 run)")
+       f"cliff+noncliff RMSE per seed, Tukey vs best, {_pool30}")
 
 # ---- MVC biogen + expansion (tukey_group columns) ----
 S = os.path.expanduser("~/src/model-validation-central/studies/atomjepa2dbio/results")
