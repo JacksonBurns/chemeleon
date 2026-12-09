@@ -64,7 +64,7 @@ run_stage() {            # $1=script $2=statusfile $3=done-marker $4=count fn $5
 }
 
 # --- stage 1: ST sweep (split: 150 biogen / 225 expansion / 375 full)
-run_stage run_mvc_g_st_sweep.sh sweep_status_g_st${SUF}.txt "SWEEP DONE" count_st $T_ST
+run_stage run_mvc_g_st_sweep.sh sweep_status_g_st${SUF}.txt "SWEEP DONE" count_st $T_ST 2
 echo "ST sweep complete $DSF $(date)" >> "$LOG"
 
 # --- stage 2: audit ST
@@ -72,7 +72,7 @@ cd "$C" && $PYM $M/mvc_audit_cells_g.py st > "$S/audit_g_st${SUF}.txt" 2>&1
 head -1 "$S/audit_g_st${SUF}.txt" >> "$LOG"
 
 # --- stage 3: MT sweep (split: 75 per dataset / 150 full)
-run_stage run_mvc_g_mt_sweep.sh sweep_status_g_mt${SUF}.txt "MT SWEEP DONE" count_mt $T_MT
+run_stage run_mvc_g_mt_sweep.sh sweep_status_g_mt${SUF}.txt "MT SWEEP DONE" count_mt $T_MT 2
 echo "MT sweep complete $DSF $(date)" >> "$LOG"
 
 # --- stage 4: audit; scoring runs ONCE after BOTH split halves complete.
