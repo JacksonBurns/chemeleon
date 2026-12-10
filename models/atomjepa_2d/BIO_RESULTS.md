@@ -85,3 +85,33 @@ number above sits on top of that control.
 - `models/atomjepa_2d/scripts/{make_analysis_md,verify_analysis_md,bio_digest_stats}.py`
 - sweep: `models/atomjepa_2d/output/finetune_bio/leaderboard_pretrained/`
   (mirror; canonical copy on Estes)
+
+## External context: M-JEPA (JCIM 2026) — positioning & citation
+
+Iyer, S.; Sabar, S. **M-JEPA: Joint Predictive Masked Autoencoders
+Enable Robust Molecular Property Prediction with Minimal Labels.**
+*J. Chem. Inf. Model.* **2026**. DOI: 10.1021/acs.jcim.6c00828.
+
+Independent, protocol-rigorous support for the same intervention family
+we run at scale: (i) **predictive SSL > contrastive SSL** (compute-matched
+InfoNCE control; ESOL RMSE 2.12 vs 3.75, paired Wilcoxon p=2.4e-4) —
+matches our atom- and graph-level JEPA arms being predictive; (ii)
+**augmentation regime dominates objective micro-tuning** (~1.6 RMSE swing)
+— the reason our arms are frozen-protocol; (iii) **staged hybrid
+fine-tuning** (15 ep frozen → top-2 layers → full FT, Tox21 0.561→0.609)
+is structurally our H.1.4 recipe (10 ep frozen → full FT), so our numbers
+use the protocol they identify as best.
+
+**Contrast (our delta):** scale & breadth — 73 endpoints (Polaris-28,
+MACE-30, MVC-15) vs their 1 (Tox21) + ESOL proxy; 4.4M-molecule pretrain
+vs 10M ZINC single-objective; shuffled-label controls and 5-seed Tukey
+pools vs paired-Wilcoxon on a single benchmark. Our 2×2 {joint,bio} ×
+{atom (Atom-JEPA-2D), graph (GRIT-JEPA-2D)} design also settles the
+granularity question their single-arm design leaves open, and our
+graph-level arm is a documented *negative* at scale (15/28, 16/30) —
+the answer to their "other endpoints" future-work. Their absolute
+Tox21 ~0.61 sits far under our pool's tox-endpoint performance
+(ames/dili/herg 0.75–0.95), consistent with our full-pool pretraining
++ bio-stage pipeline. Axes they add that we should adopt for release:
+**calibration (ECE)** and **compute-matched controls** as standard.
+Repo: https://github.com/Kar488/M-JEPA
