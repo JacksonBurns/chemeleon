@@ -36,6 +36,44 @@ the same recipe across every encoder family tested (+9 winner slots on
 the GRIT leaderboard leg; the Bio arm overtakes CheMeleon's leaderboard
 crown inherited by its joint twin).
 
+## TabPFN-2.0 deconvolution — two-panel table (Dec 11 ablation)
+
+Ran the frozen champion Bio_AtomJEPA-2D encoder through the identical
+TabPFN-2.0 pipeline (embeddings for all 68,330 campaign molecules, 0
+skips; 140 Polaris + 150 MACE + 375 MVC fold fits, zero failures), so
+the head/seeds/eval are constant and only the representation changes.
+Panel A adds BOTH TabPFN rows to the committed 17-model pool (winner
+counts run higher than the 5-row table because the extra strong arm
+adds ties to winner sets — W+T credits every tied model); panel B
+removes TabPFN methods from pool AND display: best pure representation.
+
+| Model | Polaris | MACE | MVC Biogen | MVC Expansion | Total |
+|---|---|---|---|---|---|
+| **A · absolute best (all methods)** | | | | | |
+| Bio_AtomJEPA-2D (fine-tuned) | 24 | 26 | 3 (ST), 5 (MT) | 4 (ST), 6 (MT) | **68** |
+| Monroe + TabPFN 2.0 | 23 | 26 | 5 (ST) | 5 (ST) | 59 |
+| Bio_AtomJEPA-2D + TabPFN 2.0 | 19 | **29** | 1 (ST) | 4 (ST) | 53 |
+| CheMeleon | 14 | 24 | 2 (MT) | 7 (MT) | 47 |
+| AtomJEPA-2D | 19 | 21 | 2 (MT) | 1 (ST), 3 (MT) | 46 |
+| Chemprop (scratch) | 3 | 0 | 1 (MT) | 1 (ST), 1 (MT) | 6 |
+| **B · best representation (no TabPFN rows)** | | | | | |
+| **Bio_AtomJEPA-2D** | **26** | 29 | 5 (ST), 5 (MT) | 8 (ST), 6 (MT) | **79** |
+| CheMeleon | 20 | 30 | 2 (MT) | 7 (MT) | 59 |
+| AtomJEPA-2D | 22 | 26 | 2 (MT) | 4 (ST), 3 (MT) | 57 |
+| Chemprop (scratch) | 6 | 0 | 1 (ST), 1 (MT) | 3 (ST), 1 (MT) | 12 |
+
+Read: **the representation, not the head, is what wins.** Bio_AtomJEPA-2D
+is #1 in both panels (B: 79, a +20 blowout over CheMeleon; A: 68, ahead
+of every frozen-embedding method). Under the shared TabPFN-2.0 head, Bio
+embeddings beat Monroe's on MACE (29 vs 26 — the D-MPNN carries
+binding-potency structure transformers don't) and trail on the ADME
+suites (Polaris 19 vs 23; MVC 5 vs 10 — Monroe's pretraining breadth).
+The best single-method story (A) and the best-learned-representation
+story (B) point at the same encoder. Figure:
+`analysis/packets/final_two_tables_2026-12-11.png`; ablation pipeline:
+monroe repo `scripts/evaluation/bio_tabpfn2_{embed,molace}.py` +
+`monroe_v2_full.py` with `EMB_NPY`/`MVC_ARM` switches.
+
 ## Scope decisions (logged)
 
 - **GRIT-JEPA-2D (joint/bio) cut from the final table 2026-12-10**: joint
