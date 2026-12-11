@@ -50,24 +50,32 @@ removes TabPFN methods from pool AND display: best pure representation.
 | Model | Polaris | MACE | MVC Biogen | MVC Expansion | Total |
 |---|---|---|---|---|---|
 | **A · absolute best (all methods)** | | | | | |
-| Bio_AtomJEPA-2D (fine-tuned) | 24 | 26 | 3 (ST), 5 (MT) | 4 (ST), 6 (MT) | **68** |
-| Monroe + TabPFN 2.0 | 23 | 26 | 5 (ST) | 5 (ST) | 59 |
-| Bio_AtomJEPA-2D + TabPFN 2.0 | 19 | **29** | 1 (ST) | 4 (ST) | 53 |
-| CheMeleon | 14 | 24 | 2 (MT) | 7 (MT) | 47 |
-| AtomJEPA-2D | 19 | 21 | 2 (MT) | 1 (ST), 3 (MT) | 46 |
+| Bio_AtomJEPA-2D (fine-tuned) | **24** | 19 | 3 (ST), 5 (MT) | 4 (ST), 6 (MT) | **61** |
+| Monroe + TabPFN 2.0 | 20 | 25 | 5 (ST) | 5 (ST) | 55 |
+| Bio_AtomJEPA-2D + TabPFN 2.0 | 18 | **29** | 1 (ST) | 4 (ST) | 52 |
+| CheMeleon | 14 | 20 | 2 (MT) | 7 (MT) | 43 |
+| AtomJEPA-2D | 17 | 16 | 2 (MT) | 1 (ST), 3 (MT) | 39 |
 | Chemprop (scratch) | 3 | 0 | 1 (MT) | 1 (ST), 1 (MT) | 6 |
 | **B · best representation (no TabPFN rows)** | | | | | |
-| **Bio_AtomJEPA-2D** | **26** | 29 | 5 (ST), 5 (MT) | 8 (ST), 6 (MT) | **79** |
-| CheMeleon | 20 | 30 | 2 (MT) | 7 (MT) | 59 |
-| AtomJEPA-2D | 22 | 26 | 2 (MT) | 4 (ST), 3 (MT) | 57 |
-| Chemprop (scratch) | 6 | 0 | 1 (ST), 1 (MT) | 3 (ST), 1 (MT) | 12 |
+| **Bio_AtomJEPA-2D** | **26** | 28 | 5 (ST), 5 (MT) | 8 (ST), 6 (MT) | **78** |
+| CheMeleon | 18 | 29 | 2 (MT) | 7 (MT) | 56 |
+| AtomJEPA-2D | 20 | 23 | 2 (MT) | 4 (ST), 3 (MT) | 52 |
+| Chemprop (scratch) | 4 | 0 | 1 (ST), 1 (MT) | 3 (ST), 1 (MT) | 10 |
+
+Panel B reproduces the committed published pool exactly (Bio 26 Polaris /
+28 MACE, CheMeleon 18/29, ego 20/23) — audited `scripts/audit_two_tables.py`:
+every row total = sum of its cells; MVC columns credit 6/9 endpoints per
+pool with W+T ties (e.g. biogen ST 9 credits over 6 endpoints = 3 ties).
+Panel A counts run higher per pool because the extra strong TabPFN rows
+add ties; the fine-tuned Bio arm stays #1.
 
 Read: **the representation, not the head, is what wins.** Bio_AtomJEPA-2D
-is #1 in both panels (B: 79, a +20 blowout over CheMeleon; A: 68, ahead
-of every frozen-embedding method). Under the shared TabPFN-2.0 head, Bio
-embeddings beat Monroe's on MACE (29 vs 26 — the D-MPNN carries
+is #1 in both panels (B: 78, +22 over CheMeleon; A: 61, ahead of every
+frozen-embedding method). Under the shared TabPFN-2.0 head, Bio
+embeddings beat Monroe's on MACE (29 vs 25 — the D-MPNN carries
 binding-potency structure transformers don't) and trail on the ADME
-suites (Polaris 19 vs 23; MVC 5 vs 10 — Monroe's pretraining breadth).
+suites (Polaris 18 vs 20; MVC 5 vs 10 — Monroe's pretraining breadth).
+Fine-tuning on top of the embeddings still adds (61 vs 52 in Panel A).
 The best single-method story (A) and the best-learned-representation
 story (B) point at the same encoder. Figure:
 `analysis/packets/final_two_tables_2026-12-11.png`; ablation pipeline:

@@ -51,9 +51,12 @@ TABPFN_ROWS = {MON, BIOP}
 TRAINED = ["Bio_AtomJEPA-2D", "CheMeleon", "AtomJEPA-2D", "Chemprop"]
 
 POOL4 = {"Bio_AtomJEPA_2D": "Bio_AtomJEPA-2D", "AtomJEPA_2D": "AtomJEPA-2D",
-         "chemeleon": "CheMeleon", "CheMeleon": "CheMeleon",
-         "chemprop": "Chemprop", "Chemprop": "Chemprop",
-         "Chemprop_Mordred": "Chemprop"}
+         "chemeleon": "CheMeleon",
+         "chemprop": "Chemprop",
+         # NOTE: Chemprop_Mordred / RF_* variants stay DISTINCT — merging
+         # them collapses the 17-model pool to 16 and inflates winner
+         # sets (Dec 11 audit: broke parity with the published 26/18/29).
+         }
 
 
 # ---- committed winner-set machinery (wtl_graphical_tables.py L68-89) ----
@@ -335,7 +338,9 @@ def shade(frac):
 def render_panel(ax, rows, order, title, subtitle):
     ncol, nrow = 6, len(order)
     ax.set_xlim(0, 1.0)
-    ax.set_ylim(0, nrow + 1.35)
+    # INVERTED y: y=0 (header) renders at TOP, rows descend from there.
+    # (set_ylim(0, X) put the header bar at the bottom — Dec 11 bug.)
+    ax.set_ylim(nrow + 1.85, -0.5)
     ax.axis("off")
     widths = np.array([2.75, 1.0, 1.0, 1.15, 1.30, 0.80])
     xs = np.concatenate([[0], np.cumsum(widths / widths.sum())])
@@ -346,9 +351,9 @@ def render_panel(ax, rows, order, title, subtitle):
     ax.add_patch(plt.Rectangle((0, 0), 1, 1, color=CGRAY, zorder=0))
     heads = ["", "Polaris\n(of 28)", "MACE\n(of 30)", "MVC Biogen\n(of 6)",
              "MVC Expansion\n(of 9)", "Total"]
-    ax.text(0.008, 0.5, title, fontsize=9, fontweight="bold",
+    ax.text(0.008, 0.55, title, fontsize=9, fontweight="bold",
             color="white", va="center")
-    ax.text(0.008, 1.0 + 0.32, subtitle, fontsize=6.6, color="#666666",
+    ax.text(0.008, -0.18, subtitle, fontsize=6.6, color="#666666",
             va="center", clip_on=False)
     for i, h in enumerate(heads[1:], start=1):
         ax.text((cx(i) + cx(i + 1)) / 2, 0.5, h, fontsize=7.5,
