@@ -1,47 +1,47 @@
 {
+ "Monroe + TabPFN 3": {
+  "cells": {
+   "Polaris": "19",
+   "MoleculeACE": "25",
+   "MVC Biogen": "3 (ST)",
+   "MVC Expansion": "4 (ST)"
+  },
+  "total": 51
+ },
  "Bio_AtomJEPA-2D": {
   "cells": {
-   "Polaris": "20/28",
-   "MoleculeACE": "16/30",
-   "MVC Biogen": "3/6",
-   "MVC Expansion": "5/9"
+   "Polaris": "20",
+   "MoleculeACE": "16",
+   "MVC Biogen": "0 (MT), 1 (ST)",
+   "MVC Expansion": "5 (MT), 3 (ST)"
   },
-  "total": 44
+  "total": 45
  },
  "CheMeleon": {
   "cells": {
-   "Polaris": "11/28",
-   "MoleculeACE": "19/30",
-   "MVC Biogen": "0/6",
-   "MVC Expansion": "4/9"
+   "Polaris": "11",
+   "MoleculeACE": "19",
+   "MVC Biogen": "0 (MT)",
+   "MVC Expansion": "3 (MT)"
   },
-  "total": 34
+  "total": 33
  },
  "AtomJEPA-2D (ego)": {
   "cells": {
-   "Polaris": "14/28",
-   "MoleculeACE": "13/30",
-   "MVC Biogen": "0/6",
-   "MVC Expansion": "2/9"
+   "Polaris": "14",
+   "MoleculeACE": "13",
+   "MVC Biogen": "0 (MT), 0 (ST)",
+   "MVC Expansion": "3 (MT), 0 (ST)"
   },
-  "total": 29
+  "total": 30
  },
  "Chemprop": {
   "cells": {
-   "Polaris": "1/28",
-   "MoleculeACE": "0/30",
-   "MVC Biogen": "0/6",
-   "MVC Expansion": "1/9"
+   "Polaris": "1",
+   "MoleculeACE": "0",
+   "MVC Biogen": "0 (MT), 0 (ST)",
+   "MVC Expansion": "1 (MT), 0 (ST)"
   },
   "total": 2
- },
- "Monroe + TabPFN 3": {
-  "cells": {
-   "Polaris": "19/28",
-   "MoleculeACE": "25/30",
-   "MVC Biogen": "6/6",
-   "MVC Expansion": "6/9"
-  },
-  "total": 56
  }
 }

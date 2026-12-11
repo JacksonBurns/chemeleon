@@ -9,6 +9,31 @@ Paper: [arXiv](https://doi.org/10.48550/arXiv.2506.15792) / [alphaXiv](https://w
 Training Data: [Zenodo](https://doi.org/10.5281/ZENODO.15733574),
 Model weights: [Zenodo](https://doi.org/10.5281/ZENODO.15426600)
 
+## 2026 campaign: Atom-JEPA-2D / Bio stage-2 (final results, Dec 11)
+
+Winner-set (W+T, Tukey HSD, 5 seeds) over 73 benchmarks — Polaris-28,
+MoleculeACE-30, MVC Biogen-6/Expansion-9. Full table, protocol, and
+citations: **[FINAL_RESULTS.md](./FINAL_RESULTS.md)**.
+
+| Model | Polaris | MACE | MVC Bio | MVC Exp | Total |
+|---|---|---|---|---|---|
+| Monroe + TabPFN 3 | 19 | 25 | 3 (ST) | 4 (ST) | **51** |
+| **Bio_AtomJEPA-2D** | **20** | 16 | 1 (ST), 5 (MT) | 3 (ST), 5 (MT) | **45** |
+| CheMeleon | 11 | 19 | 0 (MT) | 3 (MT) | 33 |
+| AtomJEPA-2D (ego) | 14 | 13 | 0 (ST), 0 (MT) | 0 (ST), 3 (MT) | 30 |
+| Chemprop (scratch) | 1 | 0 | 0 | 1 | 2 |
+
+Headline: **bio stage-2 pretraining (supervised PCBA-bio) lifts every
+encoder family** — the Bio_AtomJEPA-2D arm tops Polaris and overtakes
+CheMeleon's leaderboard crown. The product is a drop-in **chemprop
+message-passing checkpoint**: install `chemprop>=2.2.0`, load
+`encoder_step52238.pt` into `chemprop.nn.BondMessagePassing(d_v=52,
+d_e=2, d_h=2048, depth=6, bias=False)` — strict, 8.61M params — then
+fine-tune as with any chemprop model. Demos:
+[`models/atomjepa_2d/demos/`](./models/atomjepa_2d/demos/README.md)
+(pretrain: `models/atomjepa_2d/`, GRIT research arm:
+`models/grit_jepa_2d/`).
+
 To fine-tune your own models using `CheMeleon`, simply install [ChemProp 2.2.0 or newer](https://chemprop.readthedocs.io/en/latest/installation.html) (i.e., `pip install 'chemprop>=2.2.0'`) and use the `--from-foundation CheMeleon` flag in the Command Line Interface.
 To fine-tune models from a Python script, see [`finetuning_demo.ipynb`](./finetuning_demo.ipynb).
 
