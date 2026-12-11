@@ -211,22 +211,29 @@ def mvc_matrix(ds):
         means = {k: pool[k].mean() for k in pool}
         best = max(means, key=lambda k: means[k])
         stacked = np.concatenate([pool[k] for k in sorted(pool)])
-        labels = np.repeat(sorted(pool), [len(pool[k]) for k in sorted(pool)])
+        labels = np.repeat([f"{d}|{mo}" for d, mo in sorted(pool)],
+                           [len(pool[k]) for k in sorted(pool)])
         t = pairwise_tukeyhsd(stacked, labels)
         td = pd.DataFrame([[str(c) for c in r] for r in t.summary()[1:]],
                           columns=[str(c) for c in t.summary()[0]])
-        win = {best}
+        win = {f"{best[0]}|{best[1]}"}
         for _, row in td.iterrows():
             g1, g2, rej = row["group1"], row["group2"], str(row["reject"])
-            if g1 == best and rej == "False":
+            if g1 == f"{best[0]}|{best[1]}" and rej == "False":
                 win.add(g2)
-            if g2 == best and rej == "False":
+            if g2 == f"{best[0]}|{best[1]}" and rej == "False":
                 win.add(g1)
         per_disp = {}
-        for (disp, mode) in win:
-            per_disp.setdefault(disp, set()).add(mode)
+        for lab in win:
+            disp, mode = lab.rsplit("|", 1)
+            per_disp.setdefault(disp, []).append(mode)
         for disp, modes in per_disp.items():
-            key = "ST+MT" if len(modes) > 1 else next(iter(modes))
+            # one credit per row per endpoint; label = mode of that row's
+            # best arm in the winner set (ties: several rows share an
+            # endpoint -> column sums can exceed endpoint count, per W+T
+            # semantics, footnoted)
+            cand = [(means[(disp, mo)], mo) for mo in modes]
+            key = max(cand)[1]
             rows_out.setdefault(disp, {}).setdefault(key, 0)
             rows_out[disp][key] += 1
     return rows_out, n_ep
@@ -260,14 +267,13 @@ for d in DISPLAY_ORDER:
             r[s] = cnt[d][0]
     for s, cells in [("MVC Biogen", mvc_bio_cells),
                      ("MVC Expansion", mvc_exp_cells)]:
-        if d in cells:
-            r[s] = cells[d]
+        r[s] = cells.get(d, {})   # present in pool with 0 wins = covered
     rows[d] = r
 
 
 def cell_text(val):
     if isinstance(val, dict):
-        return ", ".join(f"{v} ({k})" for k, v in sorted(val.items()))
+        return ", ".join(f"{v} ({k})" for k, v in sorted(val.items())) or "0"
     return str(val)
 
 
@@ -334,10 +340,11 @@ for i, m in enumerate(order):
                 "#bbbbbb", 9
         else:
             txt = cell_text(v)
-            best = max(v.values()) if isinstance(v, dict) else v
+            best = max(v.values()) if isinstance(v, dict) and v else (
+                0 if isinstance(v, dict) else v)
             frac = best / nmax
             bg, tc = shade(frac), ("white" if frac == 1.0 else "black")
-            fs = 7.8 if isinstance(v, dict) else 9.5
+            fs = 7.0 if isinstance(v, dict) else 9.5
         ax.add_patch(plt.Rectangle((x, y - S / 2), CW - 0.05, S,
                                    facecolor=bg, edgecolor="#cccccc", lw=0.5))
         ax.text(x + (CW - 0.05) / 2, y, txt, ha="center", va="center",
@@ -357,16 +364,16 @@ ax.text(0, title_y,
         "FINAL — winner-set count per suite  —  W + T (outright best + "
         "Tukey-tied with best)", fontsize=10.5, fontweight="bold", va="center")
 ax.text(0, foot1_y,
-        "MVC cells: single-task (ST) / multi-task (MT) fitting arms per model; "
-        "per-endpoint Tukey over 25 fold R^2 with the five rows as the pool "
-        "(Monroe = TabPFN-v2 refit). Every endpoint contributes exactly one "
-        "winner-set, so MVC columns sum to their endpoint counts.",
-        fontsize=7.3, color="#555555", va="center")
+        "MVC: committed protocol — ST arms vs ST arms, MT arms vs MT arms, per "
+        "endpoint (25 fold R^2; full arm pool incl. lgbm + Monroe v3/v2).\n"
+        "Each endpoint yields one winner-set per pool (biogen 6+6, expansion "
+        "9+9 credits; ties add more); cells show the row's fitting mode.\n"
+        "Polaris/MACE: committed 18/17-model pools, seed-level Tukey HSD, "
+        "5 seeds, min-max rescaled MSE/MAE. Monroe MVC = TabPFN-v2 refit.",
+        fontsize=7.0, color="#555555", va="center")
 ax.text(0, foot2_y,
-        "Polaris/MACE: committed multi-model pools (18/17 incl. GRIT/RF/etc.), "
-        "seed-level Tukey HSD, 5 seeds, min-max rescaled MSE/MAE. Five-row "
-        "final scope (GRIT cut, Dec 10). Details: FINAL_RESULTS.md.",
-        fontsize=7.3, color="#555555", va="center")
+        "Five-row final scope (GRIT cut, Dec 10). Details: FINAL_RESULTS.md.",
+        fontsize=7.0, color="#555555", va="center")
 fig.savefig(f"{OUT}/wtl_final_table.png", dpi=200, bbox_inches="tight",
             pad_inches=0.15)
 plt.close(fig)
