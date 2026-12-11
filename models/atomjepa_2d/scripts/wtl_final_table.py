@@ -147,17 +147,46 @@ MVC_ENDPOINTS = {
 }
 
 
+def _arm_vals(ds, meth, unit):
+    """Fold-level R2 values for one arm at one endpoint. ST arms: files
+    named {unit}_r{rep}_f{fold}.csv (one endpoint per file). MT/family
+    arms (e.g. chemeleon 'metabolism'): files {fam}_r*_f*.csv carry an
+    `endpoint` COLUMN -> subset rows per unit (committed protocol)."""
+    vals = []
+    for f in sorted(glob.glob(f"{STUDY}/predictions/{ds}/{meth}/*.csv")):
+        name = os.path.basename(f)
+        if name.startswith(unit + "_r"):
+            v = fold_r2(f)
+            if not np.isnan(v):
+                vals.append(v)
+            continue
+        if name.split("_r")[0] == unit:
+            continue
+        try:
+            df = pd.read_csv(f)
+        except Exception:
+            continue
+        if "endpoint" not in df.columns:
+            continue
+        sub = df[df.endpoint == unit]
+        if len(sub) < 5:
+            continue
+        sub = sub.dropna(subset=["y_true", "y_pred"])
+        if sub.y_true.nunique() < 2:
+            continue
+        y, yp = sub.y_true.values, sub.y_pred.values
+        ss = 1 - ((y - yp) ** 2).sum() / ((y - y.mean()) ** 2).sum()
+        if np.isfinite(ss):
+            vals.append(ss)
+    return vals
+
+
 def mvc_matrix(ds):
     data = {}
     for unit in MVC_ENDPOINTS[ds]:
         arms = {}
         for disp, meth in MVC_ARMS.items():
-            vals = []
-            for f in sorted(glob.glob(
-                    f"{STUDY}/predictions/{ds}/{meth}/{unit}_r*_f*.csv")):
-                v = fold_r2(f)
-                if not np.isnan(v):
-                    vals.append(v)
+            vals = _arm_vals(ds, meth, unit)
             if len(vals) == 25:
                 arms[disp] = np.array(vals)
         if len(arms) >= 3:
