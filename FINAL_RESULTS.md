@@ -15,11 +15,17 @@ for every scored row).
 
 | Rank | Model | Polaris (of 28) | MACE (of 30) | MVC Biogen (of 6) | MVC Expansion (of 9) | **Total** |
 |---|---|---|---|---|---|---|
-| 1 | **Monroe + TabPFN 3** (v2) | 19 | 25 | 3 (ST) | 4 (ST) | **51** |
-| 2 | **Bio_AtomJEPA-2D** | 20 | 16 | 1 (ST), 5 (MT) | 3 (ST), 5 (MT) | **45** |
-| 3 | CheMeleon | 11 | 19 | 0 (MT) | 3 (MT) | 33 |
-| 4 | AtomJEPA-2D (ego) | 14 | 13 | 0 (ST), 0 (MT) | 0 (ST), 3 (MT) | 30 |
-| 5 | Chemprop (scratch) | 1 | 0 | 0, 0 | 0, 1 | 2 |
+| 1 | **Monroe + TabPFN 3** (v2) | 19 | 25 | 5 (ST) | 6 (ST) | **55** |
+| 2 | **Bio_AtomJEPA-2D** | 20 | 16 | 1 (ST), 2 (MT) | 3 (ST), 4 (MT) | **46** |
+| 3 | CheMeleon | 11 | 19 | 0 | 4 (MT) | 34 |
+| 4 | AtomJEPA-2D | 14 | 13 | 0 | 1 (ST), 3 (MT) | 31 |
+| 5 | Chemprop (scratch) | 1 | 0 | 0 | 1 (ST), 1 (MT) | 3 |
+
+MVC protocol note: the committed studies score per fitting mode — **ST arms
+compete in one pool per endpoint, MT arms in the other** (full pool: all
+five rows + LightGBM + Monroe v3/v2). Each endpoint therefore yields one
+winner-set per pool (biogen 6+6, expansion 9+9 credits; ties add more),
+and each cell shows that row's mode.
 
 Read: Monroe+TabPFN 3 leads overall — strongest MVC panel (best
 single-task ADME fits), 25/30 MACE, frozen-embedding route with zero

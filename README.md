@@ -17,11 +17,11 @@ citations: **[FINAL_RESULTS.md](./FINAL_RESULTS.md)**.
 
 | Model | Polaris | MACE | MVC Bio | MVC Exp | Total |
 |---|---|---|---|---|---|
-| Monroe + TabPFN 3 | 19 | 25 | 3 (ST) | 4 (ST) | **51** |
-| **Bio_AtomJEPA-2D** | **20** | 16 | 1 (ST), 5 (MT) | 3 (ST), 5 (MT) | **45** |
-| CheMeleon | 11 | 19 | 0 (MT) | 3 (MT) | 33 |
-| AtomJEPA-2D (ego) | 14 | 13 | 0 (ST), 0 (MT) | 0 (ST), 3 (MT) | 30 |
-| Chemprop (scratch) | 1 | 0 | 0 | 1 | 2 |
+| Monroe + TabPFN 3 | 19 | 25 | 5 (ST) | 6 (ST) | **55** |
+| **Bio_AtomJEPA-2D** | **20** | 16 | 1 (ST), 2 (MT) | 3 (ST), 4 (MT) | **46** |
+| CheMeleon | 11 | 19 | 0 | 4 (MT) | 34 |
+| AtomJEPA-2D | 14 | 13 | 0 | 1 (ST), 3 (MT) | 31 |
+| Chemprop (scratch) | 1 | 0 | 0 | 1 (ST), 1 (MT) | 3 |
 
 Headline: **bio stage-2 pretraining (supervised PCBA-bio) lifts every
 encoder family** — the Bio_AtomJEPA-2D arm tops Polaris and overtakes
