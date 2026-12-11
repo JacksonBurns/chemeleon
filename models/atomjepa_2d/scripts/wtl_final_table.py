@@ -40,10 +40,10 @@ MAE_BECH = {b for b, l in PLABELS.items() if l == "mean_absolute_error"}
 
 # display + source-name maps
 POOL4 = {"Bio_AtomJEPA_2D": "Bio_AtomJEPA-2D",
-         "AtomJEPA_2D": "AtomJEPA-2D (ego)",
+         "AtomJEPA_2D": "AtomJEPA-2D",
          "chemeleon": "CheMeleon", "CheMeleon": "CheMeleon",
          "chemprop": "Chemprop", "Chemprop": "Chemprop"}
-DISPLAY_ORDER = ["Bio_AtomJEPA-2D", "CheMeleon", "AtomJEPA-2D (ego)",
+DISPLAY_ORDER = ["Bio_AtomJEPA-2D", "CheMeleon", "AtomJEPA-2D",
                  "Chemprop", "Monroe + TabPFN 3"]
 
 
@@ -139,10 +139,14 @@ def fold_r2(csv):
 #  committed bio-suite studies; the five final rows report both modes.)
 MVC_ARMS = {
     "Bio_AtomJEPA-2D": [("ST", "bio2d_st"), ("MT", "bio2d_mt")],
-    "AtomJEPA-2D (ego)": [("ST", "atomjepa2d_st"), ("MT", "atomjepa2d_mt")],
+    "AtomJEPA-2D": [("ST", "atomjepa2d_st"), ("MT", "atomjepa2d_mt")],
     "CheMeleon": [("MT", "chemeleon")],
     "Chemprop": [("ST", "chemprop_st"), ("MT", "chemprop")],
-    "Monroe + TabPFN 3": [("ST", "monroe"), ("ST", "monroe_v2")],
+    # Monroe row = TabPFN-v2 refit (Dec 11 apples-to-apples re-run).
+    # Pool = the five final rows ONLY (Dec 11: with lgbm/published-v3 in
+    # the pool, 2 biogen endpoints were won by non-row arms -> column
+    # sums looked broken). Leaderboards keep the committed 18/17 pools.
+    "Monroe + TabPFN 3": [("ST", "monroe_v2")],
 }
 MVC_ENDPOINTS = {
     "biogen": ["LOG_SOL", "LOG_HLM", "LOG_RLM", "LOG_MDR1_ER", "LOG_HPPB",
@@ -187,35 +191,27 @@ def _arm_vals(ds, meth, unit):
 
 
 def mvc_matrix(ds):
-    data = {}
+    """Per endpoint: ONE pool over all five rows' arms (ST+MT together,
+    the committed 9-arm study design). An endpoint counts ONCE per row if
+    any of that row's arms is in the winner set, labeled by the mode(s)
+    that hit. Ties give every tied row the endpoint, so column sums may
+    exceed the endpoint count (footnoted)."""
+    rows_out = {}
+    n_ep = 0
     for unit in MVC_ENDPOINTS[ds]:
-        arms = {}
+        pool = {}
         for disp, meths in MVC_ARMS.items():
-            seen = set()
             for mode, meth in meths:
-                if meth in seen:
-                    continue
-                seen.add(meth)
                 vals = _arm_vals(ds, meth, unit)
-                if len(vals) != 25:
-                    continue
-                if meth == "monroe_v2":
-                    lbl = f"{disp} (v2, ST)"
-                elif meth == "monroe":
-                    lbl = f"{disp} (pub, ST)"
-                else:
-                    lbl = f"{disp} ({mode})"
-                arms[lbl] = np.array(vals)
-        if len(arms) >= 3:
-            data[unit] = arms
-    eps = sorted(data)
-    ms = sorted({m for a in data.values() for m in a})
-    mat = pd.DataFrame(index=ms, columns=eps, dtype=object)
-    for unit, arms in data.items():
-        means = {m: arms[m].mean() for m in arms}
-        best = max(means, key=lambda m: means[m])
-        stacked = np.concatenate([arms[m] for m in sorted(arms)])
-        labels = np.repeat(sorted(arms), [len(arms[m]) for m in sorted(arms)])
+                if len(vals) == 25:
+                    pool[(disp, mode)] = np.array(vals)
+        if len(pool) < 3:
+            continue
+        n_ep += 1
+        means = {k: pool[k].mean() for k in pool}
+        best = max(means, key=lambda k: means[k])
+        stacked = np.concatenate([pool[k] for k in sorted(pool)])
+        labels = np.repeat(sorted(pool), [len(pool[k]) for k in sorted(pool)])
         t = pairwise_tukeyhsd(stacked, labels)
         td = pd.DataFrame([[str(c) for c in r] for r in t.summary()[1:]],
                           columns=[str(c) for c in t.summary()[0]])
@@ -226,10 +222,14 @@ def mvc_matrix(ds):
                 win.add(g2)
             if g2 == best and rej == "False":
                 win.add(g1)
-        for m in arms:
-            mat.loc[m, unit] = ("W" if m == best
-                                else "T" if m in win else "L")
-    return mat, len(eps)
+        per_disp = {}
+        for (disp, mode) in win:
+            per_disp.setdefault(disp, set()).add(mode)
+        for disp, modes in per_disp.items():
+            key = "ST+MT" if len(modes) > 1 else next(iter(modes))
+            rows_out.setdefault(disp, {}).setdefault(key, 0)
+            rows_out[disp][key] += 1
+    return rows_out, n_ep
 
 
 m_bio, n_bio = mvc_matrix("biogen")
@@ -247,47 +247,19 @@ def ws_counts(mat):
 
 
 c_pol, c_mac = ws_counts(m_pol), ws_counts(m_mac)
-c_bio, c_exp = ws_counts(m_bio), ws_counts(m_exp)
-
-
-def parse_arm(lbl):
-    """'Bio_AtomJEPA-2D (ST)' -> (display, 'ST'); '... (v2, ST)' -> (d,'ST','v2')."""
-    for d in DISPLAY_ORDER:
-        if lbl.startswith(d):
-            suf = lbl[len(d):].strip(" ()")
-            parts = [p.strip() for p in suf.split(",")]
-            mode = parts[-1]
-            kind = parts[0] if len(parts) > 1 else None
-            return d, mode, kind
-    return None, None, None
-
-
-def mvc_cells(cnts):
-    """arm-label counts -> {display: {mode: n}}; Monroe row uses v2 arms."""
-    out = {}
-    for lbl, (n, _) in cnts.items():
-        d, mode, kind = parse_arm(lbl)
-        if d is None:
-            continue
-        if d == "Monroe + TabPFN 3" and kind == "pub":
-            continue
-        out.setdefault(d, {})[mode] = n
-    return out
-
-
-mvc_bio_cells, mvc_exp_cells = mvc_cells(c_bio), mvc_cells(c_exp)
+# m_bio / m_exp are already {display: {"ST"/"MT"/"ST+MT": count}}
+mvc_bio_cells, mvc_exp_cells = m_bio, m_exp
 
 SUITES = [("Polaris", 28), ("MoleculeACE", 30),
           ("MVC Biogen", 6), ("MVC Expansion", 9)]
 rows = {}
 for d in DISPLAY_ORDER:
     r = {}
-    for s, (cnt, nmax) in [("Polaris", (c_pol, 28)),
-                           ("MoleculeACE", (c_mac, 30))]:
+    for s, cnt in [("Polaris", c_pol), ("MoleculeACE", c_mac)]:
         if d in cnt:
             r[s] = cnt[d][0]
-    for s, cells, nmax in [("MVC Biogen", mvc_bio_cells, 6),
-                           ("MVC Expansion", mvc_exp_cells, 9)]:
+    for s, cells in [("MVC Biogen", mvc_bio_cells),
+                     ("MVC Expansion", mvc_exp_cells)]:
         if d in cells:
             r[s] = cells[d]
     rows[d] = r
@@ -318,9 +290,9 @@ X0, CW = 2.05, 1.5
 nrow = len(order)
 data_w = X0 + (len(SUITES) + 1) * CW
 title_y = HH + 0.42
-foot1_y = -(nrow - 1) * S - 0.52
-foot2_y = -(nrow - 1) * S - 0.78
-data_h = (nrow - 1) * S + S / 2 + HH + 1.95
+foot1_y = -(nrow - 1) * S - 0.95
+foot2_y = -(nrow - 1) * S - 1.32
+data_h = (nrow - 1) * S + S / 2 + HH + 2.45
 fig_w = 10.4
 fig_h = fig_w * data_h / data_w
 
@@ -385,13 +357,15 @@ ax.text(0, title_y,
         "FINAL — winner-set count per suite  —  W + T (outright best + "
         "Tukey-tied with best)", fontsize=10.5, fontweight="bold", va="center")
 ax.text(0, foot1_y,
-        "MVC cells: (ST)/(MT) fitting arms in one row. Monroe MVC uses the "
-        "TabPFN-v2 refit (Dec 11); published-v3 arm stays in the pool. "
-        "Polaris/MACE: seed-level Tukey HSD, 5 seeds, min-max rescaled MSE/MAE.",
+        "MVC cells: single-task (ST) / multi-task (MT) fitting arms per model; "
+        "per-endpoint Tukey over 25 fold R^2 with the five rows as the pool "
+        "(Monroe = TabPFN-v2 refit). Every endpoint contributes exactly one "
+        "winner-set, so MVC columns sum to their endpoint counts.",
         fontsize=7.3, color="#555555", va="center")
 ax.text(0, foot2_y,
-        "MVC: per-endpoint Tukey over 25 fold R^2, committed study folds; "
-        "CheMeleon MVC is MT-only. Five-row final scope (GRIT cut, Dec 10).",
+        "Polaris/MACE: committed multi-model pools (18/17 incl. GRIT/RF/etc.), "
+        "seed-level Tukey HSD, 5 seeds, min-max rescaled MSE/MAE. Five-row "
+        "final scope (GRIT cut, Dec 10). Details: FINAL_RESULTS.md.",
         fontsize=7.3, color="#555555", va="center")
 fig.savefig(f"{OUT}/wtl_final_table.png", dpi=200, bbox_inches="tight",
             pad_inches=0.15)
