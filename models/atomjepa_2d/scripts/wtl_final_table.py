@@ -3,7 +3,7 @@
 """FINAL campaign table — five rows, all four suites, one consistent
 protocol. No GRIT (cut 2026-12-10, Jackson):
 
-  Bio_AtomJEPA-2D   AtomJEPA-2D (ego)   CheMeleon   Chemprop   Monroe + TabPFN 3 (v2)
+  Bio_AtomJEPA-2D   AtomJEPA-2D   CheMeleon   Chemprop   Monroe + TabPFN 2.0
 
 Suites:
   Polaris-28 / MoleculeACE-30 : committed pool source_data (4 models) +
@@ -44,7 +44,7 @@ POOL4 = {"Bio_AtomJEPA_2D": "Bio_AtomJEPA-2D",
          "chemeleon": "CheMeleon", "CheMeleon": "CheMeleon",
          "chemprop": "Chemprop", "Chemprop": "Chemprop"}
 DISPLAY_ORDER = ["Bio_AtomJEPA-2D", "CheMeleon", "AtomJEPA-2D",
-                 "Chemprop", "Monroe + TabPFN 3"]
+                 "Chemprop", "Monroe + TabPFN 2.0"]
 
 
 def wtl_from_tukey(df, val_col, higher_better, mcol="model", bcol="benchmark"):
@@ -89,7 +89,7 @@ def _v2_rows(setname):
                 if lab is None or lab not in mets:
                     continue
                 v = mets[lab]
-            rows.append({"model": "Monroe + TabPFN 3", "benchmark": b,
+            rows.append({"model": "Monroe + TabPFN 2.0", "benchmark": b,
                          "seed": int(seed), "score": float(v)})
     return pd.DataFrame(rows)
 
@@ -146,7 +146,7 @@ MVC_ARMS = {
     # Pool = the five final rows ONLY (Dec 11: with lgbm/published-v3 in
     # the pool, 2 biogen endpoints were won by non-row arms -> column
     # sums looked broken). Leaderboards keep the committed 18/17 pools.
-    "Monroe + TabPFN 3": [("ST", "monroe_v2")],
+    "Monroe + TabPFN 2.0": [("ST", "monroe_v2")],
 }
 MVC_ENDPOINTS = {
     "biogen": ["LOG_SOL", "LOG_HLM", "LOG_RLM", "LOG_MDR1_ER", "LOG_HPPB",
@@ -273,7 +273,9 @@ for d in DISPLAY_ORDER:
 
 def cell_text(val):
     if isinstance(val, dict):
-        return ", ".join(f"{v} ({k})" for k, v in sorted(val.items())) or "0"
+        order = {"ST": 0, "MT": 1}
+        return ", ".join(f"{v} ({k})" for k, v in
+                         sorted(val.items(), key=lambda kv: order[kv[0]])) or "0"
     return str(val)
 
 
@@ -365,11 +367,12 @@ ax.text(0, title_y,
         "Tukey-tied with best)", fontsize=10.5, fontweight="bold", va="center")
 ax.text(0, foot1_y,
         "MVC: committed protocol — ST arms vs ST arms, MT arms vs MT arms, per "
-        "endpoint (25 fold R^2; full arm pool incl. lgbm + Monroe v3/v2).\n"
+        "endpoint (25 fold R^2; pool = the five rows' arms).\n"
         "Each endpoint yields one winner-set per pool (biogen 6+6, expansion "
         "9+9 credits; ties add more); cells show the row's fitting mode.\n"
         "Polaris/MACE: committed 18/17-model pools, seed-level Tukey HSD, "
-        "5 seeds, min-max rescaled MSE/MAE. Monroe MVC = TabPFN-v2 refit.",
+        "5 seeds, min-max rescaled MSE/MAE. Monroe = frozen embeddings + "
+        "TabPFN 2.0 (v2 refit, Dec 11).",
         fontsize=7.0, color="#555555", va="center")
 ax.text(0, foot2_y,
         "Five-row final scope (GRIT cut, Dec 10). Details: FINAL_RESULTS.md.",

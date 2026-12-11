@@ -1,5 +1,5 @@
 {
- "Monroe + TabPFN 3": {
+ "Monroe + TabPFN 2.0": {
   "cells": {
    "Polaris": "19",
    "MoleculeACE": "25",
@@ -12,8 +12,8 @@
   "cells": {
    "Polaris": "20",
    "MoleculeACE": "16",
-   "MVC Biogen": "2 (MT), 1 (ST)",
-   "MVC Expansion": "4 (MT), 3 (ST)"
+   "MVC Biogen": "1 (ST), 2 (MT)",
+   "MVC Expansion": "3 (ST), 4 (MT)"
   },
   "total": 46
  },
@@ -31,7 +31,7 @@
    "Polaris": "14",
    "MoleculeACE": "13",
    "MVC Biogen": "0",
-   "MVC Expansion": "3 (MT), 1 (ST)"
+   "MVC Expansion": "1 (ST), 3 (MT)"
   },
   "total": 31
  },
@@ -40,7 +40,7 @@
    "Polaris": "1",
    "MoleculeACE": "0",
    "MVC Biogen": "0",
-   "MVC Expansion": "1 (MT), 1 (ST)"
+   "MVC Expansion": "1 (ST), 1 (MT)"
   },
   "total": 3
  }

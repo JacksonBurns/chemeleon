@@ -15,7 +15,7 @@ for every scored row).
 
 | Rank | Model | Polaris (of 28) | MACE (of 30) | MVC Biogen (of 6) | MVC Expansion (of 9) | **Total** |
 |---|---|---|---|---|---|---|
-| 1 | **Monroe + TabPFN 3** (v2) | 19 | 25 | 5 (ST) | 6 (ST) | **55** |
+| 1 | **Monroe + TabPFN 2.0** | 19 | 25 | 5 (ST) | 6 (ST) | **55** |
 | 2 | **Bio_AtomJEPA-2D** | 20 | 16 | 1 (ST), 2 (MT) | 3 (ST), 4 (MT) | **46** |
 | 3 | CheMeleon | 11 | 19 | 0 | 4 (MT) | 34 |
 | 4 | AtomJEPA-2D | 14 | 13 | 0 | 1 (ST), 3 (MT) | 31 |
@@ -27,7 +27,7 @@ five rows + LightGBM + Monroe v3/v2). Each endpoint therefore yields one
 winner-set per pool (biogen 6+6, expansion 9+9 credits; ties add more),
 and each cell shows that row's mode.
 
-Read: Monroe+TabPFN 3 leads overall — strongest MVC panel (best
+Read: Monroe+TabPFN 2.0 leads overall — strongest MVC panel (best
 single-task ADME fits), 25/30 MACE, frozen-embedding route with zero
 per-benchmark encoder training. **Bio_AtomJEPA-2D is the best fine-tuned
 model and #1 on Polaris-28 (20/28)**; bio stage-2 (supervised pretraining
