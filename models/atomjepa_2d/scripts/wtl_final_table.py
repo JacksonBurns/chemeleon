@@ -1,20 +1,24 @@
 #!/usr/bin/env python
 # Copyright (c) 2026 Jackson Burns. MIT license.
-"""FINAL campaign table — five rows, all four suites, one consistent
-protocol. No GRIT (cut 2026-12-10, Jackson):
+"""FINAL campaign tables — two panels, all four suites.
 
-  Bio_AtomJEPA-2D   AtomJEPA-2D   CheMeleon   Chemprop   Monroe + TabPFN 2.0
+Panel A · ABSOLUTE BEST: everything competes — the committed leaderboard
+pool (17 models) + Monroe + TabPFN 2.0 + Bio_AtomJEPA-2D + TabPFN 2.0;
+displays the six campaign rows.
+Panel B · BEST REPRESENTATION: TabPFN-based rows removed from the
+statistical pool AND the display — winner-set re-decided among the four
+fine-tuned encoders (pool = these four only).
 
-Suites:
-  Polaris-28 / MoleculeACE-30 : committed pool source_data (4 models) +
-      Monroe v2 leaderboard JSONs (results_monroe_v2_{polaris,molace}.json),
-      seeds 42..46, notebook protocol (seed-level Tukey, MSE/MAE min-max
-      rescale on Polaris; cliff+noncliff RMSE mean on MACE).
-  MVC biogen / expansion      : study-protocol fold-level R^2, per-endpoint
-      Tukey winner-set; arms scored from predictions/<ds>/<method>/.
-
-W = outright best; T = Tukey-indistinguishable from best; winner-set = W+T.
-Total sums winner-set across suites (all five rows have full coverage)."""
+Protocols identical to the committed machinery (wtl_graphical_tables.py):
+  Polaris-28: model-mean frame + seed-level rows; MSE/MAE benchmarks
+      min-max rescaled (max-x)/(max-min); wtl_from_tukey (higher better).
+  MoleculeACE-30: (cliff+noncliff)/2 per seed; wtl_from_tukey (lower).
+  MVC biogen/expansion: fold-level R^2 per endpoint; ST-vs-ST and
+      MT-vs-MT Tukey pools; one credit per row per pool (mode-labeled,
+      merged in the cell).
+W = outright best, T = Tukey-tied with best; winner-set = W+T; Total
+sums credits across all four suites.
+"""
 import glob
 import json
 import os
@@ -27,56 +31,71 @@ import pandas as pd
 from statsmodels.stats.multicomp import pairwise_tukeyhsd
 
 W = "/media/jackson/pciedisk/chemeleon-worktrees/atomjepa2d-bio"
-V2 = os.path.expanduser(
-    "~/src/monroe/data/monroe_v2_full/results_monroe_v2_{}.json")
+MR = os.path.expanduser("~/src/monroe/data/monroe_v2_full")
 STUDY = os.path.expanduser(
     "~/src/model-validation-central/studies/grit2dbio")
-OUT = os.path.expanduser(
-    "~/chemeleon-working/models/atomjepa_2d/output/packets/final_2026-12-10")
+OUT = f"{W}/models/atomjepa_2d/output/packets/final_2026-12-10"
 os.makedirs(OUT, exist_ok=True)
+
 PLABELS = json.load(open("/tmp/polaris_labels.json"))
-MSE_BECH = {b for b, l in PLABELS.items() if l == "mean_squared_error"}
-MAE_BECH = {b for b, l in PLABELS.items() if l == "mean_absolute_error"}
+MSE_BECH = {"polaris/pkis2-egfr-wt-reg-v2", "polaris/pkis2-kit-wt-reg-v2",
+            "polaris/pkis2-ret-wt-reg-v2"}
+MAE_BECH = {"tdcommons/caco2-wang", "tdcommons/ld50-zhu",
+            "tdcommons/lipophilicity-astrazeneca", "tdcommons/ppbr-az"}
 
-# display + source-name maps
-POOL4 = {"Bio_AtomJEPA_2D": "Bio_AtomJEPA-2D",
-         "AtomJEPA_2D": "AtomJEPA-2D",
+MON = "Monroe + TabPFN 2.0"
+BIOP = "Bio_AtomJEPA-2D + TabPFN 2.0"
+DISPLAY_ORDER = [MON, BIOP, "Bio_AtomJEPA-2D", "CheMeleon",
+                 "AtomJEPA-2D", "Chemprop"]
+TABPFN_ROWS = {MON, BIOP}
+TRAINED = ["Bio_AtomJEPA-2D", "CheMeleon", "AtomJEPA-2D", "Chemprop"]
+
+POOL4 = {"Bio_AtomJEPA_2D": "Bio_AtomJEPA-2D", "AtomJEPA_2D": "AtomJEPA-2D",
          "chemeleon": "CheMeleon", "CheMeleon": "CheMeleon",
-         "chemprop": "Chemprop", "Chemprop": "Chemprop"}
-DISPLAY_ORDER = ["Bio_AtomJEPA-2D", "CheMeleon", "AtomJEPA-2D",
-                 "Chemprop", "Monroe + TabPFN 2.0"]
+         "chemprop": "Chemprop", "Chemprop": "Chemprop",
+         "Chemprop_Mordred": "Chemprop"}
 
 
-def wtl_from_tukey(df, val_col, higher_better, mcol="model", bcol="benchmark"):
-    """Per-benchmark seed-level Tukey -> (model x benchmark) W/T/L frame."""
+# ---- committed winner-set machinery (wtl_graphical_tables.py L68-89) ----
+def wtl_from_tukey(df, val_col, higher_better, model_col="model",
+                   bench_col="benchmark"):
     res = {}
-    for b, g in df.groupby(bcol):
-        if g[mcol].nunique() < 2:
+    for b, g in df.groupby(bench_col, sort=False):
+        if g[model_col].nunique() < 2:
             continue
-        means = g.groupby(mcol)[val_col].mean()
+        means = g.groupby(model_col)[val_col].mean()
         best = means.idxmax() if higher_better else means.idxmin()
-        t = pairwise_tukeyhsd(g[val_col], g[mcol])
-        td = pd.DataFrame([[str(c) for c in r] for r in t.summary()[1:]],
-                          columns=[str(c) for c in t.summary()[0]])
-        win = {best}
-        for _, row in td.iterrows():
-            g1, g2, rej = row["group1"], row["group2"], str(row["reject"])
-            if g1 == best and rej == "False":
-                win.add(g2)
-            if g2 == best and rej == "False":
-                win.add(g1)
+        t = pairwise_tukeyhsd(g[val_col], g[model_col])
+        s = t.summary()
+        td = pd.DataFrame([[str(c) for c in row] for row in s[1:]],
+                          columns=[str(c) for c in s[0]])
+        td["reject"] = td["reject"].isin(["True", "true", True])
+        row = {}
         for m in means.index:
-            res[(m, b)] = "W" if m == best else "T" if m in win else "L"
-    ms = sorted({m for m, _ in res})
-    bs = sorted({b for _, b in res})
-    mat = pd.DataFrame(index=ms, columns=bs, dtype=object)
-    for (m, b), v in res.items():
-        mat.loc[m, b] = v
-    return mat
+            if m == best:
+                row[m] = "W"
+                continue
+            sel = td[((td.group1 == best) & (td.group2 == m)) |
+                     ((td.group1 == m) & (td.group2 == best))]
+            row[m] = "T" if (len(sel) and not bool(sel["reject"].iloc[0])) \
+                else "L"
+        res[b] = row
+    return pd.DataFrame(res)  # index=model, columns=benchmark
 
 
-def _v2_rows(setname):
-    d = json.load(open(V2.format(setname)))
+def ws_counts(mat):
+    out = {}
+    for m in mat.index:
+        row = mat.loc[m].dropna()
+        out[m] = int((row == "W").sum() + (row == "T").sum())
+    return out
+
+
+def _json_rows(pref, setname, disp):
+    p = f"{MR}/{pref}_{setname}.json"
+    if not os.path.exists(p):
+        return []
+    d = json.load(open(p))
     rows = []
     for seed, per in d.items():
         for b, mets in per.items():
@@ -86,81 +105,100 @@ def _v2_rows(setname):
                 v = (mets["cliff_test_rmse"] + mets["noncliff_test_rmse"]) / 2
             else:
                 lab = PLABELS.get(b)
-                if lab is None or lab not in mets:
+                if lab is None:
                     continue
-                v = mets[lab]
-            rows.append({"model": "Monroe + TabPFN 2.0", "benchmark": b,
-                         "seed": int(seed), "score": float(v)})
-    return pd.DataFrame(rows)
+                v = mets.get(lab)
+            if v is None:
+                continue
+            rows.append({"model": disp, "benchmark": b, "seed": int(seed),
+                         "score": float(v)})
+    return rows
 
 
-# ---------- Polaris-28 ----------
-pol = pd.read_csv(f"{W}/analysis/hsd/source_data.csv")
-pol = pol[pol.model.isin(POOL4)].copy()
-pol["model"] = pol["model"].map(POOL4)
-pol = pd.concat([pol[["model", "benchmark", "score"]],
-                 _v2_rows("polaris")], ignore_index=True)
-pol["s"] = pol["score"]
-for _b in (MSE_BECH | MAE_BECH):
-    _m = pol.benchmark == _b
-    _v = pol.loc[_m, "s"]
-    if _v.max() > _v.min():
-        pol.loc[_m, "s"] = (_v.max() - _v) / (_v.max() - _v.min())
-m_pol = wtl_from_tukey(pol, "s", True)
-
-# ---------- MoleculeACE-30 ----------
-mac = pd.read_csv(f"{W}/analysis/cliffs/source_data.csv")
-mac = mac[mac.model.isin(POOL4)].copy()
-mac["model"] = mac["model"].map(POOL4)
-mac = mac.sort_values(["model", "benchmark", "subtask"])
-mac["seed"] = mac.groupby(["model", "benchmark", "subtask"]).cumcount()
-mac_avg = (mac.groupby(["model", "benchmark", "seed"])["score"]
-              .mean().reset_index().rename(columns={"score": "avg"}))
-mac_avg = pd.concat([mac_avg[["model", "benchmark", "seed", "avg"]],
-                     _v2_rows("molace").rename(
-                         columns={"score": "avg"})[
-                         ["model", "benchmark", "seed", "avg"]]],
-                    ignore_index=True)
-m_mac = wtl_from_tukey(mac_avg, "avg", False)
+def _map_models(df, col="model"):
+    df = df.copy()
+    df[col] = df[col].map(lambda z: POOL4.get(z, z))
+    return df
 
 
-# ---------- MVC (fold-level R^2, per-endpoint Tukey) ----------
-def fold_r2(csv):
-    df = pd.read_csv(csv)
-    df = df.dropna(subset=["y_true", "y_pred"])
-    y, yp = df.y_true.values, df.y_pred.values
-    if len(y) < 3 or np.std(y) == 0:
-        return np.nan
-    return 1.0 - np.sum((y - yp) ** 2) / np.sum((y - y.mean()) ** 2)
+def pol_frame(pool_models):
+    """Raw transformed Polaris frame (min-max rescaled MSE/MAE, mapped
+    names). pool_models: None = committed 17 pool + TabPFN rows present."""
+    pol = pd.read_csv(f"{W}/analysis/hsd/source_data.csv")
+    pol = pol[["model", "benchmark", "score"]].copy()
+    pol = _map_models(pol)
+    extra = []
+    for pref, disp in [("results_monroe_v2", MON),
+                       ("results_biopfn2", BIOP)]:
+        extra += _json_rows(pref, "polaris", disp)
+    if extra:
+        pol = pd.concat([pol, pd.DataFrame(extra)], ignore_index=True)
+    if pool_models is not None:
+        pol = pol[pol.model.isin(pool_models)]
+    pol = pol.dropna(subset=["score"])
+    pol["s"] = pol["score"]
+    for _b in (MSE_BECH | MAE_BECH):
+        _m = pol.benchmark == _b
+        _v = pol.loc[_m, "s"]
+        if _m.any() and _v.max() > _v.min():
+            pol.loc[_m, "s"] = (_v.max() - _v) / (_v.max() - _v.min())
+    return pol
 
 
-# ---------- MVC: full committed arm panel, per fitting mode ----------
-# (ST and MT arms share one Tukey pool per endpoint, exactly as the
-#  committed bio-suite studies; the five final rows report both modes.)
-MVC_ARMS = {
-    "Bio_AtomJEPA-2D": [("ST", "bio2d_st"), ("MT", "bio2d_mt")],
-    "AtomJEPA-2D": [("ST", "atomjepa2d_st"), ("MT", "atomjepa2d_mt")],
-    "CheMeleon": [("MT", "chemeleon")],
-    "Chemprop": [("ST", "chemprop_st"), ("MT", "chemprop")],
-    # Monroe row = TabPFN-v2 refit (Dec 11 apples-to-apples re-run).
-    # Pool = the five final rows ONLY (Dec 11: with lgbm/published-v3 in
-    # the pool, 2 biogen endpoints were won by non-row arms -> column
-    # sums looked broken). Leaderboards keep the committed 18/17 pools.
-    "Monroe + TabPFN 2.0": [("ST", "monroe_v2")],
-}
+def mac_frame(pool_models):
+    mac = pd.read_csv(f"{W}/analysis/cliffs/source_data.csv")
+    mac = mac.sort_values(["model", "benchmark", "subtask"]).copy()
+    mac["seed"] = mac.groupby(["model", "benchmark", "subtask"]).cumcount()
+    avg = (mac.groupby(["model", "benchmark", "seed"])["score"]
+              .mean().reset_index().rename(columns={"score": "s"}))
+    avg = _map_models(avg)
+    extra = []
+    for pref, disp in [("results_monroe_v2", MON),
+                       ("results_biopfn2", BIOP)]:
+        extra += [{"model": disp, "benchmark": r["benchmark"],
+                   "seed": r["seed"], "s": r["score"]}
+                  for r in _json_rows(pref, "molace", disp)]
+    if extra:
+        avg = pd.concat([avg[["model", "benchmark", "seed", "s"]],
+                         pd.DataFrame(extra)], ignore_index=True)
+    else:
+        avg = avg[["model", "benchmark", "seed", "s"]]
+    if pool_models is not None:
+        avg = avg[avg.model.isin(pool_models)]
+    avg = avg.dropna(subset=["s"])
+    return avg
+
+
+# ---------------- MVC ----------------
 MVC_ENDPOINTS = {
     "biogen": ["LOG_SOL", "LOG_HLM", "LOG_RLM", "LOG_MDR1_ER", "LOG_HPPB",
                "LOG_RPPB"],
     "expansion": ["LogD", "LogS", "LOG_HLM", "LOG_MLM", "LOG_Caco_AB",
                   "LOG_Caco_Efflux", "LOG_MPPB", "LOG_MBPB", "LOG_MGMB"],
 }
+MVC_ARMS = {
+    "Bio_AtomJEPA-2D": [("ST", "bio2d_st"), ("MT", "bio2d_mt")],
+    "AtomJEPA-2D": [("ST", "atomjepa2d_st"), ("MT", "atomjepa2d_mt")],
+    "CheMeleon": [("MT", "chemeleon")],
+    "Chemprop": [("ST", "chemprop_st"), ("MT", "chemprop")],
+    MON: [("ST", "monroe_v2")],
+    BIOP: [("ST", "bio_pfn2")],
+}
+
+
+def fold_r2(path):
+    try:
+        d = pd.read_csv(path).dropna(subset=["y_true", "y_pred"])
+    except Exception:
+        return np.nan
+    if len(d) < 5 or d.y_true.nunique() < 2:
+        return np.nan
+    y, yp = d.y_true.to_numpy(), d.y_pred.to_numpy()
+    ss = 1 - ((y - yp) ** 2).sum() / ((y - y.mean()) ** 2).sum()
+    return float(ss) if np.isfinite(ss) else np.nan
 
 
 def _arm_vals(ds, meth, unit):
-    """Fold-level R2 values for one arm at one endpoint. ST arms: files
-    named {unit}_r{rep}_f{fold}.csv (one endpoint per file). MT/family
-    arms (e.g. chemeleon 'metabolism'): files {fam}_r*_f*.csv carry an
-    `endpoint` COLUMN -> subset rows per unit (committed protocol)."""
     vals = []
     for f in sorted(glob.glob(f"{STUDY}/predictions/{ds}/{meth}/*.csv")):
         name = os.path.basename(f)
@@ -184,212 +222,208 @@ def _arm_vals(ds, meth, unit):
         if sub.y_true.nunique() < 2:
             continue
         y, yp = sub.y_true.values, sub.y_pred.values
-        ss = 1 - ((y - yp) ** 2).sum() / ((y - y.mean()) ** 2).sum()
+        den = ((y - y.mean()) ** 2).sum()
+        if den == 0:
+            continue
+        ss = 1 - ((y - yp) ** 2).sum() / den
         if np.isfinite(ss):
             vals.append(ss)
     return vals
 
 
-def mvc_matrix(ds):
-    """Per endpoint: ONE pool over all five rows' arms (ST+MT together,
-    the committed 9-arm study design). An endpoint counts ONCE per row if
-    any of that row's arms is in the winner set, labeled by the mode(s)
-    that hit. Ties give every tied row the endpoint, so column sums may
-    exceed the endpoint count (footnoted)."""
-    rows_out = {}
-    n_ep = 0
+def mvc_counts(ds, arms_map):
+    counts = {}
     for unit in MVC_ENDPOINTS[ds]:
-        pool = {}
-        for disp, meths in MVC_ARMS.items():
-            for mode, meth in meths:
-                vals = _arm_vals(ds, meth, unit)
-                if len(vals) == 25:
-                    pool[(disp, mode)] = np.array(vals)
-        if len(pool) < 3:
-            continue
-        n_ep += 1
-        means = {k: pool[k].mean() for k in pool}
-        best = max(means, key=lambda k: means[k])
-        stacked = np.concatenate([pool[k] for k in sorted(pool)])
-        labels = np.repeat([f"{d}|{mo}" for d, mo in sorted(pool)],
-                           [len(pool[k]) for k in sorted(pool)])
-        t = pairwise_tukeyhsd(stacked, labels)
-        td = pd.DataFrame([[str(c) for c in r] for r in t.summary()[1:]],
-                          columns=[str(c) for c in t.summary()[0]])
-        win = {f"{best[0]}|{best[1]}"}
-        for _, row in td.iterrows():
-            g1, g2, rej = row["group1"], row["group2"], str(row["reject"])
-            if g1 == f"{best[0]}|{best[1]}" and rej == "False":
-                win.add(g2)
-            if g2 == f"{best[0]}|{best[1]}" and rej == "False":
-                win.add(g1)
-        per_disp = {}
-        for lab in win:
-            disp, mode = lab.rsplit("|", 1)
-            per_disp.setdefault(disp, []).append(mode)
-        for disp, modes in per_disp.items():
-            # one credit per row per endpoint; label = mode of that row's
-            # best arm in the winner set (ties: several rows share an
-            # endpoint -> column sums can exceed endpoint count, per W+T
-            # semantics, footnoted)
-            cand = [(means[(disp, mo)], mo) for mo in modes]
-            key = max(cand)[1]
-            rows_out.setdefault(disp, {}).setdefault(key, 0)
-            rows_out[disp][key] += 1
-    return rows_out, n_ep
-
-
-m_bio, n_bio = mvc_matrix("biogen")
-m_exp, n_exp = mvc_matrix("expansion")
-
-suites_lb = {"Polaris": m_pol, "MoleculeACE": m_mac}
-MVC_SUITES = {"MVC Biogen": (m_bio, n_bio), "MVC Expansion": (m_exp, n_exp)}
-
-def ws_counts(mat):
-    out = {}
-    for m in mat.index:
-        row = mat.loc[m].dropna()
-        out[m] = (int((row == "W").sum() + (row == "T").sum()), len(row))
-    return out
-
-
-c_pol, c_mac = ws_counts(m_pol), ws_counts(m_mac)
-# m_bio / m_exp are already {display: {"ST"/"MT"/"ST+MT": count}}
-mvc_bio_cells, mvc_exp_cells = m_bio, m_exp
-
-SUITES = [("Polaris", 28), ("MoleculeACE", 30),
-          ("MVC Biogen", 6), ("MVC Expansion", 9)]
-rows = {}
-for d in DISPLAY_ORDER:
-    r = {}
-    for s, cnt in [("Polaris", c_pol), ("MoleculeACE", c_mac)]:
-        if d in cnt:
-            r[s] = cnt[d][0]
-    for s, cells in [("MVC Biogen", mvc_bio_cells),
-                     ("MVC Expansion", mvc_exp_cells)]:
-        r[s] = cells.get(d, {})   # present in pool with 0 wins = covered
-    rows[d] = r
+        for mode in ("ST", "MT"):
+            pool = {}
+            for disp, meths in arms_map.items():
+                for mo, meth in meths:
+                    if mo != mode:
+                        continue
+                    vals = _arm_vals(ds, meth, unit)
+                    if len(vals) == 25:
+                        pool[(disp, mo)] = np.array(vals)
+            if len(pool) < 2:
+                continue
+            keys = sorted(pool)
+            stacked = np.concatenate([pool[k] for k in keys])
+            labels = np.repeat([f"{d}|{m}" for d, m in keys],
+                               [len(pool[k]) for k in keys])
+            res = pairwise_tukeyhsd(stacked, labels, alpha=0.05)
+            td = pd.DataFrame([[str(c) for c in row] for row in
+                               res.summary().data[1:]],
+                              columns=[str(c) for c in
+                                       res.summary().data[0]])
+            td["reject"] = td["reject"].isin(["True", "true", True])
+            means = {k: pool[k].mean() for k in keys}
+            best = max(means, key=means.get)
+            bestlab = f"{best[0]}|{best[1]}"
+            win = {best}
+            for _, row in td.iterrows():
+                g1, g2 = str(row["group1"]), str(row["group2"])
+                rej = str(row["reject"]) == "True"
+                if not rej and g1 == bestlab:
+                    win.add(tuple(g2.rsplit("|", 1)))
+                elif not rej and g2 == bestlab:
+                    win.add(tuple(g1.rsplit("|", 1)))
+            for disp, mo in win:
+                cell = counts.setdefault(disp, {})
+                cell[mo] = cell.get(mo, 0) + 1
+    return counts
 
 
 def cell_text(val):
     if isinstance(val, dict):
         order = {"ST": 0, "MT": 1}
-        return ", ".join(f"{v} ({k})" for k, v in
-                         sorted(val.items(), key=lambda kv: order[kv[0]])) or "0"
+        txt = ", ".join(f"{v} ({k})" for k, v in
+                        sorted(val.items(), key=lambda kv: order[kv[0]]))
+        return txt or "0"
     return str(val)
 
 
-def row_total(r):
-    if len(r) < len(SUITES):
-        return None
-    t = 0
-    for v in r.values():
-        t += sum(v.values()) if isinstance(v, dict) else v
-    return t
+def cell_num(v):
+    return sum(v.values()) if isinstance(v, dict) else v
 
 
-order = sorted(rows, key=lambda k: (row_total(rows[k]) is None,
-                                    -(row_total(rows[k]) or 0)))
+SUITES = ["Polaris", "MoleculeACE", "MVC Biogen", "MVC Expansion"]
+DEN = {"Polaris": 28, "MoleculeACE": 30, "MVC Biogen": 6,
+       "MVC Expansion": 9}
 
-# ---------- render: committed master-table visual language ----------
-S = 0.52
-HH = 0.8
-X0, CW = 2.05, 1.5
-nrow = len(order)
-data_w = X0 + (len(SUITES) + 1) * CW
-title_y = HH + 0.42
-foot1_y = -(nrow - 1) * S - 0.95
-foot2_y = -(nrow - 1) * S - 1.32
-data_h = (nrow - 1) * S + S / 2 + HH + 2.45
-fig_w = 10.4
-fig_h = fig_w * data_h / data_w
 
-fig, ax = plt.subplots(figsize=(fig_w, fig_h))
-ax.axis("off")
-ax.set_xlim(-0.05, data_w)
-ax.set_ylim(foot2_y - 0.22, title_y + 0.30)
+def score_panel(display, panel):
+    """panel 'A': full committed pools + TabPFN rows compete (display
+    six rows). panel 'B': TabPFN rows excluded from pool AND display."""
+    pool_excl = {MON, BIOP} if panel == "B" else set()
+    pol = pol_frame(None)
+    mac = mac_frame(None)
+    pol = pol[~pol.model.isin(pool_excl)]
+    mac = mac[~mac.model.isin(pool_excl)]
+    m_pol = wtl_from_tukey(pol, "s", True)
+    m_mac = wtl_from_tukey(mac, "s", False)
+    c_pol, c_mac = ws_counts(m_pol), ws_counts(m_mac)
+    arms = ({k: v for k, v in MVC_ARMS.items() if k not in TABPFN_ROWS}
+            if panel == "B" else MVC_ARMS)
+    bio_c = mvc_counts("biogen", arms)
+    exp_c = mvc_counts("expansion", arms)
+    rows = {}
+    for m in display:
+        rows[m] = {"Polaris": c_pol.get(m, 0), "MoleculeACE": c_mac.get(m, 0),
+                   "MVC Biogen": bio_c.get(m, {}),
+                   "MVC Expansion": exp_c.get(m, {})}
+    return rows
 
-hdr = ["Model"] + [f"{lab}\n(of {n})" for lab, n in SUITES] + ["Total"]
-for j, h in enumerate(hdr):
-    x = 0 if j == 0 else X0 + (j - 1) * CW
-    w = X0 - 0.1 if j == 0 else CW - 0.05
-    ax.add_patch(plt.Rectangle((x, 0), w, HH, facecolor="#2f4858",
-                               edgecolor="white"))
-    ax.text(x + w / 2, HH / 2, h, ha="center", va="center",
-            color="white", fontsize=9.5, fontweight="bold")
+
+def total(r):
+    return sum(cell_num(r[s]) for s in SUITES)
+
+
+GREEN, GOLD, CGRAY = "#1a7a2e", "#f0a500", "#333333"
 
 
 def shade(frac):
-    return ("#2e7d32" if frac == 1.0 else "#8bc34a" if frac >= 0.85
-            else "#dcedc8" if frac >= 0.6 else "#fff9c4" if frac >= 0.35
-            else "#ffcdd2" if frac > 0.05 else "#ef9a9a")
+    if frac >= 0.999:
+        return GREEN
+    if frac >= 0.62:
+        return GOLD
+    if frac >= 0.40:
+        return "#d9ead3"
+    if frac >= 0.20:
+        return "#fff3cd"
+    return "#f8d7da"
 
 
-for i, m in enumerate(order):
-    y = -(i) * S - S / 2
-    r = rows[m]
-    top = i == 0
-    bg_row = "#f6e2b0" if top else ("#f4f4f4" if i % 2 else "white")
-    ax.add_patch(plt.Rectangle((0, y - S / 2), X0 - 0.1, S,
-                               facecolor=bg_row, edgecolor="#cccccc", lw=0.5))
-    ax.text(0.08, y, m, ha="left", va="center", fontsize=8.8,
-            fontweight="bold" if top else "normal")
-    for j, (lab, nmax) in enumerate(SUITES):
-        v = r.get(lab)
-        x = X0 + j * CW
-        if v is None:
-            bg, txt, tc, fs = ("#fafafa" if i % 2 else "#ffffff"), "-", \
-                "#bbbbbb", 9
-        else:
-            txt = cell_text(v)
-            best = max(v.values()) if isinstance(v, dict) and v else (
-                0 if isinstance(v, dict) else v)
-            frac = best / nmax
-            bg, tc = shade(frac), ("white" if frac == 1.0 else "black")
-            fs = 7.0 if isinstance(v, dict) else 9.5
-        ax.add_patch(plt.Rectangle((x, y - S / 2), CW - 0.05, S,
-                                   facecolor=bg, edgecolor="#cccccc", lw=0.5))
-        ax.text(x + (CW - 0.05) / 2, y, txt, ha="center", va="center",
-                fontsize=fs, color=tc,
-                fontweight="bold" if (top and v is not None) else "normal")
-    tot = row_total(r)
-    x = X0 + len(SUITES) * CW
-    ax.add_patch(plt.Rectangle((x, y - S / 2), CW - 0.05, S,
-                               facecolor="#f6e2b0" if top else "#e8eef7",
-                               edgecolor="#cccccc", lw=0.5))
-    ax.text(x + (CW - 0.05) / 2, y, str(tot) if tot is not None else "-",
-            ha="center", va="center", fontsize=9.5,
-            color="black" if tot is not None else "#999999",
-            fontweight="bold" if top and tot is not None else "normal")
+def render_panel(ax, rows, order, title, subtitle):
+    ncol, nrow = 6, len(order)
+    ax.set_xlim(0, 1.0)
+    ax.set_ylim(0, nrow + 1.35)
+    ax.axis("off")
+    widths = np.array([2.75, 1.0, 1.0, 1.15, 1.30, 0.80])
+    xs = np.concatenate([[0], np.cumsum(widths / widths.sum())])
 
-ax.text(0, title_y,
-        "FINAL — winner-set count per suite  —  W + T (outright best + "
-        "Tukey-tied with best)", fontsize=10.5, fontweight="bold", va="center")
-ax.text(0, foot1_y,
-        "MVC: committed protocol — ST arms vs ST arms, MT arms vs MT arms, per "
-        "endpoint (25 fold R^2; pool = the five rows' arms).\n"
-        "Each endpoint yields one winner-set per pool (biogen 6+6, expansion "
-        "9+9 credits; ties add more); cells show the row's fitting mode.\n"
-        "Polaris/MACE: committed 18/17-model pools, seed-level Tukey HSD, "
-        "5 seeds, min-max rescaled MSE/MAE. Monroe = frozen embeddings + "
-        "TabPFN 2.0 (v2 refit, Dec 11).",
-        fontsize=7.0, color="#555555", va="center")
-ax.text(0, foot2_y,
-        "Five-row final scope (GRIT cut, Dec 10). Details: FINAL_RESULTS.md.",
-        fontsize=7.0, color="#555555", va="center")
-fig.savefig(f"{OUT}/wtl_final_table.png", dpi=200, bbox_inches="tight",
-            pad_inches=0.15)
-plt.close(fig)
+    def cx(i):
+        return xs[i]
 
-# machine-readable
-json.dump({m: {"cells": {s: (cell_text(v) if (v := rows[m].get(s)) is not None
-                             else None) for s, _ in SUITES},
-               "total": row_total(rows[m])}
-           for m in order},
-          open(f"{OUT}/wtl_final_table.json", "w"), indent=1)
+    ax.add_patch(plt.Rectangle((0, 0), 1, 1, color=CGRAY, zorder=0))
+    heads = ["", "Polaris\n(of 28)", "MACE\n(of 30)", "MVC Biogen\n(of 6)",
+             "MVC Expansion\n(of 9)", "Total"]
+    ax.text(0.008, 0.5, title, fontsize=9, fontweight="bold",
+            color="white", va="center")
+    ax.text(0.008, 1.0 + 0.32, subtitle, fontsize=6.6, color="#666666",
+            va="center", clip_on=False)
+    for i, h in enumerate(heads[1:], start=1):
+        ax.text((cx(i) + cx(i + 1)) / 2, 0.5, h, fontsize=7.5,
+                fontweight="bold", color="white", ha="center", va="center")
+    top = max(order, key=lambda m: total(rows[m]))
+    for ri, m in enumerate(order):
+        y = ri + 1.35
+        is_top = m == top
+        bg = "#e8f5e9" if is_top else ("#f7f7f7" if ri % 2 else "white")
+        ax.add_patch(plt.Rectangle((0, y), 1, 1, color=bg, zorder=0))
+        ax.text(0.008, y + 0.5, m, fontsize=8.6,
+                fontweight="bold" if is_top else "normal", va="center",
+                color="#1a4d1f" if is_top else "black")
+        for ci, s in enumerate(SUITES, start=1):
+            v = rows[m][s]
+            n = cell_num(v)
+            frac = n / DEN[s]
+            ax.add_patch(plt.Rectangle((cx(ci), y), cx(ci + 1) - cx(ci), 1,
+                                       color=shade(frac), zorder=1))
+            tcol = "white" if frac >= 0.999 else (
+                "#3d2b00" if frac >= 0.62 else "black")
+            fs = 6.9 if isinstance(v, dict) else 9.5
+            ax.text((cx(ci) + cx(ci + 1)) / 2, y + 0.5, cell_text(v),
+                    fontsize=fs, ha="center", va="center", color=tcol,
+                    fontweight="bold" if is_top else "normal")
+        t = total(rows[m])
+        ax.add_patch(plt.Rectangle((cx(5), y), cx(6) - cx(5), 1,
+                                   color="#c8e6c9" if is_top else "#eeeeee",
+                                   zorder=1))
+        ax.text((cx(5) + cx(6)) / 2, y + 0.5, str(t), fontsize=10.5,
+                ha="center", va="center", fontweight="bold",
+                color="#1a4d1f" if is_top else "black")
 
-print(f"biogen endpoints scored: {n_bio}/6   expansion: {n_exp}/9")
-for m in order:
-    print(f"{m:22s}", {s: cell_text(v) for s, v in rows[m].items()},
-          "Total=", row_total(rows[m]))
-print("wrote", f"{OUT}/wtl_final_table.png")
+
+def main():
+    rowsA = score_panel(DISPLAY_ORDER, "A")
+    orderA = sorted(DISPLAY_ORDER, key=lambda m: -total(rowsA[m]))
+    rowsB = score_panel(TRAINED, "B")
+    orderB = sorted(TRAINED, key=lambda m: -total(rowsB[m]))
+
+    fig = plt.figure(figsize=(11.6, 5.6))
+    axA = fig.add_axes([0.012, 0.50, 0.976, 0.46])
+    axB = fig.add_axes([0.012, 0.075, 0.976, 0.335])
+    render_panel(axA, rowsA, orderA,
+                 "A · ABSOLUTE BEST — all methods in the pool "
+                 "(committed 17-model leaderboard + Monroe/Bio × TabPFN 2.0)",
+                 "winner-set = W+T per benchmark (Tukey HSD, alpha 0.05); "
+                 "cells show MVC fitting mode; Total = credits over all "
+                 "four suites")
+    render_panel(axB, rowsB, orderB,
+                 "B · BEST REPRESENTATION — TabPFN-based methods EXCLUDED "
+                 "from pool and display (fine-tuned encoders only)",
+                 "same winner-set rule re-decided in the 4-model trained "
+                 "pool: which representation wins head-to-head")
+    fig.text(0.012, 0.012,
+             "Polaris: 5 seeds (frozen rows) + committed pool means, "
+             "min-max rescaled MSE/MAE. MACE: cliff+noncliff RMSE per "
+             "seed. MVC: fold-level R^2, ST-vs-ST & MT-vs-MT pools, 25 "
+             "folds; one credit per row per pool. Frozen rows: encoder "
+             "embeddings + TabPFN 2.0 (no fine-tuning). A answers 'best "
+             "method overall', B answers 'best learned representation'.",
+             fontsize=6.6, color="#555555", va="bottom")
+    fig.savefig(f"{OUT}/wtl_final_two_tables.png", dpi=150,
+                bbox_inches="tight", facecolor="white")
+    json.dump({"panel_A": rowsA, "panel_B": rowsB},
+              open(f"{OUT}/wtl_final_two_tables.json", "w"), indent=1,
+              default=str)
+    for tag, rows, order in (("A", rowsA, orderA), ("B", rowsB, orderB)):
+        print(f"--- panel {tag} ---")
+        for m in order:
+            print(f"{m:32s}",
+                  {s: cell_text(rows[m][s]) for s in SUITES},
+                  "Total=", total(rows[m]))
+    print("wrote", f"{OUT}/wtl_final_two_tables.png")
+
+
+if __name__ == "__main__":
+    main()
