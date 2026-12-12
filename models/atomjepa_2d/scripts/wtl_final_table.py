@@ -248,7 +248,7 @@ def mvc_strips(ds, arms_map, out_png):
     ncol = 2
     nrow = int(np.ceil(len(eps) / ncol))
     fig, axes = plt.subplots(nrow, ncol,
-                             figsize=(6.4 * ncol, 3.9 * nrow),
+                             figsize=(7.4 * ncol, 6.6 * nrow),
                              squeeze=False)
     for i, unit in enumerate(eps):
         ax = axes[i // ncol][i % ncol]
@@ -257,10 +257,11 @@ def mvc_strips(ds, arms_map, out_png):
                         for nm, v in arms], ignore_index=True)
         make_tukey_plot(df, "r2", higher_is_better=True, ax=ax,
                         title=f"{unit}   ({len(arms)} candidate arms)")
-        ax.tick_params(labelsize=9)
+        ax.tick_params(labelsize=10.5)
         for lab in ax.get_yticklabels():
-            lab.set_fontsize(8.5)
-        ax.set_xlabel("mean difference vs best (fold R$^2$)", fontsize=8.5)
+            lab.set_fontsize(10)
+        ax.set_xlabel("mean difference vs best (fold R$^2$)", fontsize=10)
+        ax.title.set_fontsize(11.5)
     for j in range(len(eps), nrow * ncol):
         axes[j // ncol][j % ncol].axis("off")
     fig.suptitle(
@@ -268,9 +269,12 @@ def mvc_strips(ds, arms_map, out_png):
         "arms + every MT arm\u2019s endpoint predictions (a dual-mode "
         "backbone competes twice).  blue = best \u00b7 grey = "
         "indistinguishable \u00b7 red = significantly worse",
-        fontsize=11.5)
-    fig.tight_layout(rect=[0, 0.008, 1, 0.945])
-    fig.savefig(out_png, dpi=170, bbox_inches="tight", facecolor="white")
+        fontsize=13)
+    # statsmodels plot_simultaneous (inside make_tukey_plot) RESETS the
+    # parent figure to 10x6 on every call -- re-impose AFTER drawing:
+    fig.set_size_inches(7.4 * ncol, 6.9 * nrow, forward=True)
+    fig.tight_layout(rect=[0, 0.006, 1, 0.952], h_pad=4.5, w_pad=3.5)
+    fig.savefig(out_png, dpi=170, facecolor="white")
     plt.close(fig)
     print("wrote", out_png)
 
