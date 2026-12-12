@@ -385,6 +385,7 @@ def train(args) -> None:
             # --- JEPA term (stage-1 objective, symmetric, lambda 1/1) --------
             with torch.set_grad_enabled(not encoder_frozen):
                 jepa_loss, parts = model(batch, lambda_atom=1.0, lambda_sub=1.0,
+                                         lambda_global=args.lambda_global,
                                          use_atom=True, use_sub=True)
             # --- supervised term: online encoder on the FULL molecule --------
             with torch.set_grad_enabled(not encoder_frozen):
@@ -526,6 +527,10 @@ def main() -> None:
                     default=PREDICTOR_WARMUP_STEPS)
     ap.add_argument("--num-tasks", type=int, default=K_PCBA)
     ap.add_argument("--sup-weight", type=float, default=SUP_WEIGHT)
+    ap.add_argument("--lambda-global", type=float,
+                    default=float(os.environ.get("ATOMJEPA_LAMBDA_GLOBAL", "0")),
+                    help="v2: molecule-level JEPA weight in the stage-2 "
+                         "term (0 = exact v1 objective)")
     ap.add_argument("--num-workers", type=int, default=8)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--dtype", choices=["fp16", "bf16", "fp32"], default="fp16")

@@ -26,6 +26,7 @@ from __future__ import annotations
 import copy
 import dataclasses
 import math
+import os
 
 import torch
 from torch import Tensor, nn
@@ -37,9 +38,12 @@ from atomjepa2d.views import RPE_DIST_BUCKETS, RPE_CNT_BUCKETS
 
 D_V = 52
 D_E = 2
-D_H = 2048
+# v2 (Dec 11): width is an env knob so pretrain, fine-tune (JEPAMP), eval,
+# and MVC all agree on one number. 768 = Monroe embedding size (the
+# AtomJEPA-2D-Bio-v2 swing: global JEPA objective, matched width).
+D_H = int(os.environ.get("ATOMJEPA_D_H", "2048"))
 DEPTH = 6
-PRED_D_H = 1024
+PRED_D_H = D_H // 2          # 2048 -> 1024 (identity with v1), 768 -> 384
 PRED_DEPTH = 3
 RPE_EMB = 128
 
@@ -121,6 +125,12 @@ class Predictor(nn.Module):
                                      depth=pred_depth, bias=False)
         self.pool = MeanAggregation()
         self.graph_head = _mlp(pred_d_h, pred_d_h, d_h)          # 1024->1024->2048
+        # v2: molecule-level JEPA target — the EMA teacher's FULL-graph pooled
+        # embedding (the exact inference-time product embedding) regressed
+        # from the context. Forces the pooled global vector to be a coherent,
+        # self-predictable manifold (the Monroe geometry our atom-only
+        # objective leaves unshaped).
+        self.global_head = _mlp(pred_d_h, pred_d_h, d_h)
         self.rpe_emb = nn.ModuleList([
             nn.Embedding(rpe_vocab, rpe_emb),      # dist to ctx subgraph
             nn.Embedding(rpe_vocab, rpe_emb),      # dist to anchor
@@ -139,6 +149,9 @@ class Predictor(nn.Module):
 
     def predict_graph(self, hbar: Tensor) -> Tensor:
         return self.graph_head(hbar)
+
+    def predict_global(self, hbar: Tensor) -> Tensor:
+        return self.global_head(hbar)
 
     def predict_atoms(self, g_feat: Tensor, g_tgt: Tensor, rpe: Tensor) -> Tensor:
         """g_feat: [G, 2048] pooled CONTEXT (encoder) graph features."""
@@ -186,8 +199,9 @@ class JEPA2D(nn.Module):
     # -- objective ------------------------------------------------------------ #
     def direction_loss(self, model_out_ctx: Tensor, ctx, tgt_idx: Tensor,
                        g_tgt: Tensor, rpe: Tensor, h_full: Tensor,
-                       n_graphs: int, use_atom: bool, use_sub: bool
-                       ) -> tuple[Tensor, Tensor, Tensor, Tensor, Tensor]:
+                       full, n_graphs: int, use_atom: bool, use_sub: bool,
+                       use_global: bool = False
+                       ) -> tuple[Tensor, Tensor, Tensor, Tensor, Tensor, Tensor]:
         """One prediction direction: ctx as context, tgt_idx (atoms of the FULL
         graph) as target atoms.
 
@@ -204,14 +218,23 @@ class JEPA2D(nn.Module):
         tgt_atom_feats = h_full[tgt_idx]                                # [T, 2048]
         sub_tgt = pool_mean(tgt_atom_feats, g_tgt, n_graphs)            # [G, 2048]
         L_sub = F.mse_loss(g_pred, sub_tgt) if use_sub else g_pred.new_zeros(())
+        # v2 global JEPA: student's pooled CONTEXT vector predicts the
+        # teacher's pooled FULL-graph embedding — the molecule embedding is
+        # the target of the loss, not a pooling side-effect.
+        ctx_glob = pool_mean(model_out_ctx, ctx.batch, n_graphs)        # [G, D_H]
+        tgt_glob = pool_mean(h_full, full.batch, n_graphs)              # [G, D_H]
+        glpred = self.predictor.predict_global(hbar)                    # [G, D_H]
+        L_global = (F.mse_loss(glpred, tgt_glob)
+                    if use_global else g_pred.new_zeros(()))
         if use_atom:
             a_pred = self.predictor.predict_atoms(g_feat, g_tgt, rpe)   # [T, 2048]
             L_atom = F.mse_loss(a_pred, tgt_atom_feats)
         else:
             L_atom = g_pred.new_zeros(())
-        return L_sub, L_atom, sub_tgt, g_pred, sub_tgt
+        return L_sub, L_atom, L_global, sub_tgt, g_pred, sub_tgt
 
     def forward(self, batch, lambda_atom: float = 1.0, lambda_sub: float = 1.0,
+                lambda_global: float = 0.0,
                 use_atom: bool = True, use_sub: bool = True,
                 shuffle_targets: bool = False, generator=None):
         """Full symmetric step. `batch` is the collate dict (tensors on device).
@@ -244,18 +267,23 @@ class JEPA2D(nn.Module):
         s_a = self.encode_context(ctx_a)
         s_b = self.encode_context(ctx_b)
 
-        sub_a, atom_a, subtgt_a, gpred_a, rep_a = self.direction_loss(
+        sub_a, atom_a, glob_a, subtgt_a, gpred_a, rep_a = self.direction_loss(
             s_a, ctx_a, batch["tgt_a"], batch["gtgt_a"], batch["rpe_a"],
-            h_full, n_graphs, use_atom, use_sub)
-        sub_b, atom_b, subtgt_b, gpred_b, rep_b = self.direction_loss(
+            h_full, full, n_graphs, use_atom, use_sub,
+            use_global=lambda_global > 0.0)
+        sub_b, atom_b, glob_b, subtgt_b, gpred_b, rep_b = self.direction_loss(
             s_b, ctx_b, batch["tgt_b"], batch["gtgt_b"], batch["rpe_b"],
-            h_full, n_graphs, use_atom, use_sub)
+            h_full, full, n_graphs, use_atom, use_sub,
+            use_global=lambda_global > 0.0)
 
-        loss = lambda_sub * 0.5 * (sub_a + sub_b) + lambda_atom * 0.5 * (atom_a + atom_b)
+        loss = (lambda_sub * 0.5 * (sub_a + sub_b)
+                + lambda_atom * 0.5 * (atom_a + atom_b)
+                + lambda_global * 0.5 * (glob_a + glob_b))
 
         parts = {
             "L_sub": (0.5 * (sub_a + sub_b)).detach(),
             "L_atom": (0.5 * (atom_a + atom_b)).detach(),
+            "L_global": (0.5 * (glob_a + glob_b)).detach(),
             "target_rep": torch.cat([rep_a, rep_b], dim=0),  # [2G, 2048] fp
         }
         return loss, parts

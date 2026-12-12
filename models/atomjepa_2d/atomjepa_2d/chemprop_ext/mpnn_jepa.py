@@ -35,8 +35,13 @@ MessagePassingRegistry = ClassRegistry[BondMessagePassing]()
 # featurizer). Atom-JEPA 2D uses RIGR (52/2) at CheMeleon capacity.
 RIGR_D_V = 52
 RIGR_D_E = 2
-JEPAMP_DEFAULTS = dict(d_v=RIGR_D_V, d_e=RIGR_D_E, d_h=2048, depth=6,
-                       bias=False)
+# v2 (Dec 11): width knob shared with atomjepa2d.model (ATOMJEPA_D_H) so
+# pretrain encoder ckpts strict-load in fine-tune, eval, and MVC at the
+# same width (768 = Monroe embedding size for AtomJEPA-2D-Bio-v2).
+import os as _os
+JEPAMP_DEFAULTS = dict(d_v=RIGR_D_V, d_e=RIGR_D_E,
+                       d_h=int(_os.environ.get("ATOMJEPA_D_H", "2048")),
+                       depth=6, bias=False)
 
 
 @MessagePassingRegistry.register("jepa")
@@ -48,8 +53,8 @@ class JEPAMP(BondMessagePassing):
     """
 
     def __init__(self, d_v: int = RIGR_D_V, d_e: int = RIGR_D_E,
-                 d_h: int = 2048, bias: bool = False, depth: int = 6,
-                 **kwargs):
+                 d_h: int = JEPAMP_DEFAULTS["d_h"], bias: bool = False,
+                 depth: int = 6, **kwargs):
         super().__init__(d_v=d_v, d_e=d_e, d_h=d_h, bias=bias, depth=depth,
                          **kwargs)
 

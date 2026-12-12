@@ -238,6 +238,7 @@ def train(args) -> None:
         with torch.amp.autocast(device, dtype=amp_dtype, enabled=amp_on):
             loss, parts = model(batch, lambda_atom=args.lambda_atom,
                                 lambda_sub=args.lambda_sub,
+                                lambda_global=args.lambda_global,
                                 use_atom=use_atom, use_sub=use_sub,
                                 shuffle_targets=args.shuffle_targets,
                                 generator=shuffle_gen)
@@ -325,6 +326,10 @@ def main() -> None:
                     help="fraction of samples using recipe B patches (proxy shoot-out)")
     ap.add_argument("--lambda-atom", type=float, default=1.0)
     ap.add_argument("--lambda-sub", type=float, default=1.0)
+    ap.add_argument("--lambda-global", type=float, default=0.0,
+                    help="v2: molecule-level JEPA weight (student pooled "
+                         "context -> teacher pooled full-graph embedding); "
+                         "0 disables = v1 objective exactly")
     ap.add_argument("--shuffle-targets", action="store_true",
                     help="rigor control: globally permute EMA target atom "
                          "features each step (destroys signal, preserves "
