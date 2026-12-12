@@ -19,6 +19,8 @@ cd "$(dirname "$0")/.."        # models/atomjepa_2d
 source ~/miniforge3/etc/profile.d/conda.sh
 
 export ATOMJEPA_D_H=768
+# local bio2d corpus (Estes path is the train2.py default; box runs local)
+export AJ_BIO_DIR=${AJ_BIO_DIR:-/media/jackson/pciedisk/pcba/bio2d}
 OUTDIR=${OUTDIR:-output/pretrain_bio_v2}
 mkdir -p "$OUTDIR"
 export CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-0}
