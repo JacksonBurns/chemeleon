@@ -171,20 +171,18 @@ def _arm_vals(ds, meth, unit):
 
 
 def mvc_counts(ds, arms_map, return_wins=False):
-    """Per endpoint, ST-vs-ST / MT-vs-MT pools among displayed arms.
-    (MT arms exist ONLY for MVC tasks — the Polaris/MACE leaderboard
-    benchmarks are single-task by construction — and ST-vs-MT arms of
-    the same backbone are never pooled together, so mode absence never
-    distorts any comparison.)"""
+    """Per endpoint: ONE pool of every arm that regresses it — all ST
+    arms + every multitask model's prediction for that endpoint. A
+    backbone with both modes competes twice (by design); the winner
+    set credits each winning ARM, and the table cell reports the two
+    mode counts of its row separately."""
     counts = {}
     wins = {}
     for unit in MVC_ENDPOINTS[ds]:
-        for mode in ("ST", "MT"):
+        if True:
             pool = {}
             for disp, meths in arms_map.items():
                 for mo, meth in meths:
-                    if mo != mode:
-                        continue
                     vals = _arm_vals(ds, meth, unit)
                     if len(vals) == 25:
                         pool[(disp, mo)] = np.array(vals)
@@ -193,7 +191,7 @@ def mvc_counts(ds, arms_map, return_wins=False):
             keys = sorted(pool)
             stacked = np.concatenate([pool[k] for k in keys])
             labels = np.repeat([f"{d}||{m}" for d, m in keys],
-                               [len(pool[k]) for k in keys])
+                               [len(pool[k]) for k in keys])  # arm-level
             res = pairwise_tukeyhsd(stacked, labels, alpha=0.05)
             sd = res.summary()
             td = pd.DataFrame([[str(c) for c in row] for row in sd[1:]],
@@ -214,18 +212,18 @@ def mvc_counts(ds, arms_map, return_wins=False):
             for disp, mo in win:
                 counts.setdefault(disp, {}).setdefault(mo, 0)
                 counts[disp][mo] += 1
-            wins[(unit, mode)] = (win, pool, means)
+            wins[unit] = (win, pool, means)
     if return_wins:
         return counts, wins
     return counts
 
 
 def mvc_strips(ds, arms_map, out_png):
-    """MVC Tukey HSD in the COMMITTED STUDY STYLE: statsmodels
-    plot_simultaneous CI bars via studies/grit2dbio/model_comparison.
-    make_tukey_plot — blue = best, grey = indistinguishable from best,
-    red = significantly worse — one panel per endpoint, ST row + MT row
-    (the exact pools used in the table)."""
+    """Per-endpoint Tukey HSD on the UNIFIED candidate pool: every ST
+    arm + every MT arm's per-endpoint predictions (dual-mode backbones
+    compete twice). Committed study style via model_comparison.
+    make_tukey_plot: blue = best, grey = indistinguishable from best,
+    red = significantly worse (simultaneous CIs)."""
     import matplotlib.pyplot as plt
     sys.path.insert(0, str(Path.home() / "src/model-validation-central/"
                            "studies/grit2dbio"))
@@ -236,54 +234,45 @@ def mvc_strips(ds, arms_map, out_png):
              "Monroe + TabPFN 2.0": "Monroe+PFN",
              "CheMeleon": "CheMeleon", "AtomJEPA-2D": "AtomJEPA",
              "Chemprop": "Chemprop"}
-    modes = [m for m in ("ST", "MT")
-             if any(mo == m for mm in arms_map.values() for mo, _ in mm)]
-    panels = [(mo, u) for mo in modes for u in MVC_ENDPOINTS[ds]]
-    ncol = max(len(mvc_units_for(ds, arms_map, mo)) for mo in modes)
-    fig, axes = plt.subplots(len(modes), ncol,
-                             figsize=(2.6 * ncol, 2.6 * len(modes)),
+
+    def arms_for(unit):
+        out = []
+        for d, mm in arms_map.items():
+            for mo, meth in mm:
+                vals = _arm_vals(ds, meth, unit)
+                if len(vals) == 25:
+                    out.append((f"{SHORT.get(d, d)} ({mo})", vals))
+        return out
+
+    eps = [u for u in MVC_ENDPOINTS[ds] if len(arms_for(u)) >= 2]
+    ncol = 2
+    nrow = int(np.ceil(len(eps) / ncol))
+    fig, axes = plt.subplots(nrow, ncol,
+                             figsize=(6.4 * ncol, 3.9 * nrow),
                              squeeze=False)
-    for ri, mo in enumerate(modes):
-        eps = mvc_units_for(ds, arms_map, mo)
-        for ci, unit in enumerate(eps):
-            ax = axes[ri][ci]
-            frames = []
-            for d, mm in arms_map.items():
-                for mo2, meth in mm:
-                    if mo2 != mo:
-                        continue
-                    vals = _arm_vals(ds, meth, unit)
-                    if len(vals) == 25:
-                        frames.append(pd.DataFrame(
-                            {"method": SHORT.get(d, d), "r2": vals}))
-            if len(frames) < 2:
-                ax.axis("off")
-                continue
-            df = pd.concat(frames, ignore_index=True)
-            make_tukey_plot(df, "r2", higher_is_better=True, ax=ax,
-                            title=f"{unit}")
-            ax.tick_params(labelsize=7)
-        for ci in range(len(eps), ncol):
-            axes[ri][ci].axis("off")
-        axes[ri][0].set_ylabel(f"{ds} \u00b7 {mo}", fontsize=9)
-    fig.suptitle(f"MVC {ds} — Tukey HSD vs best (study protocol): blue = "
-                 "best, grey = indistinguishable, red = significantly worse."
-                 "  ST and MT arms are separate pools.", fontsize=9.5)
-    fig.tight_layout(rect=[0, 0.015, 1, 0.94])
+    for i, unit in enumerate(eps):
+        ax = axes[i // ncol][i % ncol]
+        arms = arms_for(unit)
+        df = pd.concat([pd.DataFrame({"method": nm, "r2": v})
+                        for nm, v in arms], ignore_index=True)
+        make_tukey_plot(df, "r2", higher_is_better=True, ax=ax,
+                        title=f"{unit}   ({len(arms)} candidate arms)")
+        ax.tick_params(labelsize=9)
+        for lab in ax.get_yticklabels():
+            lab.set_fontsize(8.5)
+        ax.set_xlabel("mean difference vs best (fold R$^2$)", fontsize=8.5)
+    for j in range(len(eps), nrow * ncol):
+        axes[j // ncol][j % ncol].axis("off")
+    fig.suptitle(
+        f"MVC {ds} \u2014 Tukey HSD per endpoint, ONE unified pool: all ST "
+        "arms + every MT arm\u2019s endpoint predictions (a dual-mode "
+        "backbone competes twice).  blue = best \u00b7 grey = "
+        "indistinguishable \u00b7 red = significantly worse",
+        fontsize=11.5)
+    fig.tight_layout(rect=[0, 0.008, 1, 0.945])
     fig.savefig(out_png, dpi=170, bbox_inches="tight", facecolor="white")
     plt.close(fig)
     print("wrote", out_png)
-
-
-def mvc_units_for(ds, arms_map, mode):
-    """Endpoints where >=2 arms of this mode have 25 folds."""
-    eps = []
-    for u in MVC_ENDPOINTS[ds]:
-        n = sum(1 for d, mm in arms_map.items() for mo, meth in mm
-                if mo == mode and len(_arm_vals(ds, meth, u)) == 25)
-        if n >= 2:
-            eps.append(u)
-    return eps
 
 
 def cell_text(val):
@@ -451,10 +440,11 @@ def main():
         "A \u00b7 ABSOLUTE BEST \u2014 ranked by leaderboard winner-set "
         "credits (Polaris+MACE, of 58)",
         "W+T winner-set per benchmark (Tukey HSD \u03b1=0.05), computed ONLY "
-        "among the six rows displayed. Rows share one backbone; MVC (ST) = "
-        "single-task fitting, MVC (MT) = multi-task fitting of that backbone; "
-        "\u2013 = method not evaluated in that mode. MVC excluded from "
-        "ranking: separate pool, separate unit (fold-level R\u00b2).")
+        "among the six rows displayed. MVC: all arms competing per endpoint "
+        "share ONE pool (ST arms + each MT model's endpoint predictions); "
+        "(ST)/(MT) credits attribute to the winning arm, \u2013 = not "
+        "evaluated that way. MVC excluded from the ranking: separate unit "
+        "(fold-level R\u00b2).")
     render_panel_plottable(
         axB, rowsB, orderB,
         "B \u00b7 BEST REPRESENTATION \u2014 fine-tuned encoders only "
@@ -466,8 +456,9 @@ def main():
              "Polaris: min-max rescaled MSE/MAE, seed-level Tukey (frozen "
              "rows 5 seeds; fine-tuned rows published seed detail). "
              "MACE: (cliff+noncliff)/2 RMSE per seed, lower better. MVC: "
-             "fold-level R^2, ST-vs-ST & MT-vs-MT pools, 25 folds; ties "
-             "give multiple credits per endpoint (W+T semantics). Leaderboard "
+             "fold-level R^2, 25 folds; unified per-endpoint pool (all ST "
+             "arms + MT endpoint arms; dual-mode backbones compete twice); "
+             "ties give multiple credits per endpoint (W+T semantics). Leaderboard "
              "and MVC rows are scored in their own pools and units; totals "
              "are not summed across them.",
              fontsize=6.6, color="#555555", va="bottom")
