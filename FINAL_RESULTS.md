@@ -53,8 +53,8 @@ total = sum of cells and reports per-column tie-credit accounting.
 |---|---|---|---|---|---|
 | **A · absolute best (6-row pool)** | | | | | |
 | **Monroe + TabPFN 2.0** | 19 | 23 | 5 (ST) | 5 (ST) | **52 / 0** |
+| **Bio_AtomJEPA-2D (fine-tuned)** | **20** | 14 | 3 (ST), 5 (MT) | 4 (ST), 6 (MT) | **41 / 11** |
 | Bio_AtomJEPA-2D + TabPFN 2.0 | 14 | **26** | 1 (ST) | 4 (ST) | 45 / 0 |
-| Bio_AtomJEPA-2D (fine-tuned) | **20** | 14 | 3 (ST), 5 (MT) | 4 (ST), 6 (MT) | 41 / 11 |
 | CheMeleon | 10 | 17 | 2 (MT) | 7 (MT) | 27 / 9 |
 | AtomJEPA-2D | 14 | 10 | 2 (MT) | 1 (ST), 3 (MT) | 25 / 5 |
 | Chemprop (scratch) | 1 | 0 | 1 (MT) | 1 (ST), 1 (MT) | 2 / 2 |
@@ -69,9 +69,10 @@ beat Monroe's on MACE (26 vs 23) and trail on ADME-style suites
 (Polaris 14 vs 19; MVC 5 vs 10)** — the D-MPNN carries binding-potency
 structure, Monroe's pretraining breadth feeds ADME. Panel B (the
 representation head-to-head, fine-tuned only): Bio leads CheMeleon
-72 vs 53. Panel A: frozen-representation methods take the overall top
-(52), the best fine-tuned model is #3 (52 combined), Chemprop-scratch
-is the unambiguous floor in every pool.
+72 vs 53. Panel A: Monroe (52) and fine-tuned Bio (52) tie for the
+overall lead — the frozen row wins the ADME/MVC panels, Bio wins
+Polaris and owns the MT credits (11 vs 0); Bio+TabPFN 45;
+Chemprop-scratch is the floor in every pool.
 Figure: `analysis/packets/final_two_tables_2026-12-11.png`; ablation
 pipeline: monroe repo `scripts/evaluation/bio_tabpfn2_{embed,molace}.py`
 + `monroe_v2_full.py` with `EMB_NPY`/`MVC_ARM` switches.
