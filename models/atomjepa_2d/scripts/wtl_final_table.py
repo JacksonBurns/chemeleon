@@ -168,9 +168,14 @@ def _arm_vals(ds, meth, unit):
     return vals
 
 
-def mvc_counts(ds, arms_map):
-    """Per endpoint, ST-vs-ST / MT-vs-MT pools among displayed arms."""
+def mvc_counts(ds, arms_map, return_wins=False):
+    """Per endpoint, ST-vs-ST / MT-vs-MT pools among displayed arms.
+    (MT arms exist ONLY for MVC tasks — the Polaris/MACE leaderboard
+    benchmarks are single-task by construction — and ST-vs-MT arms of
+    the same backbone are never pooled together, so mode absence never
+    distorts any comparison.)"""
     counts = {}
+    wins = {}
     for unit in MVC_ENDPOINTS[ds]:
         for mode in ("ST", "MT"):
             pool = {}
@@ -207,7 +212,64 @@ def mvc_counts(ds, arms_map):
             for disp, mo in win:
                 counts.setdefault(disp, {}).setdefault(mo, 0)
                 counts[disp][mo] += 1
+            wins[(unit, mode)] = (win, pool, means)
+    if return_wins:
+        return counts, wins
     return counts
+
+
+def mvc_strips(ds, arms_map, out_png):
+    """Tukey HSD strip plots for MVC: one panel per endpoint x mode,
+    25 fold-R^2 points per arm, green=W / gold=T / grey=L from the
+    exact pools used in the table."""
+    import matplotlib.pyplot as plt
+    _, wins = mvc_counts(ds, arms_map, return_wins=True)
+    modes = [m for m in ("ST", "MT")
+             if any(k[1] == m for k in wins)]
+    eps = [u for u in MVC_ENDPOINTS[ds] if (u, modes[0]) in wins]
+    ncol = len(eps)
+    fig, axes = plt.subplots(len(modes), ncol,
+                             figsize=(2.35 * ncol, 2.35 * len(modes)),
+                             squeeze=False, sharex=False)
+    for ri, mode in enumerate(modes):
+        for ci, unit in enumerate(eps):
+            ax = axes[ri][ci]
+            win, pool, means = wins.get((unit, mode), (set(), {}, {}))
+            if not pool:
+                ax.axis("off")
+                continue
+            order = sorted(pool)
+            for j, key in enumerate(order):
+                vals = pool[key]
+                st = "W" if key == max(means, key=means.get) else (
+                    "T" if key in win else "L")
+                col = {"W": "#1a7a2e", "T": "#d4a017", "L": "#b7bcc2"}[st]
+                xs = j + np.linspace(-0.12, 0.12, len(vals))
+                ax.scatter(xs, vals, s=10, color=col, alpha=0.75,
+                           edgecolor="white", linewidth=0.3, zorder=2)
+                ax.plot([j - 0.28, j + 0.28], [means[key]] * 2,
+                        color=col, lw=1.6, zorder=3)
+            ax.set_xticks(range(len(order)))
+            short = {"Bio_AtomJEPA-2D": "Bio2D",
+                     "Bio_AtomJEPA-2D + TabPFN 2.0": "Bio2D+PFN",
+                     "Monroe + TabPFN 2.0": "Monroe+PFN",
+                     "CheMeleon": "CheMeleon", "AtomJEPA-2D": "AtomJEPA",
+                     "Chemprop": "Chemprop"}
+            ax.set_xticklabels([short.get(k[0], k[0]) for k in order],
+                               fontsize=5.6, rotation=45, ha="right")
+            ax.set_title(f"{unit}  \u00b7 {mode}", fontsize=7)
+            ax.tick_params(labelsize=6)
+            if ci == 0:
+                ax.set_ylabel(f"fold R\u00b2  ({mode})", fontsize=7)
+            ax.axhline(0, color="#cccccc", lw=0.6)
+    fig.suptitle(f"MVC {ds} — 25-fold R\u00b2 per endpoint; green = winner "
+                 "(best mean), gold = Tukey-tied with winner, grey = "
+                 "significantly worse. ST pool vs MT pool kept separate "
+                 "(same backbone, different fitting).", fontsize=9)
+    fig.tight_layout(rect=[0, 0.02, 1, 0.94])
+    fig.savefig(out_png, dpi=170, bbox_inches="tight", facecolor="white")
+    plt.close(fig)
+    print("wrote", out_png)
 
 
 def cell_text(val):
@@ -302,27 +364,21 @@ def render_panel_plottable(ax, rows, order, title, subtitle):
 
     def mvc_cell(m, suite):
         v = rows[m][suite]
-        if isinstance(v, dict) and v:
-            txt = ", ".join(f"{v[k]} ({k})" for k in ("ST", "MT")
-                            if k in v)
-            return txt
-        return str(v)
+        if not isinstance(v, dict) or not v:
+            return "\u2013"
+        return ", ".join(f"{v[k]} ({k})" for k in ("ST", "MT") if k in v)
 
-    def tot_cell(m):
-        tv = totals_split(rows[m])
-        has_mt = any(isinstance(rows[m][s], dict) and "MT" in rows[m][s]
-                     for s in ("MVC Biogen", "MVC Expansion"))
-        mt = str(tv["MT"]) if has_mt else "-"
-        return f"{tv['ST']} (ST),  {mt} (MT)"
+    def lb_cell(m):
+        return str(rows[m]["Polaris"] + rows[m]["MoleculeACE"])
 
     df = pd.DataFrame({
         "Model": order,
         "Polaris\n(of 28)": [str(rows[m]["Polaris"]) for m in order],
         "MACE\n(of 30)": [str(rows[m]["MoleculeACE"]) for m in order],
+        "Leaderboard\n(of 58)": [lb_cell(m) for m in order],
         "MVC Biogen\n(of 6)": [mvc_cell(m, "MVC Biogen") for m in order],
         "MVC Expansion\n(of 9)": [mvc_cell(m, "MVC Expansion")
                                    for m in order],
-        "Total\n(credits)": [tot_cell(m) for m in order],
     })
     cols = list(df.columns)
     t = Table(
@@ -330,7 +386,7 @@ def render_panel_plottable(ax, rows, order, title, subtitle):
         columns=cols,
         column_definitions=[
             ColumnDefinition(c, width=w)
-            for c, w in zip(cols, [2.55, 0.95, 0.95, 1.15, 1.25, 1.75])
+            for c, w in zip(cols, [2.55, 0.95, 0.95, 1.05, 1.15, 1.25])
         ],
         textprops={"fontsize": 9.0, "ha": "center", "va": "center"},
         cell_kw={"edgecolor": "#8f959c", "linewidth": 0.8,
@@ -365,37 +421,47 @@ def render_panel_plottable(ax, rows, order, title, subtitle):
 
 def main():
     rowsA = score_panel(DISPLAY_ORDER)
-    orderA = sorted(DISPLAY_ORDER,
-                    key=lambda m: -sum(totals_split(rowsA[m]).values()))
     rowsB = score_panel(TRAINED)
-    orderB = sorted(TRAINED,
-                    key=lambda m: -sum(totals_split(rowsB[m]).values()))
+
+    def lbkey(rows):
+        return lambda m: -(rows[m]["Polaris"] + rows[m]["MoleculeACE"])
+
+    orderA = sorted(DISPLAY_ORDER, key=lbkey(rowsA))
+    orderB = sorted(TRAINED, key=lbkey(rowsB))
 
     fig = plt.figure(figsize=(11.0, 6.6))
     axA = fig.add_axes([0.03, 0.50, 0.94, 0.40])
     axB = fig.add_axes([0.03, 0.10, 0.94, 0.30])
     render_panel_plottable(
         axA, rowsA, orderA,
-        "A \u00b7 ABSOLUTE BEST \u2014 all methods shown compete in one pool",
+        "A \u00b7 ABSOLUTE BEST \u2014 ranked by leaderboard winner-set "
+        "credits (Polaris+MACE, of 58)",
         "W+T winner-set per benchmark (Tukey HSD \u03b1=0.05), computed ONLY "
-        "among the six rows displayed. MVC cells = fitting mode; frozen "
-        "TabPFN rows have no MT arm (\u2013).")
+        "among the six rows displayed. Rows share one backbone; MVC (ST) = "
+        "single-task fitting, MVC (MT) = multi-task fitting of that backbone; "
+        "\u2013 = method not evaluated in that mode. MVC excluded from "
+        "ranking: separate pool, separate unit (fold-level R\u00b2).")
     render_panel_plottable(
         axB, rowsB, orderB,
         "B \u00b7 BEST REPRESENTATION \u2014 fine-tuned encoders only "
         "(TabPFN methods out of pool and display)",
-        "same protocol; pool = the four rows displayed \u2014 the "
-        "representation head-to-head")
+        "same protocol; pool = the four rows displayed. (ST)/(MT) = fitting "
+        "mode of the shared backbone; \u2013 = not evaluated. Ranking axis: "
+        "leaderboard credits only.")
     fig.text(0.02, 0.012,
              "Polaris: min-max rescaled MSE/MAE, seed-level Tukey (frozen "
              "rows 5 seeds; fine-tuned rows published seed detail). "
              "MACE: (cliff+noncliff)/2 RMSE per seed, lower better. MVC: "
              "fold-level R^2, ST-vs-ST & MT-vs-MT pools, 25 folds; ties "
-             "give multiple credits per endpoint (W+T semantics). Shading: "
-             "green=column leader, gold=2nd, light-green=3rd.",
+             "give multiple credits per endpoint (W+T semantics). Leaderboard "
+             "and MVC rows are scored in their own pools and units; totals "
+             "are not summed across them.",
              fontsize=6.6, color="#555555", va="bottom")
     fig.savefig(f"{OUT}/wtl_final_two_tables.png", dpi=150,
                 bbox_inches="tight", facecolor="white")
+    armsA = {k: v for k, v in MVC_ARMS.items() if k in set(DISPLAY_ORDER)}
+    for ds in ("biogen", "expansion"):
+        mvc_strips(ds, armsA, f"{OUT}/wtl_tukey_grids_mvc_{ds}.png")
     json.dump({"panel_A": rowsA, "panel_B": rowsB},
               open(f"{OUT}/wtl_final_two_tables.json", "w"), indent=1,
               default=str)
@@ -404,7 +470,8 @@ def main():
         for m in order:
             tv = totals_split(rows[m])
             print(f"{m:30s}", {s: cell_text(rows[m][s]) for s in SUITES},
-                  f"Total ST/MT = {tv['ST']}/{tv['MT']}")
+                  f"Leaderboard = {rows[m]['Polaris'] + rows[m]['MoleculeACE']}"
+                  f"/58 (Total ST/MT audit only: {tv['ST']}/{tv['MT']})")
     print("wrote", f"{OUT}/wtl_final_two_tables.png")
 
 
