@@ -18,6 +18,8 @@ Total column splits SINGLE-TASK (leaderboards + MVC ST) vs MULTI-TASK
 import glob
 import json
 import os
+import sys
+from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")
@@ -219,57 +221,69 @@ def mvc_counts(ds, arms_map, return_wins=False):
 
 
 def mvc_strips(ds, arms_map, out_png):
-    """Tukey HSD strip plots for MVC: one panel per endpoint x mode,
-    25 fold-R^2 points per arm, green=W / gold=T / grey=L from the
-    exact pools used in the table."""
+    """MVC Tukey HSD in the COMMITTED STUDY STYLE: statsmodels
+    plot_simultaneous CI bars via studies/grit2dbio/model_comparison.
+    make_tukey_plot — blue = best, grey = indistinguishable from best,
+    red = significantly worse — one panel per endpoint, ST row + MT row
+    (the exact pools used in the table)."""
     import matplotlib.pyplot as plt
-    _, wins = mvc_counts(ds, arms_map, return_wins=True)
+    sys.path.insert(0, str(Path.home() / "src/model-validation-central/"
+                           "studies/grit2dbio"))
+    from model_comparison import make_tukey_plot
+
+    SHORT = {"Bio_AtomJEPA-2D": "Bio2D",
+             "Bio_AtomJEPA-2D + TabPFN 2.0": "Bio2D+PFN",
+             "Monroe + TabPFN 2.0": "Monroe+PFN",
+             "CheMeleon": "CheMeleon", "AtomJEPA-2D": "AtomJEPA",
+             "Chemprop": "Chemprop"}
     modes = [m for m in ("ST", "MT")
-             if any(k[1] == m for k in wins)]
-    eps = [u for u in MVC_ENDPOINTS[ds] if (u, modes[0]) in wins]
-    ncol = len(eps)
+             if any(mo == m for mm in arms_map.values() for mo, _ in mm)]
+    panels = [(mo, u) for mo in modes for u in MVC_ENDPOINTS[ds]]
+    ncol = max(len(mvc_units_for(ds, arms_map, mo)) for mo in modes)
     fig, axes = plt.subplots(len(modes), ncol,
-                             figsize=(2.35 * ncol, 2.35 * len(modes)),
-                             squeeze=False, sharex=False)
-    for ri, mode in enumerate(modes):
+                             figsize=(2.6 * ncol, 2.6 * len(modes)),
+                             squeeze=False)
+    for ri, mo in enumerate(modes):
+        eps = mvc_units_for(ds, arms_map, mo)
         for ci, unit in enumerate(eps):
             ax = axes[ri][ci]
-            win, pool, means = wins.get((unit, mode), (set(), {}, {}))
-            if not pool:
+            frames = []
+            for d, mm in arms_map.items():
+                for mo2, meth in mm:
+                    if mo2 != mo:
+                        continue
+                    vals = _arm_vals(ds, meth, unit)
+                    if len(vals) == 25:
+                        frames.append(pd.DataFrame(
+                            {"method": SHORT.get(d, d), "r2": vals}))
+            if len(frames) < 2:
                 ax.axis("off")
                 continue
-            order = sorted(pool)
-            for j, key in enumerate(order):
-                vals = pool[key]
-                st = "W" if key == max(means, key=means.get) else (
-                    "T" if key in win else "L")
-                col = {"W": "#1a7a2e", "T": "#d4a017", "L": "#b7bcc2"}[st]
-                xs = j + np.linspace(-0.12, 0.12, len(vals))
-                ax.scatter(xs, vals, s=10, color=col, alpha=0.75,
-                           edgecolor="white", linewidth=0.3, zorder=2)
-                ax.plot([j - 0.28, j + 0.28], [means[key]] * 2,
-                        color=col, lw=1.6, zorder=3)
-            ax.set_xticks(range(len(order)))
-            short = {"Bio_AtomJEPA-2D": "Bio2D",
-                     "Bio_AtomJEPA-2D + TabPFN 2.0": "Bio2D+PFN",
-                     "Monroe + TabPFN 2.0": "Monroe+PFN",
-                     "CheMeleon": "CheMeleon", "AtomJEPA-2D": "AtomJEPA",
-                     "Chemprop": "Chemprop"}
-            ax.set_xticklabels([short.get(k[0], k[0]) for k in order],
-                               fontsize=5.6, rotation=45, ha="right")
-            ax.set_title(f"{unit}  \u00b7 {mode}", fontsize=7)
-            ax.tick_params(labelsize=6)
-            if ci == 0:
-                ax.set_ylabel(f"fold R\u00b2  ({mode})", fontsize=7)
-            ax.axhline(0, color="#cccccc", lw=0.6)
-    fig.suptitle(f"MVC {ds} — 25-fold R\u00b2 per endpoint; green = winner "
-                 "(best mean), gold = Tukey-tied with winner, grey = "
-                 "significantly worse. ST pool vs MT pool kept separate "
-                 "(same backbone, different fitting).", fontsize=9)
-    fig.tight_layout(rect=[0, 0.02, 1, 0.94])
+            df = pd.concat(frames, ignore_index=True)
+            make_tukey_plot(df, "r2", higher_is_better=True, ax=ax,
+                            title=f"{unit}")
+            ax.tick_params(labelsize=7)
+        for ci in range(len(eps), ncol):
+            axes[ri][ci].axis("off")
+        axes[ri][0].set_ylabel(f"{ds} \u00b7 {mo}", fontsize=9)
+    fig.suptitle(f"MVC {ds} — Tukey HSD vs best (study protocol): blue = "
+                 "best, grey = indistinguishable, red = significantly worse."
+                 "  ST and MT arms are separate pools.", fontsize=9.5)
+    fig.tight_layout(rect=[0, 0.015, 1, 0.94])
     fig.savefig(out_png, dpi=170, bbox_inches="tight", facecolor="white")
     plt.close(fig)
     print("wrote", out_png)
+
+
+def mvc_units_for(ds, arms_map, mode):
+    """Endpoints where >=2 arms of this mode have 25 folds."""
+    eps = []
+    for u in MVC_ENDPOINTS[ds]:
+        n = sum(1 for d, mm in arms_map.items() for mo, meth in mm
+                if mo == mode and len(_arm_vals(ds, meth, u)) == 25)
+        if n >= 2:
+            eps.append(u)
+    return eps
 
 
 def cell_text(val):
