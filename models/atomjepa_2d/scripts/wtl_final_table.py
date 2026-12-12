@@ -295,69 +295,72 @@ def shade(rank):
         min(rank, 5)]
 
 
-def render_panel(ax, rows, order, title, subtitle, ncols):
-    nrow = len(order)
-    widths = np.array([2.55, 0.95, 0.95, 1.05, 1.15, 1.35])
-    xs = np.concatenate([[0], np.cumsum(widths / widths.sum())])
-    ax.set_xlim(0, 1.0)
-    ax.set_ylim(nrow + 1.6, -1.6)   # inverted: header at top
-    ax.axis("off")
+def render_panel_plottable(ax, rows, order, title, subtitle):
+    """Typeset table via plottable: header on top, solid cell borders,
+    no color grading. Total = credits split ST/MT; un-evaluated mode = -."""
+    from plottable import ColumnDefinition, Table
 
-    # title + subtitle ABOVE the header bar (no overruns)
-    ax.text(0.0, -1.45, title, fontsize=9.5, fontweight="bold",
-            va="center", color="#222222")
-    ax.text(0.0, -0.85, subtitle, fontsize=6.8, va="center",
-            color="#666666")
+    def mvc_cell(m, suite):
+        v = rows[m][suite]
+        if isinstance(v, dict) and v:
+            txt = ", ".join(f"{v[k]} ({k})" for k in ("ST", "MT")
+                            if k in v)
+            return txt
+        return str(v)
 
-    heads = ["", "Polaris\n(28)", "MACE\n(30)", "MVC\nBio (6)",
-             "MVC\nExp (9)", "Total\n(ST / MT)"]
-    ax.add_patch(plt.Rectangle((0, -0.55), 1.0, 1.0, color=CGRAY,
-                               zorder=0))
-    for i, h in enumerate(heads):
-        if i == 0:
-            continue
-        ax.text((xs[i] + xs[i + 1]) / 2, -0.05, h, fontsize=8,
-                fontweight="bold", color="white", ha="center",
-                va="center")
-    # column ranks for shading (by displayed credits)
-    ranks = {}
-    for s in SUITES:
-        vals = sorted({cell_num(rows[m][s]) for m in order}, reverse=True)
-        ranks[s] = {v: i for i, v in enumerate(vals)}
-    totvals = sorted({sum(totals_split(rows[m]).values()) for m in order},
-                     reverse=True)
-    totrank = {v: i for i, v in enumerate(totvals)}
-    top = max(order, key=lambda m: sum(totals_split(rows[m]).values()))
-
-    for ri, m in enumerate(order):
-        y = ri + 0.5
-        is_top = m == top
-        bg = "#e8f5e9" if is_top else ("#f7f7f7" if ri % 2 else "white")
-        ax.add_patch(plt.Rectangle((0, y), 1.0, 1.0, color=bg, zorder=0))
-        ax.text(0.006, y + 0.5, m, fontsize=8.8,
-                fontweight="bold" if is_top else "normal",
-                va="center", color="#1a4d1f" if is_top else "black")
-        for ci, s in enumerate(SUITES, start=1):
-            v = rows[m][s]
-            n = cell_num(v)
-            cbg = shade(ranks[s][n])
-            ax.add_patch(plt.Rectangle((xs[ci], y), xs[ci + 1] - xs[ci],
-                                       1.0, color=cbg, zorder=1))
-            tcol = "white" if cbg == GREEN else (
-                "#3d2b00" if cbg == GOLD else "black")
-            fs = 7.2 if isinstance(v, dict) else 10
-            ax.text((xs[ci] + xs[ci + 1]) / 2, y + 0.5, cell_text(v),
-                    fontsize=fs, ha="center", va="center", color=tcol,
-                    fontweight="bold" if is_top else "normal")
+    def tot_cell(m):
         tv = totals_split(rows[m])
-        ttxt = f"{tv['ST']} / {tv['MT']}"
-        tbg = shade(totrank[tv["ST"] + tv["MT"]])
-        ax.add_patch(plt.Rectangle((xs[5], y), xs[6] - xs[5], 1.0,
-                                   color=tbg, zorder=1))
-        ax.text((xs[5] + xs[6]) / 2, y + 0.5, ttxt, fontsize=10,
-                ha="center", va="center",
-                color="white" if tbg == GREEN else "black",
-                fontweight="bold" if is_top else "normal")
+        has_mt = any(isinstance(rows[m][s], dict) and "MT" in rows[m][s]
+                     for s in ("MVC Biogen", "MVC Expansion"))
+        mt = str(tv["MT"]) if has_mt else "-"
+        return f"{tv['ST']} (ST),  {mt} (MT)"
+
+    df = pd.DataFrame({
+        "Model": order,
+        "Polaris\n(of 28)": [str(rows[m]["Polaris"]) for m in order],
+        "MACE\n(of 30)": [str(rows[m]["MoleculeACE"]) for m in order],
+        "MVC Biogen\n(of 6)": [mvc_cell(m, "MVC Biogen") for m in order],
+        "MVC Expansion\n(of 9)": [mvc_cell(m, "MVC Expansion")
+                                   for m in order],
+        "Total\n(credits)": [tot_cell(m) for m in order],
+    })
+    cols = list(df.columns)
+    t = Table(
+        df, ax=ax,
+        columns=cols,
+        column_definitions=[
+            ColumnDefinition(c, width=w)
+            for c, w in zip(cols, [2.55, 0.95, 0.95, 1.15, 1.25, 1.75])
+        ],
+        textprops={"fontsize": 9.0, "ha": "center", "va": "center"},
+        cell_kw={"edgecolor": "#8f959c", "linewidth": 0.8,
+                 "facecolor": "white"},
+        col_label_cell_kw={"facecolor": "#2b2b2b", "edgecolor": "#8f959c",
+                           "linewidth": 0.8},
+        row_dividers=True,
+        col_label_divider=True,
+        col_label_divider_kw={"linewidth": 1.4, "color": "#2b2b2b"},
+        row_divider_kw={"linewidth": 0.8, "color": "#8f959c"},
+        column_border_kw={"linewidth": 0.8, "edgecolor": "#8f959c"},
+    )
+    # header labels: white bold on dark bar; model column left-aligned;
+    # leader row + names bold
+    for c in t.col_label_row.cells:
+        c.text.set_color("white")
+        c.text.set_fontweight("bold")
+        c.text.set_fontsize(8.2)
+    for cname in t.columns:
+        col = t.get_column(cname)
+        for i, cell in enumerate(col.cells):
+            if col.index == 0:
+                cell.text.set_ha("left")
+            cell.text.set_fontweight("bold" if (i == 0 or col.index == 0)
+                                     else "normal")
+    ax.set_title(title, fontsize=11, fontweight="bold", pad=16,
+                 loc="left")
+    ax.text(0.0, -1.15, subtitle, fontsize=7.2, color="#666666",
+            transform=ax.transData)
+    ax.axis("off")
 
 
 def main():
@@ -368,21 +371,21 @@ def main():
     orderB = sorted(TRAINED,
                     key=lambda m: -sum(totals_split(rowsB[m]).values()))
 
-    fig = plt.figure(figsize=(11.4, 6.4))
-    axA = fig.add_axes([0.02, 0.475, 0.96, 0.40])
-    axB = fig.add_axes([0.02, 0.075, 0.96, 0.30])
-    render_panel(
+    fig = plt.figure(figsize=(11.0, 6.6))
+    axA = fig.add_axes([0.03, 0.50, 0.94, 0.40])
+    axB = fig.add_axes([0.03, 0.10, 0.94, 0.30])
+    render_panel_plottable(
         axA, rowsA, orderA,
-        "A · ABSOLUTE BEST — all methods shown compete in one pool",
-        "W+T winner-set per benchmark, Tukey HSD alpha 0.05, computed ONLY "
-        "among the six rows displayed; MVC cells show fitting mode; Total = "
-        "single-task / multi-task credits", 6)
-    render_panel(
+        "A \u00b7 ABSOLUTE BEST \u2014 all methods shown compete in one pool",
+        "W+T winner-set per benchmark (Tukey HSD \u03b1=0.05), computed ONLY "
+        "among the six rows displayed. MVC cells = fitting mode; frozen "
+        "TabPFN rows have no MT arm (\u2013).")
+    render_panel_plottable(
         axB, rowsB, orderB,
-        "B · BEST REPRESENTATION — fine-tuned encoders only "
+        "B \u00b7 BEST REPRESENTATION \u2014 fine-tuned encoders only "
         "(TabPFN methods out of pool and display)",
-        "same protocol, pool = the four rows displayed; this is the "
-        "representation head-to-head", 6)
+        "same protocol; pool = the four rows displayed \u2014 the "
+        "representation head-to-head")
     fig.text(0.02, 0.012,
              "Polaris: min-max rescaled MSE/MAE, seed-level Tukey (frozen "
              "rows 5 seeds; fine-tuned rows published seed detail). "
