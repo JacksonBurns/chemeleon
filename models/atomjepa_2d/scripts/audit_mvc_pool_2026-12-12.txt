@@ -1,0 +1,38 @@
+arms(7): ['Bio_AtomJEPA-2D', 'AtomJEPA-2D', 'CheMeleon', 'Chemprop', 'Monroe + TabPFN 2.0', 'Bio_AtomJEPA-2D + TabPFN 2.0', 'Bio_AtomJEPA-2D-v2 + TabPFN 2.0']
+arms(6): ['Bio_AtomJEPA-2D', 'AtomJEPA-2D', 'CheMeleon', 'Chemprop', 'Monroe + TabPFN 2.0', 'Bio_AtomJEPA-2D + TabPFN 2.0']
+
+===== biogen =====
+ Bio_AtomJEPA-2D                    7row ST/MT=(3, 2)  6row ST/MT=(3, 2)
+ Bio_AtomJEPA-2D + TabPFN 2.0       7row ST/MT=(1, 0)  6row ST/MT=(1, 0)
+ Monroe + TabPFN 2.0                7row ST/MT=(5, 0)  6row ST/MT=(5, 0)
+ total credits: 7-row 11   6-row 11   (endpoints=6)
+
+===== expansion =====
+ AtomJEPA-2D                        7row ST/MT=(0, 3)  6row ST/MT=(0, 3)
+ Bio_AtomJEPA-2D                    7row ST/MT=(2, 4)  6row ST/MT=(3, 5)
+ Bio_AtomJEPA-2D + TabPFN 2.0       7row ST/MT=(3, 0)  6row ST/MT=(3, 0)
+ Bio_AtomJEPA-2D-v2 + TabPFN 2.0    7row ST/MT=(2, 0)  6row ST/MT=(0, 0)
+ CheMeleon                          7row ST/MT=(0, 3)  6row ST/MT=(0, 3)
+ Chemprop                           7row ST/MT=(1, 1)  6row ST/MT=(1, 1)
+ Monroe + TabPFN 2.0                7row ST/MT=(5, 0)  6row ST/MT=(5, 0)
+ total credits: 7-row 24   6-row 24   (endpoints=9)
+
+----- biogen: per-endpoint best/winner-set shift -----
+ LOG_SOL              best7=Monroe + TabPF(ST) mean=0.489
+ LOG_HLM              best7=Bio_AtomJEPA-2(MT) mean=0.530
+ LOG_RLM              best7=Bio_AtomJEPA-2(MT) mean=0.550
+ LOG_MDR1_ER          best7=Monroe + TabPF(ST) mean=0.605
+ LOG_HPPB             best7=Monroe + TabPF(ST) mean=0.453
+ LOG_RPPB             best7=Monroe + TabPF(ST) mean=0.462
+
+----- expansion: per-endpoint best/winner-set shift -----
+ LogD                 best7=Chemprop(ST) mean=0.700
+ LogS                 best7=Bio_AtomJEPA-2(MT) mean=0.519
+ LOG_HLM              best7=Bio_AtomJEPA-2(ST) mean=0.340  <-- CHANGED
+      lost:   ['Bio_AtomJEPA(MT)']
+ LOG_MLM              best7=Bio_AtomJEPA-2(ST) mean=0.264
+ LOG_Caco_AB          best7=Monroe + TabPF(ST) mean=0.380
+ LOG_Caco_Efflux      best7=Monroe + TabPF(ST) mean=0.291
+ LOG_MPPB             best7=Bio_AtomJEPA-2(MT) mean=0.581
+ LOG_MBPB             best7=Bio_AtomJEPA-2(MT) mean=0.752
+ LOG_MGMB             best7=CheMeleon(MT) mean=0.642
