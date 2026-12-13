@@ -180,41 +180,47 @@ def mvc_counts(ds, arms_map, return_wins=False):
     mode counts of its row separately."""
     counts = {}
     wins = {}
+    evaluated = set()   # (disp, mode) arms with >=1 full 25-fold endpoint
     for unit in MVC_ENDPOINTS[ds]:
-        if True:
-            pool = {}
-            for disp, meths in arms_map.items():
-                for mo, meth in meths:
-                    vals = _arm_vals(ds, meth, unit)
-                    if len(vals) == 25:
-                        pool[(disp, mo)] = np.array(vals)
-            if len(pool) < 2:
+        pool = {}
+        for disp, meths in arms_map.items():
+            for mo, meth in meths:
+                vals = _arm_vals(ds, meth, unit)
+                if len(vals) == 25:
+                    pool[(disp, mo)] = np.array(vals)
+        if len(pool) < 2:
+            continue
+        evaluated |= set(pool)
+        # seed every evaluated arm to 0 BEFORE increments: a real 0
+        # (in pool, no winner-set credits) must render as "0 (mode)",
+        # never as the not-evaluated dash.
+        for disp, mo in pool:
+            counts.setdefault(disp, {}).setdefault(mo, 0)
+        keys = sorted(pool)
+        stacked = np.concatenate([pool[k] for k in keys])
+        labels = np.repeat([f"{d}||{m}" for d, m in keys],
+                           [len(pool[k]) for k in keys])  # arm-level
+        res = pairwise_tukeyhsd(stacked, labels, alpha=0.05)
+        sd = res.summary()
+        td = pd.DataFrame([[str(c) for c in row] for row in sd[1:]],
+                          columns=[str(c) for c in sd[0]])
+        td["reject"] = td["reject"].isin(["True", "true", True])
+        means = {k: pool[k].mean() for k in keys}
+        best = max(means, key=means.get)
+        bestlab = f"{best[0]}||{best[1]}"
+        win = {best}
+        for _, row in td.iterrows():
+            g1, g2 = str(row["group1"]), str(row["group2"])
+            if str(row["reject"]) == "True":
                 continue
-            keys = sorted(pool)
-            stacked = np.concatenate([pool[k] for k in keys])
-            labels = np.repeat([f"{d}||{m}" for d, m in keys],
-                               [len(pool[k]) for k in keys])  # arm-level
-            res = pairwise_tukeyhsd(stacked, labels, alpha=0.05)
-            sd = res.summary()
-            td = pd.DataFrame([[str(c) for c in row] for row in sd[1:]],
-                              columns=[str(c) for c in sd[0]])
-            td["reject"] = td["reject"].isin(["True", "true", True])
-            means = {k: pool[k].mean() for k in keys}
-            best = max(means, key=means.get)
-            bestlab = f"{best[0]}||{best[1]}"
-            win = {best}
-            for _, row in td.iterrows():
-                g1, g2 = str(row["group1"]), str(row["group2"])
-                if str(row["reject"]) == "True":
-                    continue
-                if g1 == bestlab:
-                    win.add(tuple(g2.rsplit("||", 1)))
-                elif g2 == bestlab:
-                    win.add(tuple(g1.rsplit("||", 1)))
-            for disp, mo in win:
-                counts.setdefault(disp, {}).setdefault(mo, 0)
-                counts[disp][mo] += 1
-            wins[unit] = (win, pool, means)
+            if g1 == bestlab:
+                win.add(tuple(g2.rsplit("||", 1)))
+            elif g2 == bestlab:
+                win.add(tuple(g1.rsplit("||", 1)))
+        for disp, mo in win:
+            counts[disp][mo] += 1
+        wins[unit] = (win, pool, means)
+    del evaluated
     if return_wins:
         return counts, wins
     return counts
