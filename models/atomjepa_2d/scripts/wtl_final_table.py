@@ -43,9 +43,10 @@ MAE_BECH = {"tdcommons/caco2-wang", "tdcommons/ld50-zhu",
 
 MON = "Monroe + TabPFN 2.0"
 BIOP = "Bio_AtomJEPA-2D + TabPFN 2.0"
+BIOV2 = "Bio_AtomJEPA-2D-v2 + TabPFN 2.0"   # global-JEPA swing (Dec 12)
 TRAINED = ["Bio_AtomJEPA-2D", "CheMeleon", "AtomJEPA-2D", "Chemprop"]
-DISPLAY_ORDER = [BIOP, MON] + TRAINED          # panel A rows
-TABPFN_ROWS = {MON, BIOP}
+DISPLAY_ORDER = [BIOV2, BIOP, MON] + TRAINED   # panel A rows
+TABPFN_ROWS = {MON, BIOP, BIOV2}
 
 POOL4 = {"Bio_AtomJEPA_2D": "Bio_AtomJEPA-2D", "AtomJEPA_2D": "AtomJEPA-2D",
          "chemeleon": "CheMeleon", "chemprop": "Chemprop"}
@@ -122,6 +123,7 @@ MVC_ARMS = {
     "Chemprop": [("ST", "chemprop_st"), ("MT", "chemprop")],
     MON: [("ST", "monroe_v2")],
     BIOP: [("ST", "bio_pfn2")],
+    BIOV2: [("ST", "bio2d_v2")],
 }
 
 
@@ -314,7 +316,8 @@ def score_panel(rows_display):
     mac_avg = (mac.groupby(["model", "benchmark", "seed"])["score"]
                   .mean().reset_index().rename(columns={"score": "s"}))
     mac_avg["model"] = mac_avg["model"].map(lambda z: POOL4.get(z, z))
-    pref = {MON: "results_monroe_v2", BIOP: "results_biopfn2"}
+    pref = {MON: "results_monroe_v2", BIOP: "results_biopfn2",
+            BIOV2: "results_biov2"}
     px, mx = [], []
     for disp in rows_display:
         if disp in pref:
